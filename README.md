@@ -195,6 +195,27 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
 
 </details>
 
+### 三、本 Fork 增量修改 vs 原版 `lean-v3` A/B 对照（hardcore 43 题 × 3 遍 + office 13 题 × 6 遍）
+
+同一套题、同一模型族（`deepseek-v4-1-flash-1017` `max` 档）、同一预设底座（`flash-lean-ptc-v3`）、Windows `env` 隔离环境（每臂 207 次有效作答，净耗时已扣除排队与退避）：**本 Fork 增量版正确率持平略高（+0.5pp，处于噪声区间），按统一价表折算费用降低 8.8%，总 token +19.0%（主要为缓存读取增加）、净耗时 +5.8%**。
+
+![本 Fork 两臂正确率（合计 / hardcore / office-base / office-addendum，轴从 60 起）](docs/images/fork-ab-accuracy.png)
+
+| 配置 | 总正确率 | hardcore | office | Token | 相对原版 | 单答费用 | 净耗时 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A-no（原版 `lean-v3` 基线） | 92.3% | 88.4% | 98.7% | 34,464.7 万 | — | ¥0.6710 | 10.23 h |
+| **B-yes（本 Fork 增量 persona + `AGENTS.md`）** | **92.8%** | **89.9%** | **97.4%** | **40,996.7 万** | **+19.0%** | **¥0.6123** | **10.82 h** |
+
+![本 Fork 两臂净作答耗时（单答均值 / 单答中位 / 每答对）](docs/images/fork-ab-time.png)
+
+![本 Fork 两臂 token 构成与总费用（缓存读取 / 未缓存输入 / 输出）](docs/images/fork-ab-token.png)
+
+读数口径：
+
+- **正确率处于噪声区间**：合计 +0.5pp、hardcore +1.5pp（129 样本）、office −1.3pp（78 样本，仅差 1 题），结论为「无明显掉点」。office 补跑（r3–r5，两臂均为 Mistral 官方托管）两臂均 `39/39 (100%)` 全过，r0–r2 差异来自 O06 偶发工具注册表失效与 O08 路由吞吐超时（见 [office 失败归因](docs/fork-ab-office失败分析.md)）。
+- **费用下降原因**：B-yes 缓存读取更多（38,510.2 万 vs 31,346.7 万），但未缓存输入减少 **28.8%**（1,459.5 万 vs 2,051.2 万）、输出减少 **3.7%**（1,027.0 万 vs 1,066.8 万），按 DeepSeek flash 高峰价统一重算总费用更低（¥126.75 vs ¥138.91，**−8.8%**）。
+- **测试边界与完整归档**：本组数据基于 `dsh-bench` v1.3.1，不可与上方 110 题四臂表直接横向对比绝对值；且本次数据对应首轮增量 persona + `AGENTS.md`（后续合入 `0.4.1` 的 `TASK TIER` 与 `SHELL ROUTING & RUN_CODE` 规则修正尚未重跑）。完整统计与混跑构成见 [Fork A/B 实测数据归档](docs/fork-ab-实测数据.md) 与 [统计 JSON](docs/fork-ab-stats.json)。
+
 ---
 
 ## 核心组件详解

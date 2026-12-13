@@ -1,0 +1,336 @@
+{
+  "arms": {
+    "A-no": {
+      "n": 207,
+      "pass": 191,
+      "rate_pct": 92.3,
+      "suites": {
+        "hardcore": {
+          "n": 129,
+          "pass": 114,
+          "rate_pct": 88.4
+        },
+        "office-base": {
+          "n": 48,
+          "pass": 47,
+          "rate_pct": 97.9
+        },
+        "office-addendum": {
+          "n": 30,
+          "pass": 30,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 78,
+          "pass": 77,
+          "rate_pct": 98.7
+        }
+      },
+      "ev_missing": 0,
+      "tokens": {
+        "input": 20511696,
+        "cache_read": 313467264,
+        "output": 10668009,
+        "total": 344646969,
+        "input_wan": 2051.2,
+        "cache_read_wan": 31346.7,
+        "output_wan": 1066.8,
+        "total_wan": 34464.7
+      },
+      "cost_cny": 138.91,
+      "cost_per_answer_cny": 0.671,
+      "time": {
+        "net_total_s": 36842.9,
+        "net_total_h": 10.23,
+        "net_mean_s": 178.0,
+        "net_median_s": 124.3,
+        "net_per_pass_s": 192.9
+      }
+    },
+    "B-yes": {
+      "n": 207,
+      "pass": 192,
+      "rate_pct": 92.8,
+      "suites": {
+        "hardcore": {
+          "n": 129,
+          "pass": 116,
+          "rate_pct": 89.9
+        },
+        "office-base": {
+          "n": 48,
+          "pass": 46,
+          "rate_pct": 95.8
+        },
+        "office-addendum": {
+          "n": 30,
+          "pass": 30,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 78,
+          "pass": 76,
+          "rate_pct": 97.4
+        }
+      },
+      "ev_missing": 0,
+      "tokens": {
+        "input": 14595214,
+        "cache_read": 385102080,
+        "output": 10269645,
+        "total": 409966939,
+        "input_wan": 1459.5,
+        "cache_read_wan": 38510.2,
+        "output_wan": 1027.0,
+        "total_wan": 40996.7
+      },
+      "cost_cny": 126.75,
+      "cost_per_answer_cny": 0.6123,
+      "time": {
+        "net_total_s": 38962.1,
+        "net_total_h": 10.82,
+        "net_mean_s": 188.2,
+        "net_median_s": 126.7,
+        "net_per_pass_s": 202.9
+      }
+    }
+  },
+  "diff_b_vs_a_pct": {
+    "total_tokens": 19.0,
+    "input_tokens": -28.8,
+    "output_tokens": -3.7,
+    "cost_cny": -8.8,
+    "net_total_s": 5.8
+  },
+  "scope": "hardcore 43x3 + office 13x6 (all valid samples)",
+  "original_168": {
+    "arms": {
+      "A-no": {
+        "n": 168,
+        "pass": 152,
+        "rate_pct": 90.5,
+        "suites": {
+          "hardcore": {
+            "n": 129,
+            "pass": 114,
+            "rate_pct": 88.4
+          },
+          "office-base": {
+            "n": 24,
+            "pass": 23,
+            "rate_pct": 95.8
+          },
+          "office-addendum": {
+            "n": 15,
+            "pass": 15,
+            "rate_pct": 100.0
+          },
+          "office": {
+            "n": 39,
+            "pass": 38,
+            "rate_pct": 97.4
+          }
+        },
+        "ev_missing": 0,
+        "tokens": {
+          "input": 20096673,
+          "cache_read": 301579776,
+          "output": 10208890,
+          "total": 331885339,
+          "input_wan": 2009.7,
+          "cache_read_wan": 30158.0,
+          "output_wan": 1020.9,
+          "total_wan": 33188.5
+        },
+        "cost_cny": 133.93,
+        "cost_per_answer_cny": 0.7972,
+        "time": {
+          "net_total_s": 33089.6,
+          "net_total_h": 9.19,
+          "net_mean_s": 197.0,
+          "net_median_s": 142.7,
+          "net_per_pass_s": 217.7
+        }
+      },
+      "B-yes": {
+        "n": 168,
+        "pass": 153,
+        "rate_pct": 91.1,
+        "suites": {
+          "hardcore": {
+            "n": 129,
+            "pass": 116,
+            "rate_pct": 89.9
+          },
+          "office-base": {
+            "n": 24,
+            "pass": 22,
+            "rate_pct": 91.7
+          },
+          "office-addendum": {
+            "n": 15,
+            "pass": 15,
+            "rate_pct": 100.0
+          },
+          "office": {
+            "n": 39,
+            "pass": 37,
+            "rate_pct": 94.9
+          }
+        },
+        "ev_missing": 0,
+        "tokens": {
+          "input": 14161952,
+          "cache_read": 373683456,
+          "output": 9811158,
+          "total": 397656566,
+          "input_wan": 1416.2,
+          "cache_read_wan": 37368.3,
+          "output_wan": 981.1,
+          "total_wan": 39765.7
+        },
+        "cost_cny": 121.76,
+        "cost_per_answer_cny": 0.7248,
+        "time": {
+          "net_total_s": 35377.2,
+          "net_total_h": 9.83,
+          "net_mean_s": 210.6,
+          "net_median_s": 138.8,
+          "net_per_pass_s": 231.2
+        }
+      }
+    },
+    "diff_b_vs_a_pct": {
+      "total_tokens": 19.8,
+      "input_tokens": -29.5,
+      "output_tokens": -3.9,
+      "cost_cny": -9.1,
+      "net_total_s": 6.9
+    }
+  },
+  "office_segments": {
+    "r0-r2": {
+      "A-no": {
+        "office-base": {
+          "n": 24,
+          "pass": 23,
+          "rate_pct": 95.8
+        },
+        "office-addendum": {
+          "n": 15,
+          "pass": 15,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 39,
+          "pass": 38,
+          "rate_pct": 97.4
+        }
+      },
+      "B-yes": {
+        "office-base": {
+          "n": 24,
+          "pass": 22,
+          "rate_pct": 91.7
+        },
+        "office-addendum": {
+          "n": 15,
+          "pass": 15,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 39,
+          "pass": 37,
+          "rate_pct": 94.9
+        }
+      }
+    },
+    "r3-r5": {
+      "A-no": {
+        "office-base": {
+          "n": 24,
+          "pass": 24,
+          "rate_pct": 100.0
+        },
+        "office-addendum": {
+          "n": 15,
+          "pass": 15,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 39,
+          "pass": 39,
+          "rate_pct": 100.0
+        }
+      },
+      "B-yes": {
+        "office-base": {
+          "n": 24,
+          "pass": 24,
+          "rate_pct": 100.0
+        },
+        "office-addendum": {
+          "n": 15,
+          "pass": 15,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 39,
+          "pass": 39,
+          "rate_pct": 100.0
+        }
+      }
+    },
+    "r0-r5": {
+      "A-no": {
+        "office-base": {
+          "n": 48,
+          "pass": 47,
+          "rate_pct": 97.9
+        },
+        "office-addendum": {
+          "n": 30,
+          "pass": 30,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 78,
+          "pass": 77,
+          "rate_pct": 98.7
+        }
+      },
+      "B-yes": {
+        "office-base": {
+          "n": 48,
+          "pass": 46,
+          "rate_pct": 95.8
+        },
+        "office-addendum": {
+          "n": 30,
+          "pass": 30,
+          "rate_pct": 100.0
+        },
+        "office": {
+          "n": 78,
+          "pass": 76,
+          "rate_pct": 97.4
+        }
+      }
+    }
+  },
+  "model_mix": {
+    "A-no": {
+      "hardcore | mistral-vibe/deepseek-v4-1-flash-1017": 129,
+      "office-addendum | mistral-vibe/deepseek-v4-1-flash-1017": 15,
+      "office-addendum | mistral/deepseek-v4-1-flash-1017": 15,
+      "office-base | mistral-vibe/deepseek-v4-1-flash-1017": 24,
+      "office-base | mistral/deepseek-v4-1-flash-1017": 24
+    },
+    "B-yes": {
+      "hardcore | mistral-vibe/deepseek-v4-1-flash-1017": 129,
+      "office-addendum | mistral/deepseek-v4-1-flash-1017": 30,
+      "office-base | mistral-vibe/deepseek-v4-1-flash-1017": 24,
+      "office-base | mistral/deepseek-v4-1-flash-1017": 24
+    }
+  }
+}
