@@ -195,26 +195,26 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
 
 </details>
 
-### 三、本 Fork 增量修改 vs 原版 `lean-v3` A/B 对照（hardcore 43 题 × 3 遍 + office 13 题 × 6 遍）
+### 三、本 Fork 增量修改 vs 原版 `0.4.1` 端到端 A/B 对照（常规 29 题 × 3 遍 + MC Clone v4.2 Track S 73 项长程工程）
 
-同一套题、同一模型族（`deepseek-v4-1-flash-1017` `max` 档）、同一预设底座（`flash-lean-ptc-v3`）、Windows `env` 隔离环境（每臂 207 次有效作答，净耗时已扣除排队与退避）：**本 Fork 增量版正确率持平略高（+0.5pp，处于噪声区间），按统一价表折算费用降低 8.8%，总 token +19.0%（主要为缓存读取增加）、净耗时 +5.8%**。
+同一模型与单一官方托管渠道（`mistral/deepseek-v4-1-flash-1017` `max` 档，零混跑）、同一运行时（`DSH 0.3.0-rc.1` + `0.4.1` 预设底座 + `fl-bash 1.0.4` 工具面对齐）、各自物理隔离的 `DSH_HOME`（常规套件每臂 87 次作答 + `MC Clone v4.2 Track S` 完整 73 项多回合工程）：**本 Fork 修订版综合加权总分 96.28 vs 92.33（+3.95 分），在常规 29 题保持 95.4% 高通过率持平（单答中位耗时 −3.3%、未缓存输入 −17.9%）的同时，于 MC Clone Track S 以 15 回合达成 73/73 全 PASS + G0/G1/G2 全门禁通过 + CI 全绿（100.0 分 vs 75.35 分），全套实付账单与原版基本持平（`$4.05` vs `$3.96`）**。
 
-![本 Fork 两臂正确率（合计 / hardcore / office-base / office-addendum，轴从 60 起）](docs/images/fork-ab-accuracy.png)
+![本 Fork 方案 1A 双臂加权总分与四模块得分对照](docs/images/fork-ab-accuracy.png)
 
-| 配置 | 总正确率 | hardcore | office | Token | 相对原版 | 单答费用 | 净耗时 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| A-no（原版 `lean-v3` 基线） | 92.3% | 88.4% | 98.7% | 34,464.7 万 | — | ¥0.6710 | 10.23 h |
-| **B-yes（本 Fork 增量 persona + `AGENTS.md`）** | **92.8%** | **89.9%** | **97.4%** | **40,996.7 万** | **+19.0%** | **¥0.6123** | **10.82 h** |
+| 配置 | 加权总分 (100%) | `plugin-stress` (35%) | `quick` 其余17簇 (35%) | `O06+O08` (10%) | `MC Clone Track S` (20%) | 全套 Token | Mistral 实付费用 | 全套净耗时 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A-no（原版 `0.4.1` + `fl-bash`） | 92.33 | 100.0% (30/30) | 92.2% (47/51) | 100.0% (6/6) | 75.35 (70P/2p, 24回合) | 12,035.9 万 | `$3.96` (≈¥28.74) | 5.56 h |
+| **B-yes（本 Fork `0.4.1` + `fl-bash` + `AGENTS.md`）** | **96.28** | **100.0% (30/30)** | **94.1% (48/51)** | **83.3% (5/6)** | **100.00 (73/73 PASS, 15回合)** | **12,911.6 万** | **`$4.05` (≈¥29.36)** | **5.84 h** |
 
-![本 Fork 两臂净作答耗时（单答均值 / 单答中位 / 每答对）](docs/images/fork-ab-time.png)
+![本 Fork 方案 1A 常规套件单答耗时与 MC Clone 长程耗时对照](docs/images/fork-ab-time.png)
 
-![本 Fork 两臂 token 构成与总费用（缓存读取 / 未缓存输入 / 输出）](docs/images/fork-ab-token.png)
+![本 Fork 方案 1A 全套 Token 构成与 Mistral 官方实付费用](docs/images/fork-ab-token.png)
 
 读数口径：
 
-- **正确率处于噪声区间**：合计 +0.5pp、hardcore +1.5pp（129 样本）、office −1.3pp（78 样本，仅差 1 题），结论为「无明显掉点」。office 补跑（r3–r5，两臂均为 Mistral 官方托管）两臂均 `39/39 (100%)` 全过，r0–r2 差异来自 O06 偶发工具注册表失效与 O08 路由吞吐超时（见 [office 失败归因](docs/fork-ab-office失败分析.md)）。
-- **费用下降原因**：B-yes 缓存读取更多（38,510.2 万 vs 31,346.7 万），但未缓存输入减少 **28.8%**（1,459.5 万 vs 2,051.2 万）、输出减少 **3.7%**（1,027.0 万 vs 1,066.8 万），按 DeepSeek flash 高峰价统一重算总费用更低（¥126.75 vs ¥138.91，**−8.8%**）。
-- **测试边界与完整归档**：本组数据基于 `dsh-bench` v1.3.1，不可与上方 110 题四臂表直接横向对比绝对值；且本次数据对应首轮增量 persona + `AGENTS.md`（后续合入 `0.4.1` 的 `TASK TIER` 与 `SHELL ROUTING & RUN_CODE` 规则修正尚未重跑）。完整统计与混跑构成见 [Fork A/B 实测数据归档](docs/fork-ab-实测数据.md) 与 [统计 JSON](docs/fork-ab-stats.json)。
+- **长程大工程优势显著（MC Clone v4.2 Track S，20% 权重）**：在包含架构、世界生成、WebGL2 着色器、6 机位贪心合并视觉等价（B 臂 `maxDiffPct = 0.0409%` vs A 臂 `0.248%`）与独立进程 CPU 性能硬上限（B 臂 256 区块 `genMs = 4.386ms`、`meshAvgMs = 1.765ms`）的 73 项工程中，B 臂 **15 回合即达成 `73/73 PASS` + `G0/G1/G2` 全门禁通过 + `pnpm run ci` 全绿（四维分 `100.0`）**，且纯生成输出量与 120 TPS 归一化生成耗时减少 **10.8%**（`122.5 min` vs `137.4 min`）；A 臂用满 24 回合停在 `70 PASS / 2 PARTIAL` 且未通过 `G2` 与 `ci`（四维分 `75.35`）。
+- **常规 29 题高通过率稳健（80% 权重）**：`plugin-stress` 10 道多文件修 Bug 与百文件管线两臂均 `30/30 (100%)`；`quick` 其余 17 簇 B 臂 `48/51 (94.1%)` vs A 臂 `47/51 (92.2%)`；`O06` 两臂均 `3/3` 全过（`SHELL ROUTING & RUN_CODE` 彻底消除了此前的 `import`/`require` 与 `child_process` 沙箱报错）。常规 87 次中 B 臂未缓存输入减少 **17.9%**。
+- **完整归档**：分项明细、MC Clone 四维评分卡与复现说明见 [Fork A/B 实测数据归档](docs/fork-ab-实测数据.md) 与 [统计 JSON](docs/fork-ab-stats.json)。
 
 ---
 
