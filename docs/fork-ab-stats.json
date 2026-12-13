@@ -1,5 +1,5 @@
 {
-  "benchmark_version": "Scheme 1A (0.4.1 + fl-bash 1.0.4 + DSH 0.3.0-rc.1, single model mistral/deepseek-v4-1-flash-1017 max)",
+  "benchmark_version": "Scheme 1A (0.4.1 + fl-bash 1.0.4 + DSH 0.3.0-rc.1, DeepSeek V4.1 Flash max single route)",
   "weights": {
     "plugin-stress": 0.35,
     "quick-other": 0.35,
@@ -23,8 +23,8 @@
           "total_wan": 2805.5
         },
         "cost": {
-          "mistral_usd": 1.8556,
-          "mistral_cny": 13.45,
+          "actual_usd": 1.8556,
+          "actual_cny": 13.45,
           "deepseek_peak_cny": 12.2
         }
       },
@@ -84,8 +84,8 @@
         "total_wan": 12035.9
       },
       "combined_cost": {
-        "mistral_usd": 3.9635,
-        "mistral_cny": 28.74,
+        "actual_usd": 3.9635,
+        "actual_cny": 28.74,
         "deepseek_peak_cny": 25.65
       },
       "combined_net_h": 5.56
@@ -106,8 +106,8 @@
           "total_wan": 3142.4
         },
         "cost": {
-          "mistral_usd": 1.8726,
-          "mistral_cny": 13.58,
+          "actual_usd": 1.8726,
+          "actual_cny": 13.58,
           "deepseek_peak_cny": 12.29
         }
       },
@@ -167,8 +167,8 @@
         "total_wan": 12911.6
       },
       "combined_cost": {
-        "mistral_usd": 4.0498,
-        "mistral_cny": 29.36,
+        "actual_usd": 4.0498,
+        "actual_cny": 29.36,
         "deepseek_peak_cny": 26.17
       },
       "combined_net_h": 5.84
@@ -180,7 +180,7 @@
     "clean29_input_pct": -17.9,
     "combined_total_tokens_pct": 7.3,
     "combined_output_tokens_pct": -3.1,
-    "combined_mistral_usd_pct": 2.2,
+    "combined_actual_usd_pct": 2.2,
     "combined_net_h_pct": 5.0
   }
 }
