@@ -1,0 +1,6 @@
+- id: fl-bash-standalone
+  config:
+    enabled: true
+- insert:
+    - id: pwsh-slim-eval
+      name: pwsh-slim-eval

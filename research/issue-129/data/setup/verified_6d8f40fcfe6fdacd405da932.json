@@ -1,0 +1,15 @@
+{
+ "experiment_id": "6d8f40fcfe6fdacd405da932",
+ "ts": 1797155857.3531709,
+ "dsh_version": "0.3.0-rc.1",
+ "dump_sha256": {
+  "A-original": "bcbe2bfbfe13478a374a115ef43f3eba8257efd45a60cf3fe6549d51a5ba6844"
+ },
+ "fidelity": {
+  "A-original": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_A-original.txt"
+  }
+ }
+}

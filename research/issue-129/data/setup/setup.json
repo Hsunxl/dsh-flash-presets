@@ -1,0 +1,74 @@
+{
+ "isolation": "env",
+ "profiles": {
+  "bench-fl": {
+   "name": "dsh-profile-bench-fl",
+   "private": true,
+   "dependencies": {
+    "fl-bash": "link:<presets-src>/plugins/flash-sh"
+   },
+   "dsh": {
+    "profile": {
+     "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-headless",
+      "fl-bash"
+     ]
+    }
+   }
+  }
+ },
+ "arms": {
+  "B-modified": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8702"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ]
+ },
+ "dsh_version": "0.3.0-rc.1",
+ "fidelity": {
+  "B-modified": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_B-modified.txt"
+  }
+ },
+ "verified": "runs\\_setup\\verified_e1884aec332d6d460e09512e.json"
+}

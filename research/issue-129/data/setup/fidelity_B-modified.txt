@@ -1,0 +1,41 @@
+# 保真检查：臂 B-modified ↔ 预设 flash-lean-ptc-v3
+# 预设行数 29；合成配置 <bench-root>\runs\_setup\B-modified.dump.txt
+# DSH 0.3.0-rc.1；放行表 fidelity_allow.yml 节 dsh-0.3.0
+
+== ! 已知差异（写明理由）：4
+   skill-filesystem           customSkillDirs 是路径类配置：桌面/Web 预设指向用户自己的技能目录，评测用专用 DSH_HOME，不应加载用户技能。 只放行这一个键，skill-filesystem 的其它键有差异照样判 mismatch（下游#4，DSH 0.2.2-rc.3 实测）｜多出 config.includeDefaultRoots（实际='False'，预设没写）; 多出 config.watch（实际='False'，预设没写）
+   plan-mode                  预设 section 比 headless 出厂旧两处措辞，且只在计划模式生效；评测不进入计划模式｜config.section 预设='You are in plan mode. Stay in plan mode until exit_plan_mode succeeds or the user switches the session mode. Imperative language to implement
+   tool-subagent-control      headless 出厂 tool-subagent-control 多出 config.interrupt='False'，preset 未写该键； 两臂同受出厂默认影响，不构成臂间差异（0.2.2-rc.5 实测）｜多出 config.interrupt（实际='False'，预设没写）
+   tool-web                   各臂统一关闭联网工具（overlays/common.patch.yml），这是实验控制条件｜disabled 预设=False 实际=True
+
+== → 等价翻译：1
+   persona                    system-prompt.personaSuffix / personaPrefix（prefix 与出厂默认相同，dump 省略）
+
+== · headless 口径缺失：5
+   tool-subagent-codex        headless base 没有这一行（web 专用插件）
+   tool-subagent-claude-code  headless base 没有这一行（web 专用插件）
+   tool-ralph                 headless base 没有这一行（web 专用插件）
+   tool-ask-user              headless base 没有这一行（web 专用插件）
+   present                    headless base 没有这一行（web 专用插件）
+
+== ✔ 一致：19
+   agent-instructions         一致
+   tool-bash                  一致
+   tool-pwsh                  一致
+   tool-fs                    一致
+   tool-fs-search             一致
+   tool-jobs                  一致
+   tool-skill                 一致
+   command-goal               一致
+   tool-goal                  一致
+   compaction-basic           一致
+   command-compact            一致
+   tool-result-pruner         一致
+   tool-subagent              一致
+   tool-subagent-fork         一致
+   workflow-ptc               一致
+   tool-workflow              一致
+   tool-todo                  一致
+   tool-presentation          工具面已切 PTC
+   tool-plugin-manager        一致
+

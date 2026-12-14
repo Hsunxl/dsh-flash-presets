@@ -1,0 +1,3 @@
+- id: fl-bash-standalone
+  config:
+    enabled: true

@@ -50,13 +50,26 @@ Plus notes on rules 2/4/8/10 (rule 4 = run lint before the program on SHORT tier
 
 ### 2.1 Benchmark 1: dsh-bench Clean29×3 (29 tasks × 3 reps = 87 runs/arm)
 
-![Clean29×3 three-arm metrics](research/issue-129/charts/clean29-3arms.png)
+![Clean29×3 three-arm relative cost](research/issue-129/charts/clean29-relative.png)
 
-| Arm | Accuracy | Total tokens | Wall time | Routine `pwsh` misroutes |
-|---|---:|---:|---:|---:|
-| A baseline | 83/87 (95.4%) | 28,054,770 | 9,445 s | 36 |
-| **F (this change)** | 82/87 (94.3%) | **26,998,654** | **8,814 s** | **0** |
-| B (prompt stacking, reference) | 83/87 (95.4%) | 31,423,846 | 9,674 s | — |
+![Clean29×3 absolute values](research/issue-129/charts/clean29-absolute.png)
+
+| Arm | Accuracy | Total tokens | Total cost | Median latency | Routine `pwsh` misroutes |
+|---|---:|---:|---:|---:|---:|
+| A baseline | 83/87 (95.4%) | 28,054,770 | ¥12.20 | 72.0 s | 36 |
+| **F (this change)** | 82/87 (94.3%) | **26,998,654** | **¥11.59** | **69.9 s** | **0** |
+| B (prompt stacking, reference) | 83/87 (95.4%) | 31,423,846 | ¥12.29 | 69.6 s | — |
+
+F vs A: total tokens **−3.76%**, total cost **−5.00%**, wall time **−6.68%**, median latency **−2.92%**.
+Cost is recomputed from real tokens at official peak prices (uncached input ¥2/M, cache hit ¥0.04/M, output ¥8/M).
+
+**Token breakdown**:
+
+| Arm | Uncached input | Cache hits | Output | Total | Cache hit rate | Mean / median latency |
+|---|---:|---:|---:|---:|---:|---|
+| A baseline | 1,062,195 | 25,862,656 | 1,129,919 | 28,054,770 | 96.05% | 108.6 s / 72.0 s |
+| **F (this change)** | 973,756 | 24,944,512 | 1,080,386 | **26,998,654** | **96.24%** | **101.3 s / 69.9 s** |
+| B (stacked) | 871,617 | 29,380,992 | 1,171,237 | 31,423,846 | 97.12% | 111.2 s / 69.6 s |
 
 ### 2.2 Benchmark 2: MC Clone v4.2 Track S six-arm ablation (73 tasks + G0/G1/G2 gates)
 

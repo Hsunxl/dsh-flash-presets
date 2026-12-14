@@ -1,0 +1,186 @@
+{
+  "benchmark_version": "Scheme 1A (0.4.1 + fl-bash 1.0.4 + DSH 0.3.0-rc.1, DeepSeek V4.1 Flash max single route)",
+  "weights": {
+    "plugin-stress": 0.35,
+    "quick-other": 0.35,
+    "office-hard": 0.1,
+    "mc-clone-track-s": 0.2
+  },
+  "arms": {
+    "A-no": {
+      "weighted_score_100": 92.33,
+      "clean29": {
+        "n": 87,
+        "pass": 83,
+        "rate_pct": 95.4,
+        "mean_s": 108.6,
+        "median_s": 72.0,
+        "net_h": 2.62,
+        "tokens": {
+          "input_wan": 106.2,
+          "cache_read_wan": 2586.3,
+          "output_wan": 113.0,
+          "total_wan": 2805.5
+        },
+        "cost": {
+          "actual_usd": 1.8556,
+          "actual_cny": 13.45,
+          "deepseek_peak_cny": 12.2
+        }
+      },
+      "modules": {
+        "plugin-stress": {
+          "n": 30,
+          "pass": 30,
+          "score_100": 100.0
+        },
+        "quick-other": {
+          "n": 51,
+          "pass": 47,
+          "score_100": 92.16
+        },
+        "office-hard": {
+          "n": 6,
+          "pass": 6,
+          "score_100": 100.0
+        },
+        "mc-clone-track-s": {
+          "turns": 24,
+          "steps": 605,
+          "tasks_73": {
+            "pass": 70,
+            "partial": 2,
+            "fail": 0
+          },
+          "phase_exit_codes": {
+            "P0": 0,
+            "P1": 0,
+            "P2": 1
+          },
+          "track_s_exit_code": 1,
+          "ci_ok": false,
+          "gen_ms": 3.28,
+          "mesh_avg_ms": 2.267,
+          "greedy_max_diff_pct": 0.248,
+          "dimensions": {
+            "D1_task_rate_35": 96.71,
+            "D2_gates_integration_35": 80.0,
+            "D3_perf_ci_30": 45.0,
+            "quality_score_100": 75.35
+          },
+          "score_100": 75.35,
+          "wall_h": 2.93,
+          "normalized_gen_min_120tps": 137.39
+        }
+      },
+      "combined_tokens": {
+        "input": 2023619,
+        "cache_read": 116216448,
+        "output": 2119102,
+        "total": 120359169,
+        "input_wan": 202.4,
+        "cache_read_wan": 11621.6,
+        "output_wan": 211.9,
+        "total_wan": 12035.9
+      },
+      "combined_cost": {
+        "actual_usd": 3.9635,
+        "actual_cny": 28.74,
+        "deepseek_peak_cny": 25.65
+      },
+      "combined_net_h": 5.56
+    },
+    "B-yes": {
+      "weighted_score_100": 96.28,
+      "clean29": {
+        "n": 87,
+        "pass": 83,
+        "rate_pct": 95.4,
+        "mean_s": 111.2,
+        "median_s": 69.6,
+        "net_h": 2.69,
+        "tokens": {
+          "input_wan": 87.2,
+          "cache_read_wan": 2938.1,
+          "output_wan": 117.1,
+          "total_wan": 3142.4
+        },
+        "cost": {
+          "actual_usd": 1.8726,
+          "actual_cny": 13.58,
+          "deepseek_peak_cny": 12.29
+        }
+      },
+      "modules": {
+        "plugin-stress": {
+          "n": 30,
+          "pass": 30,
+          "score_100": 100.0
+        },
+        "quick-other": {
+          "n": 51,
+          "pass": 48,
+          "score_100": 94.12
+        },
+        "office-hard": {
+          "n": 6,
+          "pass": 5,
+          "score_100": 83.33
+        },
+        "mc-clone-track-s": {
+          "turns": 15,
+          "steps": 668,
+          "tasks_73": {
+            "pass": 73,
+            "partial": 0,
+            "fail": 0
+          },
+          "phase_exit_codes": {
+            "P0": 0,
+            "P1": 0,
+            "P2": 0
+          },
+          "track_s_exit_code": 0,
+          "ci_ok": true,
+          "gen_ms": 4.386,
+          "mesh_avg_ms": 1.765,
+          "greedy_max_diff_pct": 0.0409,
+          "dimensions": {
+            "D1_task_rate_35": 100.0,
+            "D2_gates_integration_35": 100.0,
+            "D3_perf_ci_30": 100.0,
+            "quality_score_100": 100.0
+          },
+          "score_100": 100.0,
+          "wall_h": 3.16,
+          "normalized_gen_min_120tps": 122.49
+        }
+      },
+      "combined_tokens": {
+        "input": 2377190,
+        "cache_read": 124685312,
+        "output": 2053174,
+        "total": 129115676,
+        "input_wan": 237.7,
+        "cache_read_wan": 12468.5,
+        "output_wan": 205.3,
+        "total_wan": 12911.6
+      },
+      "combined_cost": {
+        "actual_usd": 4.0498,
+        "actual_cny": 29.36,
+        "deepseek_peak_cny": 26.17
+      },
+      "combined_net_h": 5.84
+    }
+  },
+  "diff_b_vs_a": {
+    "weighted_score_pp": 3.95,
+    "mc_clone_score_pp": 24.65,
+    "clean29_input_pct": -17.9,
+    "combined_total_tokens_pct": 7.3,
+    "combined_output_tokens_pct": -3.1,
+    "combined_actual_usd_pct": 2.2,
+    "combined_net_h_pct": 5.0
+  }
+}

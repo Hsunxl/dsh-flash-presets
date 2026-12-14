@@ -1,0 +1,143 @@
+{
+  "_说明": "bench.py 第一次运行时会把本文件复制成 config.json。默认走 DeepSeek 官方 Anthropic 接口（解压即用），两臂（std / ptc），每臂 5 遍、2 个并行槽。其它场景模板见 configs/。",
+  "base_arm": "A-original",
+  "model": "deepseek-v4-1-flash-1017",
+  "llm_provider": "openai",
+  "_llm_provider说明": "deepseek = llm-deepseek（Anthropic 协议，官方 https://api.deepseek.com，需设置 DEEPSEEK_API_KEY）；wb = llm-pi-ai（OpenAI 兼容本地网关，完整模板见 configs/wb-proxy-desktop.example.json）",
+  "model_version_expected": null,
+  "reasoning_effort": "max",
+  "reasoning_efforts": [
+    "off",
+    "low",
+    "high",
+    "max"
+  ],
+  "_reasoning_effort说明": "固定推理档位（审计 R-19 / 下游#6）。null = 不固定，跑在 provider/网关的默认档，运行记录与报告头会写“provider 默认档”。填了（例如 \"high\" / \"max\"）会同时写进 agent-default-model.config.reasoningEffort 和模型条目的 reasoningEfforts 声明（DSH 覆盖层整块替换 agent-default-model.config，桌面端设的档位会被丢掉；模型条目不声明 reasoningEfforts 时 adapter 只认 off）。reasoning_efforts = 模型条目声明的可用档位列表，null 时只声明 reasoning_effort 本身。固定档位会改变实验 id。",
+  "dsh_version_pin": null,
+  "_dsh_version_pin说明": "null = 不锁定（解压即用）；正式出对外结论前建议填入当前 dsh --version 版本号以防跨版本漂移",
+  "dsh_command": null,
+  "_dsh_command说明": "null = 自动找 dsh（Windows 上自动改用 node 直接调入口 JS，避免 .cmd 截断多行题面）。找不到时手写，例如 [\"node\", \"C:/.../dsh/bin/dsh.js\"]",
+  "permission_mode": "danger-full-access",
+  "_permission_mode说明": "headless 没有审批通道，workspace-write 模式下遇到需要确认的操作会卡住；与插件仓库 ab-run.sh 的做法一致",
+  "isolation": "env",
+  "docker_home_mount": "profile-ro",
+  "_docker_home_mount说明": "docker 模式下 DSH_HOME 怎么挂进容器（审计 R-14）。profile-ro（默认）= 只把这一臂的 profile 只读挂进去，别的臂的 profile 与 .credentials.yaml/.env 不进容器；rw = 旧行为，整个 DSH_HOME 可写挂载（只在某个 DSH 版本运行时必须写 profile 时用）",
+  "_isolation说明": "env = 软隔离 + 断网变量（Windows/macOS/Linux 都能用，默认）；docker = 严格模式：DSH 跑在只挂载本题目录、只能连记账代理的容器里（需要 Docker；容器里是 Linux）",
+  "work_root": "<bench-root>/_eval_work",
+  "_work_root说明": "null = <系统临时目录>/w。每次运行在这里建一个随机 ID 命名的工作目录，名字里不含任何测试信息",
+  "state_root": "<bench-root>/_eval_state",
+  "_state_root说明": "null = ~/.local/share/wh-state。本次运行的会话/存储目录。刻意不放在 <临时目录> 里：env 模式读权限不受限，若和 <临时目录>/w/<ID> 并排，agent 顺手上翻就能看到别的运行的会话",
+  "dsh_home": "<bench-root>/_eval_dsh_home_a",
+  "_dsh_home说明": "null = ~/.local/share/wh。评测专用的 DSH_HOME：不碰你平时的 DSH 会话、技能和设置；setup 会把你的 API Key 文件复制过来",
+  "block_network_env": true,
+  "upstream": "<local-gateway>",
+  "common_patches": [
+    "overlays/common.patch.yml"
+  ],
+  "_arms说明": "两臂：std = 出厂 standard preset（基线）；ptc = 出厂 ptc preset（原生 PTC 工具面）。两臂只差工具面，其余参数一致，差值就是『只换工具面』的净效果。",
+  "arms": {
+    "A-original": {
+      "profile": "bench-fl",
+      "plugins": [
+        "<presets-src>/plugins/flash-sh"
+      ],
+      "patches": [
+        "overlays/lean-a-original.patch.yml",
+        "overlays/enable-fl-bash.patch.yml"
+      ],
+      "proxy_port": 8701,
+      "preset": "flash-lean-ptc-v3",
+      "expect": {
+        "rules": 13,
+        "marker": "FLASH OPERATING RULES",
+        "ptc": true,
+        "mustHave": {
+          "compaction-basic": "return 0.25",
+          "tool-result-pruner": "thresholdChars: 8192",
+          "tool-subagent": "modelSelection: true",
+          "tool-workflow": "disabled: true",
+          "fl-bash-standalone": "enabled: true"
+        },
+        "toolsAny": [
+          "run_code"
+        ],
+        "toolsNone": [
+          "read"
+        ]
+      },
+      "enabled": true,
+      "preset_file": "<bench-root>/_eval_presets/preset-A.patch.yml"
+    }
+  },
+  "smoke_tasks": [
+    "know-mmlupro-8263",
+    "long-needle-single-S-0"
+  ],
+  "pre_repeats": 2,
+  "stages": {
+    "stage1": {
+      "arms": [
+        "A-original"
+      ],
+      "rep_from": 0,
+      "rep_to": 3,
+      "slots_per_arm": 6,
+      "_说明": "两臂各 5 遍（2 × 103 题 × 5 = 1030 次）。想更快可把 slots_per_arm 提到 3。",
+      "_rep_to说明": "5 遍不是拍脑袋：bench/sample_size.py --sims 400 实测 margin=5 时 r=3 的把握只有 0.38，r=5 才到 0.57；r=3 会让「未能证明非劣效」几乎不含信息（真实 Δ=0 也有 62% 概率报这句）。赶时间可以用 --only 只补某几题。"
+    },
+    "stage2": {
+      "arms": [
+        "A-original"
+      ],
+      "rep_from": 0,
+      "rep_to": 3,
+      "slots_per_arm": 6,
+      "_说明": "在 stage1 的 5 遍基础上补到 8 遍；仍不收敛就把 rep_to 改成 10 再跑同一条命令（断点续跑只补缺的）。"
+    }
+  },
+  "margin": 5,
+  "seed": 20261103,
+  "_profile说明": "各臂 profile 名为 null 时由 setup 随机生成中性名字（如 p3fa91c），映射只存在 runs/_setup/profiles.json",
+  "stagger_arms": 3,
+  "grading": "after",
+  "_grading说明": "测试与评分隔离。after = 整段作答全部结束后再统一评分（推荐）；manual = 只作答不评分，之后运行 grade（可换一台工具齐全的机器评）；inline = 旧行为，每题跑完马上评。after/manual 时答卷一律挪到 runs/_logs/<ID>/work 存档。",
+  "keep_workdirs": "move",
+  "_stagger_arms说明": "true = 各臂在同一随机题序上错开起点，避免四个臂同一时刻做同一道题（能在隔壁目录看到彼此答卷、相同前缀互相预热缓存）",
+  "_keep_workdirs说明": "move = 判完分把工作目录挪到 runs/_logs/<ID>/work（推荐）；delete = 直接删；keep = 留在原地（不推荐：后面的运行能在隔壁看到）",
+  "currency": "CNY",
+  "pricing_cny_per_mtok": {
+    "_来源": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing （2026-11-04 抓取，deepseek-flash）",
+    "_口径": "元/百万 tokens，一律按高峰价从 token 重算（空闲时段是半价），避免某个臂恰好跑在半价时段占便宜",
+    "cache_hit": 0.04,
+    "cache_miss": 2,
+    "output": 8,
+    "off_peak_factor": 0.5
+  },
+  "_上游说明": "默认走 DeepSeek 官方 Anthropic 接口（https://api.deepseek.com，需 DEEPSEEK_API_KEY）。若要走本机 WB Proxy 或桌面客户端 Electron，请用 configs/wb-proxy-desktop.example.json；三臂插件对照见 configs/plugin-ab.example.json。",
+  "platform_label": null,
+  "env": {},
+  "_env说明": "附加给 DSH 子进程的环境变量。若使用 Windows 桌面客户端内置 CLI，可设为 {\"ELECTRON_RUN_AS_NODE\": \"1\"}。",
+  "_calibration": "校准：并发上限、供应商熔断、记账代理、配对统计口径（见 docs/calibration-workflow.md）。",
+  "provider_retry": 3,
+  "provider_health_probes": 3,
+  "provider_probe_s": 30,
+  "provider_fail_threshold": 3,
+  "adaptive_slots": true,
+  "max_parallel": 6,
+  "grade_time_scale": null,
+  "_grade_time_scale说明": "编程题判分时限的机器系数（下游#1 / 审计 G-07）。null = 1（各机器同一时限）；慢机或高负载机器先跑 python bench/grade.py --calibrate 测出建议值再填，例如 1.5。也可用环境变量 DSHB_GRADE_TIME_SCALE 或 grade_runs.py --time-scale 临时指定。≠1 时写进 grading_id，与默认系数的成绩不混评",
+  "failure_rate_warn_pp": 10,
+  "_failure_rate_warn_pp说明": "阶段对账时，各臂 timeout/exitN（有效失败样本）比例相差超过这么多个百分点就提示（审计 R-07）。只提示不判失败；不要用 retry 重抽这些样本",
+  "_provider说明": "max_parallel=全局并发上限；provider_retry=遇到供应商 503/429 时的运行内重试次数（30/90/180 秒退避、每次换干净工作目录）；provider_probe_s=熔断探测间隔；provider_fail_threshold=连续几次探测失败就暂停所有槽；provider_health_probes=开跑前要连续几次探测通过；adaptive_slots=最近 10 分钟供应商错误率>20% 时自动把并发减半。",
+  "slot_shards": 2,
+  "provider_config": {
+    "provider_id": "gateway",
+    "display_name": "Local gateway",
+    "api_key_env": "GATEWAY_KEY",
+    "api_base_path": "/v1",
+    "context_window": 1048576,
+    "max_tokens": 32768,
+    "inject_usage": true,
+    "extra_headers": {}
+  }
+}

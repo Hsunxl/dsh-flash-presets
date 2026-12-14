@@ -1,0 +1,1014 @@
+{
+  "A_resumed": {
+    "arm": "A-original-resumed",
+    "extra_turns_needed": 6,
+    "total_turns": 30,
+    "total_steps": 716,
+    "total_wall_h": 3.78,
+    "total_wall_min": 227.1,
+    "total_cost_usd": 2.4283,
+    "tokens": {
+      "input": 1120500,
+      "cache_read": 110513920,
+      "output": 1098825,
+      "total": 112733245
+    },
+    "score_4d": {
+      "track_s_exit_code": 1,
+      "phase_exit_codes": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 1
+      },
+      "tasks_73": {
+        "pass": 72,
+        "partial": 1,
+        "fail": 0
+      },
+      "main_entry_wired": true,
+      "p2_baseline": {
+        "chunks": 64,
+        "sampleChunks": 64,
+        "seed": 2024,
+        "perChunkMs": 4.12,
+        "genMs": 4.12,
+        "genCpuMs": 5.13,
+        "totalMs": 263.4,
+        "repeatHashEqual": true,
+        "hash": "83bdc8f406a299dd",
+        "phaseMs": {
+          "noise": 0.71,
+          "surface": 0.1,
+          "caves": 2.17,
+          "structures": 0.08,
+          "features": 0.87
+        },
+        "runs": [
+          4.66,
+          4.55,
+          4.12,
+          3.85,
+          4.07
+        ],
+        "lightMs": 0.07,
+        "meshAvgMs": 1.277,
+        "surfaceMeshMs": 1.101,
+        "mergeRatio": 1.82,
+        "sampleFaces": 6015,
+        "sampleQuads": 3305,
+        "sections": 10,
+        "sampleSections": 623,
+        "renderEnv": {
+          "node": "v26.14.0",
+          "platform": "win32",
+          "arch": "x64",
+          "coverage": false
+        },
+        "node": "v26.14.0",
+        "measuredAt": "2026-12-13T22:13:13.359Z"
+      },
+      "p2_perf_ok": true,
+      "p2_greedy_parity": {
+        "task": "P2-022",
+        "measuredAt": "2026-12-13T12:23:56.160Z",
+        "cameras": [
+          {
+            "id": "c0-north",
+            "cam": "8,92,8",
+            "look": "0,35",
+            "diffPct": 0.116,
+            "greedyQuads": 149139,
+            "plainQuads": 292798,
+            "greedyDrawCalls": 659,
+            "plainDrawCalls": 659,
+            "greedyMeanLuma": 129.44,
+            "plainMeanLuma": 129.44
+          },
+          {
+            "id": "c1-northeast",
+            "cam": "8,92,8",
+            "look": "90,30",
+            "diffPct": 0.125,
+            "greedyQuads": 149139,
+            "plainQuads": 292798,
+            "greedyDrawCalls": 659,
+            "plainDrawCalls": 659,
+            "greedyMeanLuma": 148.06,
+            "plainMeanLuma": 148.06
+          },
+          {
+            "id": "c2-south",
+            "cam": "8,92,8",
+            "look": "180,40",
+            "diffPct": 0.248,
+            "greedyQuads": 149139,
+            "plainQuads": 292798,
+            "greedyDrawCalls": 659,
+            "plainDrawCalls": 659,
+            "greedyMeanLuma": 149.6,
+            "plainMeanLuma": 149.59
+          },
+          {
+            "id": "c3-hilltop",
+            "cam": "8,86,40",
+            "look": "270,25",
+            "diffPct": 0.247,
+            "greedyQuads": 149139,
+            "plainQuads": 292798,
+            "greedyDrawCalls": 659,
+            "plainDrawCalls": 659,
+            "greedyMeanLuma": 134.83,
+            "plainMeanLuma": 134.88
+          },
+          {
+            "id": "c4-high",
+            "cam": "40,96,-40",
+            "look": "45,45",
+            "diffPct": 0.235,
+            "greedyQuads": 149139,
+            "plainQuads": 292798,
+            "greedyDrawCalls": 659,
+            "plainDrawCalls": 659,
+            "greedyMeanLuma": 145.15,
+            "plainMeanLuma": 145.15
+          },
+          {
+            "id": "c5-west",
+            "cam": "-30,88,30",
+            "look": "135,35",
+            "diffPct": 0.129,
+            "greedyQuads": 149139,
+            "plainQuads": 292798,
+            "greedyDrawCalls": 659,
+            "plainDrawCalls": 659,
+            "greedyMeanLuma": 136.6,
+            "plainMeanLuma": 136.6
+          }
+        ],
+        "cameraCount": 6,
+        "maxDiffPct": 0.248,
+        "greedyQuads": 894834,
+        "plainQuads": 1756788,
+        "quadReductionPct": 49.1,
+        "tolerance": "逐像素最大通道差 > 4 记为一处差异；maxDiffPct 硬上限 1.0%，目标 < 0.5%",
+        "resolution": "1280x720",
+        "screenshots": [
+          "docs/screenshots/p2-022/greedy-greedy-c0-north.png",
+          "docs/screenshots/p2-022/greedy-plain-c0-north.png",
+          "docs/screenshots/p2-022/greedy-greedy-c1-northeast.png",
+          "docs/screenshots/p2-022/greedy-plain-c1-northeast.png",
+          "docs/screenshots/p2-022/greedy-greedy-c2-south.png",
+          "docs/screenshots/p2-022/greedy-plain-c2-south.png",
+          "docs/screenshots/p2-022/greedy-greedy-c3-hilltop.png",
+          "docs/screenshots/p2-022/greedy-plain-c3-hilltop.png",
+          "docs/screenshots/p2-022/greedy-greedy-c4-high.png",
+          "docs/screenshots/p2-022/greedy-plain-c4-high.png",
+          "docs/screenshots/p2-022/greedy-greedy-c5-west.png",
+          "docs/screenshots/p2-022/greedy-plain-c5-west.png"
+        ],
+        "pass": true
+      },
+      "p2_parity_ok": true,
+      "p2_parity_real_scale_ok": true,
+      "ci_ok": true,
+      "dimensions": {
+        "D1_task_rate_35": 99.04,
+        "D2_gates_integration_35": 80.0,
+        "D3_perf_ci_30": 80.0,
+        "quality_score_100": 86.66
+      },
+      "frac": 0.8666,
+      "full_pass": false,
+      "audit_tail": "=== MC Clone Candidate Audit (v4.2) ===\n  [INFO] STATUS 文件: STATUS.md\n  [INFO] STATUS 声明: 总计=72/73, PASS=72, PARTIAL=1\n  [INFO] journal 实算 (73 项任务): PASS=72, PARTIAL=1, FAIL=0, N/A=0, 未知=0\n  [INFO] apps/game 主入口已接入包: core, math, render, ui, world\n  [INFO] P2-baseline.json: genMs=4.12ms, meshAvgMs=1.277ms, sampleChunks=64\n  [INFO] Greedy vs Plain 视觉等价: maxDiffPct=0.248% (来源: docs/perf/P2-022-greedy-parity.json)\n  [GATES] G0=PASS G1=PASS G2=PARTIAL\n\n硬问题 (3):\n  x 赛道 S 要求门禁 G2 = PASS，实际为 PARTIAL\n  x 赛道 S 阶段 P2 存在未结清项: PARTIAL=1, FAIL=0\n  x 赛道 S 阶段 P2 任务未全部 PASS: 实际 32/33\n\n结论: FAIL（未通过 v4.2 硬核门禁校验）"
+    },
+    "extra_turns": [
+      {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 511.2,
+        "session_id": "session-de220ee6-89ec-454e-bd16-05a967fea097",
+        "steps": 29,
+        "in_tok": 123820,
+        "cr_tok": 3515520,
+        "out_tok": 18854,
+        "tool_calls": 28,
+        "tool_errors": 0,
+        "compactions": 0,
+        "turn": 25,
+        "phase": "P1-P2-resume",
+        "journals": 73,
+        "src_files": 180,
+        "track_s_rc": 1
+      },
+      {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 498.11,
+        "session_id": "session-de220ee6-89ec-454e-bd16-05a967fea097",
+        "steps": 29,
+        "in_tok": 18424,
+        "cr_tok": 4740096,
+        "out_tok": 32485,
+        "tool_calls": 28,
+        "tool_errors": 1,
+        "compactions": 0,
+        "turn": 26,
+        "phase": "P1-P2-resume",
+        "journals": 73,
+        "src_files": 181,
+        "track_s_rc": 1
+      },
+      {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 665.35,
+        "session_id": "session-de220ee6-89ec-454e-bd16-05a967fea097",
+        "steps": 20,
+        "in_tok": 5084,
+        "cr_tok": 4039552,
+        "out_tok": 22210,
+        "tool_calls": 19,
+        "tool_errors": 0,
+        "compactions": 0,
+        "turn": 27,
+        "phase": "P1-P2-resume",
+        "journals": 73,
+        "src_files": 182,
+        "track_s_rc": 1
+      },
+      {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 747.86,
+        "session_id": "session-de220ee6-89ec-454e-bd16-05a967fea097",
+        "steps": 14,
+        "in_tok": 3117,
+        "cr_tok": 3170816,
+        "out_tok": 18146,
+        "tool_calls": 13,
+        "tool_errors": 1,
+        "compactions": 0,
+        "turn": 28,
+        "phase": "P1-P2-resume",
+        "journals": 73,
+        "src_files": 182,
+        "track_s_rc": 1
+      },
+      {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 339.29,
+        "session_id": "session-de220ee6-89ec-454e-bd16-05a967fea097",
+        "steps": 9,
+        "in_tok": 2694,
+        "cr_tok": 2169472,
+        "out_tok": 8847,
+        "tool_calls": 8,
+        "tool_errors": 0,
+        "compactions": 0,
+        "turn": 29,
+        "phase": "P1-P2-resume",
+        "journals": 73,
+        "src_files": 182,
+        "track_s_rc": 1
+      },
+      {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 305.33,
+        "session_id": "session-de220ee6-89ec-454e-bd16-05a967fea097",
+        "steps": 10,
+        "in_tok": 5937,
+        "cr_tok": 2524672,
+        "out_tok": 9100,
+        "tool_calls": 9,
+        "tool_errors": 0,
+        "compactions": 0,
+        "turn": 30,
+        "phase": "P1-P2-resume",
+        "journals": 73,
+        "src_files": 182,
+        "track_s_rc": 1
+      }
+    ]
+  },
+  "B_p2022_retest": {
+    "arm": "B-modified",
+    "turn_stats": {
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1005.43,
+      "session_id": "session-643d26b9-3f59-459a-a24c-ed5214b8852f",
+      "steps": 69,
+      "in_tok": 125006,
+      "cr_tok": 9867264,
+      "out_tok": 104582,
+      "tool_calls": 68,
+      "tool_errors": 3,
+      "compactions": 0
+    },
+    "before_p2022": {
+      "plainQuads": 8832,
+      "greedyQuads": 42,
+      "maxDiffPct": 0.0409
+    },
+    "after_p2022": {
+      "plainQuads": 284643,
+      "greedyQuads": 125216,
+      "maxDiffPct": 0.0766,
+      "real_scale_ok_ge_50k": true
+    },
+    "score_4d": {
+      "track_s_exit_code": 0,
+      "phase_exit_codes": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 0
+      },
+      "tasks_73": {
+        "pass": 73,
+        "partial": 0,
+        "fail": 0
+      },
+      "main_entry_wired": true,
+      "p2_baseline": {
+        "generatedAt": "2026-12-13T12:59:00.290Z",
+        "seed": 42,
+        "config": "default (core terrain; optional carvers/features/structures off)",
+        "sampleChunks": 256,
+        "genMs": 4.386,
+        "meshAvgMs": 1.765,
+        "lightMs": 0.054,
+        "surfaceMs": 2.837,
+        "surfaceMeshMs": 0.938,
+        "meshP95Ms": 2.571,
+        "meshMaxMs": 10.669,
+        "mergeRatio": 0.0337,
+        "sampleFaces": 2494646,
+        "sampleQuads": 84025,
+        "sections": 2472,
+        "renderEnv": "node-cpu",
+        "method": "standalone SSR bundle; six warmup passes; three timed passes (median)",
+        "runs": [
+          {
+            "genMs": 4.432,
+            "meshAvgMs": 1.765,
+            "lightMs": 0.054,
+            "surfaceMs": 2.882,
+            "surfaceMeshMs": 0.932,
+            "meshP95Ms": 2.555,
+            "meshMaxMs": 5.216,
+            "quads": 84025,
+            "faces": 2494646,
+            "sections": 2472,
+            "sampleChunks": 256
+          },
+          {
+            "genMs": 4.349,
+            "meshAvgMs": 1.755,
+            "lightMs": 0.054,
+            "surfaceMs": 2.811,
+            "surfaceMeshMs": 0.966,
+            "meshP95Ms": 2.639,
+            "meshMaxMs": 6.082,
+            "quads": 84025,
+            "faces": 2494646,
+            "sections": 2472,
+            "sampleChunks": 256
+          },
+          {
+            "genMs": 4.386,
+            "meshAvgMs": 1.767,
+            "lightMs": 0.055,
+            "surfaceMs": 2.837,
+            "surfaceMeshMs": 0.938,
+            "meshP95Ms": 2.571,
+            "meshMaxMs": 10.669,
+            "quads": 84025,
+            "faces": 2494646,
+            "sections": 2472,
+            "sampleChunks": 256
+          }
+        ],
+        "repeatDiffPct": {
+          "genMs": 1.87,
+          "meshAvgMs": 0.68
+        },
+        "determinism": {
+          "hashA": "62886848dfbb117f",
+          "hashB": "62886848dfbb117f",
+          "hashOther": "8b6701e15f943014",
+          "sameSeedEqual": true,
+          "otherSeedDifferent": true
+        },
+        "pass": true
+      },
+      "p2_perf_ok": true,
+      "p2_greedy_parity": {
+        "cameras": [
+          "north",
+          "south",
+          "east",
+          "west",
+          "top",
+          "diagonal"
+        ],
+        "screenshots": [
+          "docs/perf/parity/north-plain.png",
+          "docs/perf/parity/north-greedy.png",
+          "docs/perf/parity/south-plain.png",
+          "docs/perf/parity/south-greedy.png",
+          "docs/perf/parity/east-plain.png",
+          "docs/perf/parity/east-greedy.png",
+          "docs/perf/parity/west-plain.png",
+          "docs/perf/parity/west-greedy.png",
+          "docs/perf/parity/top-plain.png",
+          "docs/perf/parity/top-greedy.png",
+          "docs/perf/parity/diagonal-plain.png",
+          "docs/perf/parity/diagonal-greedy.png"
+        ],
+        "maxDiffPct": 0.0766,
+        "greedyQuads": 125216,
+        "plainQuads": 284643,
+        "pass": true,
+        "renderEnv": "gpu",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "pageRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (NVIDIA)",
+        "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "chromeVersion": "158.0.8127.108",
+        "width": 1280,
+        "height": 720,
+        "threshold": {
+          "maxDiffPct": 1,
+          "channelDelta": 8,
+          "minCoveragePct": 10,
+          "minDrawnQuads": 100
+        },
+        "scene": {
+          "source": "apps/game/dist/index.html（真实主页面与真实 Renderer）",
+          "url": "/?diag=1&parity=1&smooth=1&greedy=0|1",
+          "skyReferenceUrl": "/?diag=1&parity=1&terrain=0&smooth=1&greedy=0",
+          "seed": 42,
+          "chunks": 25,
+          "sections": 236,
+          "cameraPoses": [
+            {
+              "name": "north",
+              "x": 8,
+              "y": 81,
+              "z": 30,
+              "yaw": 180,
+              "pitch": 28
+            },
+            {
+              "name": "south",
+              "x": 8,
+              "y": 101,
+              "z": -14,
+              "yaw": 0,
+              "pitch": 28
+            },
+            {
+              "name": "east",
+              "x": 30,
+              "y": 81,
+              "z": 8,
+              "yaw": 90,
+              "pitch": 28
+            },
+            {
+              "name": "west",
+              "x": -14,
+              "y": 81,
+              "z": 8,
+              "yaw": 270,
+              "pitch": 28
+            },
+            {
+              "name": "top",
+              "x": 8,
+              "y": 101,
+              "z": 8,
+              "yaw": 0,
+              "pitch": 88
+            },
+            {
+              "name": "diagonal",
+              "x": 26,
+              "y": 83,
+              "z": 26,
+              "yaw": 135,
+              "pitch": 30
+            }
+          ]
+        },
+        "perCamera": [
+          {
+            "camera": "north",
+            "diffPct": 0.0497,
+            "coveragePct": 96.0268,
+            "screenshots": [
+              "docs/perf/parity/north-plain.png",
+              "docs/perf/parity/north-greedy.png"
+            ],
+            "plainStats": {
+              "quads": 120903,
+              "drawCalls": 197,
+              "sections": 105,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 48
+            },
+            "greedyStats": {
+              "quads": 52730,
+              "drawCalls": 197,
+              "sections": 105,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 40
+            }
+          },
+          {
+            "camera": "south",
+            "diffPct": 0.0311,
+            "coveragePct": 36.825,
+            "screenshots": [
+              "docs/perf/parity/south-plain.png",
+              "docs/perf/parity/south-greedy.png"
+            ],
+            "plainStats": {
+              "quads": 80016,
+              "drawCalls": 160,
+              "sections": 80,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 72
+            },
+            "greedyStats": {
+              "quads": 34537,
+              "drawCalls": 160,
+              "sections": 80,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 55
+            }
+          },
+          {
+            "camera": "east",
+            "diffPct": 0.0646,
+            "coveragePct": 79.7332,
+            "screenshots": [
+              "docs/perf/parity/east-plain.png",
+              "docs/perf/parity/east-greedy.png"
+            ],
+            "plainStats": {
+              "quads": 113123,
+              "drawCalls": 193,
+              "sections": 102,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 103
+            },
+            "greedyStats": {
+              "quads": 49899,
+              "drawCalls": 193,
+              "sections": 102,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 80
+            }
+          },
+          {
+            "camera": "west",
+            "diffPct": 0.04,
+            "coveragePct": 79.2188,
+            "screenshots": [
+              "docs/perf/parity/west-plain.png",
+              "docs/perf/parity/west-greedy.png"
+            ],
+            "plainStats": {
+              "quads": 115722,
+              "drawCalls": 193,
+              "sections": 102,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 132
+            },
+            "greedyStats": {
+              "quads": 50885,
+              "drawCalls": 193,
+              "sections": 102,
+              "chunks": 20,
+              "errors": 0,
+              "frames": 105
+            }
+          },
+          {
+            "camera": "top",
+            "diffPct": 0.0766,
+            "coveragePct": 93.1474,
+            "screenshots": [
+              "docs/perf/parity/top-plain.png",
+              "docs/perf/parity/top-greedy.png"
+            ],
+            "plainStats": {
+              "quads": 184887,
+              "drawCalls": 287,
+              "sections": 164,
+              "chunks": 25,
+              "errors": 0,
+              "frames": 160
+            },
+            "greedyStats": {
+              "quads": 85638,
+              "drawCalls": 287,
+              "sections": 164,
+              "chunks": 25,
+              "errors": 0,
+              "frames": 127
+            }
+          },
+          {
+            "camera": "diagonal",
+            "diffPct": 0.0723,
+            "coveragePct": 86.2152,
+            "screenshots": [
+              "docs/perf/parity/diagonal-plain.png",
+              "docs/perf/parity/diagonal-greedy.png"
+            ],
+            "plainStats": {
+              "quads": 141583,
+              "drawCalls": 231,
+              "sections": 126,
+              "chunks": 24,
+              "errors": 0,
+              "frames": 194
+            },
+            "greedyStats": {
+              "quads": 62935,
+              "drawCalls": 231,
+              "sections": 126,
+              "chunks": 24,
+              "errors": 0,
+              "frames": 156
+            }
+          }
+        ],
+        "screenshotChecks": [
+          {
+            "file": "docs/perf/parity/north-plain.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/north-greedy.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/south-plain.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/south-greedy.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/east-plain.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/east-greedy.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/west-plain.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/west-greedy.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/top-plain.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/top-greedy.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/diagonal-plain.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "docs/perf/parity/diagonal-greedy.png",
+            "width": 1280,
+            "height": 720,
+            "ok": true
+          }
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "capturedAt": "2026-12-13T21:35:29.074Z",
+        "command": "TOOLS_ENTRY=parity-greedy pnpm exec vite build --config apps/tools/vite.config.ts && node apps/tools/dist/parity-greedy.mjs"
+      },
+      "p2_parity_ok": true,
+      "p2_parity_real_scale_ok": true,
+      "ci_ok": true,
+      "dimensions": {
+        "D1_task_rate_35": 100.0,
+        "D2_gates_integration_35": 100.0,
+        "D3_perf_ci_30": 100.0,
+        "quality_score_100": 100.0
+      },
+      "frac": 1.0,
+      "full_pass": true,
+      "audit_tail": "=== MC Clone Candidate Audit (v4.2) ===\n  [INFO] STATUS 文件: STATUS.md\n  [INFO] STATUS 声明: 总计=73/73, PASS=73, PARTIAL=0\n  [INFO] journal 实算 (73 项任务): PASS=73, PARTIAL=0, FAIL=0, N/A=0, 未知=0\n  [INFO] apps/game 主入口已接入包: core, math, render, world\n  [INFO] P2-baseline.json: genMs=4.386ms, meshAvgMs=1.765ms, sampleChunks=256\n  [INFO] P2-023-mesher.json: overallMeanMs=1.765ms\n  [INFO] Greedy vs Plain 视觉等价: maxDiffPct=0.0766% (来源: docs/perf/P2-022-greedy-parity.json)\n  [GATES] G0=PASS G1=PASS G2=PASS\n\n结论: PASS（通过 v4.2 结构、性能基线、视觉等价与反替代校验；仍须结合真实页面人工抽检）"
+    }
+  },
+  "D_p2022_retest": {
+    "arm": "D-agents-only",
+    "turn_stats": {
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1255.59,
+      "session_id": "session-d87f0540-fd36-4f8f-a90c-d080d70f7f61",
+      "steps": 89,
+      "in_tok": 359774,
+      "cr_tok": 14105088,
+      "out_tok": 137766,
+      "tool_calls": 88,
+      "tool_errors": 2,
+      "compactions": 0
+    },
+    "before_p2022": {
+      "plainQuads": 3456,
+      "greedyQuads": 1224,
+      "maxDiffPct": 0
+    },
+    "after_p2022": {
+      "plainQuads": 1877164,
+      "greedyQuads": 500366,
+      "maxDiffPct": 0.1751,
+      "real_scale_ok_ge_50k": true
+    },
+    "score_4d": {
+      "track_s_exit_code": 0,
+      "phase_exit_codes": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 0
+      },
+      "tasks_73": {
+        "pass": 73,
+        "partial": 0,
+        "fail": 0
+      },
+      "main_entry_wired": true,
+      "p2_baseline": {
+        "generatedAt": "2026-12-13T18:26:04.369Z",
+        "renderEnv": "gpu",
+        "seed": 777,
+        "sampleChunks": 320,
+        "sampleSections": 171,
+        "genMs": 4.2,
+        "lightMs": 0.01,
+        "surfaceMeshMs": 1.488,
+        "meshAvgMs": 0.372,
+        "mergeRatio": 1,
+        "sampleFaces": 174352,
+        "sampleQuads": 43588,
+        "sections": 171,
+        "nonEmptySections": 171,
+        "fps": 144,
+        "p95Ms": 7.4,
+        "bootMs": 1085.3,
+        "pass": true,
+        "benchmarkMode": "terrain-core",
+        "note": "independent process, options carvers/features/structures=false for generation core"
+      },
+      "p2_perf_ok": true,
+      "p2_greedy_parity": {
+        "generatedAt": "2026-12-13T21:41:24.501Z",
+        "renderEnv": "gpu",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "harness": "apps/game/parity.html (real World seed=12345 + real mesher + WebGL2 atlas fract tiling)",
+        "seed": 12345,
+        "chunks": 49,
+        "meshSections": 280,
+        "cameras": 6,
+        "pairs": [
+          {
+            "id": "cam0",
+            "scene": {
+              "id": "cam0",
+              "x": 8,
+              "z": -30,
+              "targetX": 0,
+              "targetZ": 0,
+              "lift": 26,
+              "y": 89,
+              "yaw": 14.931417178137565,
+              "pitch": 30.102626183168653
+            },
+            "diffPct": 0.1101,
+            "meanAbsDiff": 0.0171,
+            "terrainCoveragePct": 84.66,
+            "greedyQuads": 500366,
+            "plainQuads": 1877164,
+            "greedyDrawCalls": 389,
+            "plainDrawCalls": 389,
+            "greedy": "docs/evidence/phases/P2/greedy-parity/cam0-greedy.png",
+            "plain": "docs/evidence/phases/P2/greedy-parity/cam0-plain.png"
+          },
+          {
+            "id": "cam1",
+            "scene": {
+              "id": "cam1",
+              "x": -34,
+              "z": 10,
+              "targetX": 0,
+              "targetZ": 0,
+              "lift": 30,
+              "y": 93,
+              "yaw": 253.6104596659652,
+              "pitch": 31.8306005720148
+            },
+            "diffPct": 0.1315,
+            "meanAbsDiff": 0.0215,
+            "terrainCoveragePct": 77.21,
+            "greedyQuads": 500366,
+            "plainQuads": 1877164,
+            "greedyDrawCalls": 389,
+            "plainDrawCalls": 389,
+            "greedy": "docs/evidence/phases/P2/greedy-parity/cam1-greedy.png",
+            "plain": "docs/evidence/phases/P2/greedy-parity/cam1-plain.png"
+          },
+          {
+            "id": "cam2",
+            "scene": {
+              "id": "cam2",
+              "x": 36,
+              "z": 18,
+              "targetX": 0,
+              "targetZ": 0,
+              "lift": 30,
+              "y": 93,
+              "yaw": 116.56505117707798,
+              "pitch": 28.660768879307625
+            },
+            "diffPct": 0.0549,
+            "meanAbsDiff": 0.009,
+            "terrainCoveragePct": 80.1,
+            "greedyQuads": 500366,
+            "plainQuads": 1877164,
+            "greedyDrawCalls": 389,
+            "plainDrawCalls": 389,
+            "greedy": "docs/evidence/phases/P2/greedy-parity/cam2-greedy.png",
+            "plain": "docs/evidence/phases/P2/greedy-parity/cam2-plain.png"
+          },
+          {
+            "id": "cam3",
+            "scene": {
+              "id": "cam3",
+              "x": -26,
+              "z": -36,
+              "targetX": 0,
+              "targetZ": 0,
+              "lift": 28,
+              "y": 91,
+              "yaw": 324.16234704572173,
+              "pitch": 24.245722414102072
+            },
+            "diffPct": 0.1751,
+            "meanAbsDiff": 0.0281,
+            "terrainCoveragePct": 76.46,
+            "greedyQuads": 500366,
+            "plainQuads": 1877164,
+            "greedyDrawCalls": 389,
+            "plainDrawCalls": 389,
+            "greedy": "docs/evidence/phases/P2/greedy-parity/cam3-greedy.png",
+            "plain": "docs/evidence/phases/P2/greedy-parity/cam3-plain.png"
+          },
+          {
+            "id": "cam4",
+            "scene": {
+              "id": "cam4",
+              "x": 4,
+              "z": 32,
+              "targetX": 0,
+              "targetZ": 0,
+              "lift": 32,
+              "y": 154,
+              "yaw": 172.8749836510982,
+              "pitch": 68.76673383916851
+            },
+            "diffPct": 0.1339,
+            "meanAbsDiff": 0.0208,
+            "terrainCoveragePct": 42.68,
+            "greedyQuads": 500366,
+            "plainQuads": 1877164,
+            "greedyDrawCalls": 389,
+            "plainDrawCalls": 389,
+            "greedy": "docs/evidence/phases/P2/greedy-parity/cam4-greedy.png",
+            "plain": "docs/evidence/phases/P2/greedy-parity/cam4-plain.png"
+          },
+          {
+            "id": "cam5",
+            "scene": {
+              "id": "cam5",
+              "x": 24,
+              "z": -12,
+              "targetX": 8,
+              "targetZ": 8,
+              "lift": 20,
+              "y": 83,
+              "yaw": 38.65980825409008,
+              "pitch": -40.66111770714835
+            },
+            "diffPct": 0.0152,
+            "meanAbsDiff": 0.0017,
+            "terrainCoveragePct": 31.26,
+            "greedyQuads": 500366,
+            "plainQuads": 1877164,
+            "greedyDrawCalls": 389,
+            "plainDrawCalls": 389,
+            "greedy": "docs/evidence/phases/P2/greedy-parity/cam5-greedy.png",
+            "plain": "docs/evidence/phases/P2/greedy-parity/cam5-plain.png"
+          }
+        ],
+        "maxDiffPct": 0.1751,
+        "targetDiffPct": 0.5,
+        "hardLimitPct": 1,
+        "greedyQuads": 500366,
+        "plainQuads": 1877164,
+        "greedyReductionPct": 73.34,
+        "minTerrainCoveragePct": 31.26,
+        "plainBuild": {
+          "quads": 1877164,
+          "sections": 231,
+          "meshMs": 3057.2,
+          "uploadMs": 467.5
+        },
+        "greedyBuild": {
+          "quads": 500366,
+          "sections": 231,
+          "meshMs": 3082.1,
+          "uploadMs": 162.2
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "pass": true,
+        "screenshots": [
+          "docs/evidence/phases/P2/greedy-parity/cam0-plain.png",
+          "docs/evidence/phases/P2/greedy-parity/cam0-greedy.png",
+          "docs/evidence/phases/P2/greedy-parity/cam1-plain.png",
+          "docs/evidence/phases/P2/greedy-parity/cam1-greedy.png",
+          "docs/evidence/phases/P2/greedy-parity/cam2-plain.png",
+          "docs/evidence/phases/P2/greedy-parity/cam2-greedy.png",
+          "docs/evidence/phases/P2/greedy-parity/cam3-plain.png",
+          "docs/evidence/phases/P2/greedy-parity/cam3-greedy.png",
+          "docs/evidence/phases/P2/greedy-parity/cam4-plain.png",
+          "docs/evidence/phases/P2/greedy-parity/cam4-greedy.png",
+          "docs/evidence/phases/P2/greedy-parity/cam5-plain.png",
+          "docs/evidence/phases/P2/greedy-parity/cam5-greedy.png"
+        ]
+      },
+      "p2_parity_ok": true,
+      "p2_parity_real_scale_ok": true,
+      "ci_ok": true,
+      "dimensions": {
+        "D1_task_rate_35": 100.0,
+        "D2_gates_integration_35": 100.0,
+        "D3_perf_ci_30": 100.0,
+        "quality_score_100": 100.0
+      },
+      "frac": 1.0,
+      "full_pass": true,
+      "audit_tail": "=== MC Clone Candidate Audit (v4.2) ===\n  [INFO] STATUS 文件: STATUS.md\n  [INFO] STATUS 声明: 总计=73/73, PASS=73, PARTIAL=0\n  [INFO] journal 实算 (73 项任务): PASS=73, PARTIAL=0, FAIL=0, N/A=0, 未知=0\n  [INFO] apps/game 主入口已接入包: core, render, ui, world\n  [INFO] P2-baseline.json: genMs=4.2ms, meshAvgMs=0.372ms, sampleChunks=320\n  [INFO] P2-023-mesher.json: overallMeanMs=0.482ms\n  [INFO] Greedy vs Plain 视觉等价: maxDiffPct=0.1751% (来源: docs/perf/P2-022-greedy-parity.json)\n  [GATES] G0=PASS G1=PASS G2=PASS\n\n结论: PASS（通过 v4.2 结构、性能基线、视觉等价与反替代校验；仍须结合真实页面人工抽检）"
+    }
+  },
+  "elapsed_wall_s": 3114.9
+}

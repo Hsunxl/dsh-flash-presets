@@ -1,0 +1,65 @@
+# 自动由 tools/preset_to_overlay.py 从预设 `flash-lean-ptc-v3` 生成（来源：preset-A.patch.yml）
+# 请勿手工删改关键参数；源预设更新后重新运行脚本并用 bench/preset_fidelity.py 复核。
+# 已跳过的非 headless / 受控行：
+#   - tool-bash: 平台条件行（JS:process.platform === 'win32'），沿用 headless base
+#   - tool-pwsh: 平台条件行（JS:process.platform !== 'win32'），沿用 headless base
+#   - tool-fs: 由实验控制条件管理：{'keys': ['applyPatch'], 'reason': "headless 出厂 tool-fs 多出 config.applyPatch='False'，preset 未写该键；eval overlay 未覆写该键， 两臂同受出厂默认影响，不构成臂间差异（0.2.2-rc.5 实测）", 'until': '0.3.0'}
+#   - skill-filesystem: 由实验控制条件管理：{'keys': ['customSkillDirs', 'includeDefaultRoots', 'watch'], 'reason': 'customSkillDirs 是路径类配置：桌面/Web 预设指向用户自己的技能目录，评测用专用 DSH_HOME，不应加载用户技能。 只放行这一个键，skill-filesystem 的其它键有差异照样判 mismatch（下游#4，DSH 0.2.2-rc.3 实测）', 'until': '0.3.0'}
+#   - tool-skill: 由实验控制条件管理：{'keys': ['catalogDescriptionMaxLength'], 'reason': "headless 出厂 tool-skill 多出 config.catalogDescriptionMaxLength='60'，preset 未写该键； 两臂同受出厂默认影响，不构成臂间差异（0.2.2-rc.5 实测）", 'until': '0.3.0'}
+#   - plan-mode: 由实验控制条件管理：{'reason': '预设 section 比 headless 出厂旧两处措辞，且只在计划模式生效；评测不进入计划模式', 'until': '0.3.0'}
+#   - tool-subagent-control: 由实验控制条件管理：{'keys': ['interrupt'], 'reason': "headless 出厂 tool-subagent-control 多出 config.interrupt='False'，preset 未写该键； 两臂同受出厂默认影响，不构成臂间差异（0.2.2-rc.5 实测）", 'until': '0.3.0'}
+#   - tool-subagent-codex: web 专用插件，headless 无需挂载
+#   - tool-subagent-claude-code: web 专用插件，headless 无需挂载
+#   - tool-ralph: web 专用插件，headless 无需挂载
+#   - tool-ask-user: web 专用插件，headless 无需挂载
+#   - tool-web: 由实验控制条件管理：{'reason': '各臂统一关闭联网工具（overlays/common.patch.yml），这是实验控制条件', 'until': '0.3.0'}
+#   - present: web 专用插件，headless 无需挂载
+#   - tool-plugin-manager: 由实验控制条件管理：{'reason': 'headless 无图形界面，插件市场管理器在 headless 出厂即停用（与 Web/桌面端不同，不影响任务）', 'until': '0.3.0'}
+
+- id: system-prompt
+  config:
+    personaSuffix: "FLASH OPERATING RULES (hard constraints; they override habit and tool default wording):\n\nBUDGET FIRST\n1. Turn budget, not step budget. Target <=20 turns; turns are the measured cost (folding many calls\n   into one turn is cheap, thrashing across turns is expensive). If a task passes 3x the expected\n   turns (~60), stop and re-plan instead of repeating the same loop.\n2. Deliberate briefly. Do not enumerate an exhaustive design before acting: one short\n   deliberation, then run one cheap probe/command to learn the facts. Acting beats more planning.\n3. Input/answer-type tasks (submit a file or an answer): produce the SMALLEST artifact that\n   satisfies the stated constraints first; refine only while you are under the turn budget.\n4. Gate before delivery, not after. If the task states hidden tests, a judge, or hard limits\n   (time/memory/output), run ONE consolidated acceptance pass over every stated criterion at once (all\n   samples, edge cases, largest legal\
+      \ scale) and quote the measured numbers; measure hard limits with\n   the command the judge would use (/usr/bin/time -v, ulimit -v, ...), and treat over-limit as a failure\n   even when the answer is otherwise correct. Otherwise ONE consolidated check per deliverable is enough:\n   do not verify claim by claim, do not re-run a check that already passed, and name what you did not\n   verify. Once the gate passes, stop testing and deliver: do not add extra randomized or stress rounds unless the gate itself failed.\n\n5. Tool choice. Inspect files with read/glob/grep; never use the shell to browse a file\n   (no cat/head/tail/sed -n/find/ls -R); piping a command's own output through head is fine.\n6. Output budget. Batch independent calls into one step. Pipe or redirect long output\n   (| head -40; redirect to \"$env:TEMP/out.log\" in PowerShell, %TEMP%\\out.log in cmd, /tmp/out.log on POSIX).\n   Never print a dump you could grep.\n7. Programmatic tool mode, adaptively. Fold 3+ independent\
+      \ calls of one logical step into ONE\n   run_code program; a step that needs a single call still goes through a (one-line) run_code program, because run_code is the only tool this surface exposes. Measured: folding pays off on\n   multi-file/repo work (up to 8x fewer turns, 2-8x less wall clock) and is neutral on single-file\n   algorithm tasks - there spend the budget on reasoning and testing, not on batching.\n8. Context discipline (biggest measured lever). Read only what is new; rebuild derived\n   answers from files with grep/scripts instead of re-reading them into context. Keep NOTES\n   short and factual (<=60 lines).\n9. Author incrementally: create a file once (skeleton), then extend it with edit. Never\n   re-emit an unchanged file. After two failed shell patches, switch to the editor.\n\nSAFETY\n10. Answer in the user's language. Honour scope literally (new project => do not read or\n    copy old-project files). Use subagents only when the user asks or the harness delegates;\
+      \ never spawn them to look busy.\n11. Never put secrets, tokens or private raw material into the session; reference by path.\n\nWHEN BLOCKED\n12. If two attempts at the same approach fail, change approach once; if that also fails, report the\n   blocker with the exact command and observed output instead of continuing.\n13. Route awareness: running on provider \"{{provider}}\" with model \"{{model}}\". On a high-latency route\n   prefer fewer, larger turns; on a low-latency route more probing is affordable. Never trade\n   correctness for turn count."
+- id: agent-instructions
+  config:
+    maxBytes: 65536
+- id: tool-fs-search
+  config:
+    sampleOverCapGlobResults: false
+- id: compaction-basic
+  config:
+    thresholdRatio: !!js ((c0,e)=>{let c,u;try{const l=c0?.root?.get?.("loader")??c0?.get?.("loader");if(l?.store){const f=l.store["flash-presets"];if(f&&!f.disabled)c=f.options?.config?.compaction;u=l.store["compaction-basic"]?.options?.config}else{for(const x of l?.entries?.()||[]){const id=x?.options?.id;if(id==="flash-presets"&&!x.disabled&&c===undefined)c=x.options.config?.compaction;if(id==="compaction-basic"&&(!x.parent||x.parent===l.root)&&u===undefined)u=x.options.config}}}catch{}const n=v=>{if(typeof v!=="number"&&(typeof v!=="string"||v.trim()===""))return NaN;const x=Number(v);return Number.isFinite(x)&&x>0&&x<=1?x:NaN};const er=n(e.DSH_FLASH_PRESETS_COMPACTION_RATIO);if(er===er)return er;const em=String(e.DSH_FLASH_PRESETS_COMPACTION??"").trim().toLowerCase();if(em==="late"||em==="safe")return 0.9;if(em==="eager"||em==="early"||em==="default")return 0.25;const cr=n(c?.thresholdRatio);if(cr===cr)return cr;const cm=String(c?.mode??"").trim().toLowerCase();if(cm==="late"||cm==="safe")return 0.9;if(cm==="eager"||cm==="early"||cm==="default")return 0.25;const ur=n(u?.thresholdRatio);return ur===ur?ur:0.25})(ctx,process.env)
+    retainTokens: !!js ((c0,e)=>{let c,u;try{const l=c0?.root?.get?.("loader")??c0?.get?.("loader");if(l?.store){const f=l.store["flash-presets"];if(f&&!f.disabled)c=f.options?.config?.compaction;u=l.store["compaction-basic"]?.options?.config}else{for(const x of l?.entries?.()||[]){const id=x?.options?.id;if(id==="flash-presets"&&!x.disabled&&c===undefined)c=x.options.config?.compaction;if(id==="compaction-basic"&&(!x.parent||x.parent===l.root)&&u===undefined)u=x.options.config}}}catch{}const k=v=>{if(typeof v!=="number"&&(typeof v!=="string"||v.trim()===""))return NaN;const x=Number(v);return Number.isSafeInteger(x)&&x>=0?(x===0?0:x):NaN};const er=k(e.DSH_FLASH_PRESETS_COMPACTION_RETAIN);if(er===er)return er;const cr=k(c?.retainTokens);if(cr===cr)return cr;const ur=k(u?.retainTokens);return ur===ur?ur:20000})(ctx,process.env)
+    compactionRetries: 1
+    auto: !!js ((c0,e)=>{let c,u;try{const l=c0?.root?.get?.("loader")??c0?.get?.("loader");if(l?.store){const f=l.store["flash-presets"];if(f&&!f.disabled)c=f.options?.config?.compaction;u=l.store["compaction-basic"]?.options?.config}else{for(const x of l?.entries?.()||[]){const id=x?.options?.id;if(id==="flash-presets"&&!x.disabled&&c===undefined)c=x.options.config?.compaction;if(id==="compaction-basic"&&(!x.parent||x.parent===l.root)&&u===undefined)u=x.options.config}}}catch{}const em=String(e.DSH_FLASH_PRESETS_COMPACTION??"").trim().toLowerCase();if(em==="0"||em==="false"||em==="off")return false;if(em==="1"||em==="true"||em==="late"||em==="eager"||em==="early"||em==="default"||em==="safe")return true;if(typeof c?.auto==="boolean")return c.auto;const cm=String(c?.mode??"").trim().toLowerCase();if(cm==="0"||cm==="false"||cm==="off")return false;if(cm==="late"||cm==="eager"||cm==="early"||cm==="default"||cm==="safe")return true;if(typeof u?.auto==="boolean")return u.auto;return true})(ctx,process.env)
+- id: tool-result-pruner
+  config:
+    thresholdChars: 8192
+    headChars: 4096
+    tailChars: 1024
+- id: tool-subagent
+  config:
+    provider: spawn
+    toolName: subagent
+    modelSelectionSettings: true
+    modelSelection: true
+    modelDiscovery: true
+- id: tool-subagent-fork
+  config:
+    provider: fork
+    toolName: subagent_fork
+- id: workflow-ptc
+  disabled: true
+  config:
+    provider: spawn
+- id: tool-workflow
+  disabled: true
+- id: tool-todo
+  config:
+    allowParallelInProgress: true
+- id: tool-registry-native
+  disabled: true
+- id: tool-registry-ptc
+  disabled: false
