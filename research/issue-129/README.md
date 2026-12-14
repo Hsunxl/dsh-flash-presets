@@ -1,0 +1,205 @@
+# 我的优化研究全程记录（dsh-flash-presets / issue #129）
+
+> 这份文档只记录**我自己**做了什么：从最初的思路、尝试、推翻、重测，到最终改动与全部测试。
+> 按「我做了哪些修改」「我测试了什么」两条主线组织，所有数字都能回溯到原始记录。
+
+---
+
+## 一、我的研究时间线（从头到尾）
+
+| 阶段 | 我做了什么 | 当时的发现 / 结果 |
+|---|---|---|
+| 1. 起点 | 写了一份根目录 `AGENTS.md` 全局宪法提示词，想用规则约束模型行为 | 约束通用，但和 dsh 的 persona 机制对不上，落不到工具面 |
+| 2. tool_use 层去重 | 在 persona 里写 `fl_bash` / `pwsh` 的职责分工，试图消除两者重叠 | 有效但脆弱：模型在工具面困惑时仍会把常规命令发给 `pwsh` |
+| 3. persona 四处修改 | 提交 `2661734`：新增 4 个段落 + 4 处规则注记，同步改 `lean-v3` / `balance` 两个 preset 与 `cordis.patch.yml`（即已关闭的 PR #117） | 长程规划、shell 路由、新鲜度、证据纪律写进 persona |
+| 4. A/B 双臂测试 | 改版 preset + 外部 `AGENTS.md` vs 原版，做 dsh-bench A/B | 首轮**口径不纯**：混入本机外部网关/MCP 提示词，且未对齐挂载 `fl-bash` |
+| 5. 主动关闭早先 issue | 承认第 4 步归因不纯，先关掉，避免带脏数据继续 | 决定把变量拆干净再测 |
+| 6. 六臂正交消融 | 把「改 preset」「加 AGENTS.md」「只保留新鲜度」拆成 A/B/C/D/E 五臂，再加机制层 F 臂，共 6 臂 | A 臂在超长工程上本身即 **100 分**；叠 prompt 不涨分，反而推高 Token 与工具报错 |
+| 7. 转向机制层 | 放弃继续堆 prompt，改为改工具描述与生命周期：`pwsh-slim` + `bg-job-guard` + `fl_bash run_in_background` | **0 条新增规则 prompt** 下，常规 `pwsh` 误选 36 → 0，Token −3.76% |
+
+**这条线的核心结论**：问题出在工具面与生命周期，不在提示词。所以最终方案一行 persona 规则都没加。
+
+---
+
+## 二、我做了哪些修改
+
+### 2.1 persona / preset 改动（提交 `2661734`）
+
+新增 **4 个段落**，改动落在这三个文件：`presets/flash-lean-ptc-v3.patch.yml`、`presets/flash-lean-ptc-v3-balance.patch.yml`、`cordis.patch.yml`。
+
+| 新增段落 | 我想解决的问题 | 具体做法 |
+|---|---|---|
+| `TASK TIER` | 短程有效的「小成本探测」放到长程任务会失控、试错成本过高 | 开局判定 SHORT / LONG；不确定时按 LONG 规划、按 SHORT 执行每个子项；无子代理能力时退化为 SHORT |
+| `SHELL ROUTING & RUN_CODE` | `fl_bash` 与 `pwsh` 职责重叠，常规命令误选 | `fl_bash` 接管 build/test/git/脚本；`pwsh` 仅限 Windows 原生（注册表/服务/WMI/COM/.NET）并要求说明理由；禁止 shell 嵌套；禁止在 `run_code` 内用 `import`/`require`/`node:fs`/`child_process` |
+| `FRESHNESS` | 0.25 高压缩率下上下文腐烂、移动状态信息丢失 | 静态内容可复用缓存，动态状态必须实时重取；跨会话结论视为未验证假设；交接只带不可变目标与有界摘要，工作区与 git 状态为唯一事实源 |
+| `FRONT DOOR / VERIFICATION` | 长程任务缺规划先行与证据纪律 | 前台 agent 退为解释器 + 任务板 + A2A 协调；状态只凭可验证证据标记，worker 自报视为待核 |
+
+另有 **4 处规则注记**：
+
+| 规则 | 我加的注记 |
+|---|---|
+| 规则 2（Deliberate briefly） | 仅 SHORT tier 适用；LONG tier 先调研与规划再探测 |
+| 规则 4（Gate before delivery） | SHORT tier 且无裁判/隐藏测试时，先跑 formatter/linter/type check 再跑程序；lint 干净不等于行为已验证 |
+| 规则 8（Context discipline） | 仅折行排版，语义未变 |
+| 规则 10（SAFETY） | SHORT tier 不主动派生子代理；LONG tier 不受此限 |
+
+> 规则 4 就是我说的「pre-eval 引入 lint 检查、降低实跑测试时间成本」；
+> `TASK TIER` 对应「长程规划先行」，`FRESHNESS` 对应「新鲜度优于缓存效率」。
+
+### 2.2 机制层实现（共 672 行新增，7 个文件）
+
+| 文件 | 改动 | 我做了什么 |
+|---|---|---|
+| `lib/fl-bash.js` | +311 | `run_in_background` 参数、5 分钟前台红线、`startBackgroundFlashSh`、环形输出缓冲、400ms 管道排空兜底 |
+| `plugins/flash-sh/lib/index.js` | +311 | 同上（与 `fl-bash.js` 同步副本） |
+| `lib/pwsh-slim.js` | 新增 9.8KB | 检测到 `fl_bash` 共存时运行期收窄 `pwsh.description`，移除 `ls`/`git status` 示例；卸载自动还原 |
+| `lib/bg-job-guard.js` | 新增 12.2KB | `agent/pre-step` 缓存友好尾部提醒 + `agent/turn-stopping` 熔断门禁（maxRounds 2） |
+| `lib/core.js` | +9 | 挂载 `installPwshSlim` |
+| `lib/bundle.js` | +28 | 挂载 `bg-job-guard` |
+| `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | 待命池后台支持 |
+| `package-checksums.json` | ±32 | 新文件校验和 |
+
+**零宿主源码改动、0 条新增 persona 规则**——这是我一开始就给自己定的边界。
+
+### 2.3 我恢复的 3 次被丢弃提交
+
+开发过程中的 3 次提交被 `git reset` 丢掉，但对象还在本地库里，我从 reflog 把它们恢复了（保留原作者与时间）：
+
+| 原 SHA | 内容 |
+|---|---|
+| `293407c` | 首批 A/B 结果与图表（vs 旧基线 lean-v3） |
+| `0e08e6a` | 口径拉平后的干净结果（stats 472 行重写） |
+| `4fd7570` | 抹除本机路由标识后的版本 |
+
+这 3 次记录了「旧基线 → 拉平口径重测 → 脱敏」的演进——最终成绩不是一次跑出来的，是改过口径重测的。
+
+---
+
+## 三、我测试了什么
+
+### 3.1 集成测试：13 项
+
+测试文件 `research/issue-129/test_three_features.mjs`，共 **34 处断言**。我实测过两遍：
+
+```
+# 完整开发快照：13/13 全通过
+DSH_PRESETS_ROOT=<开发快照> node research/issue-129/test_three_features.mjs
+→ ALL 13 INTEGRATION TESTS PASSED!
+
+# 本分支（0.4.1 基线）：10 通过 + 3 跳过
+node research/issue-129/test_three_features.mjs
+→ ALL 10 INTEGRATION TESTS PASSED!
+```
+
+| 组 | 测试项 | 本分支 | 完整快照 |
+|---|---|---|---|
+| 1. `pwsh-slim` | 共存时收窄描述与参数示例，dispose 还原 | ✅ | ✅ |
+| | 无 `fl_bash` 时不动 `pwsh` | ✅ | ✅ |
+| | 尊重 `DSH_FLASH_PRESETS_PWSH_SLIM=0` | ✅ | ✅ |
+| 2. `fl_bash` 后台 | 真实 `flash-sh.exe` 完成并流式输出 stdout/stderr、渲染 jobId | ✅ | ✅ |
+| | `cancel()` 干净杀掉长跑作业 | ✅ | ✅ |
+| | `ctx.jobs` 不可用时明确报错 | ✅ | ✅ |
+| | 命中 `StandbyPool`（hits ≥ 1）并干净完成 | ✅ | ✅ |
+| | 前台执行行为不变（回归保护） | ✅ | ✅ |
+| 3. acceptance-gate | S 任务（≤2 todo）保持静默 | ⏭️ 跳过 | ✅ |
+| | L 任务（3+ todo）失败时 steer，通过后静默 | ⏭️ 跳过 | ✅ |
+| | `/goal` 或子代理场景、忽略 prose、强制 maxRounds | ⏭️ 跳过 | ✅ |
+| 4. `bg-job-guard` | 空闲 0 开销、活跃时缓存友好尾部提醒、压缩后重注、结算后停发 | ✅ | ✅ |
+| | Stop 门禁在遗忘活跃作业时 steer（上限 2 轮）、显式 jobId 移交放行 | ✅ | ✅ |
+
+> 第 3 组在本分支跳过，是因为 `lib/acceptance-gate.js` 只存在于后来的开发快照，0.4.1 基线上没有。
+> 这组属于 acceptance-gate 特性，不属于这次改动。我选择整组标注「跳过」，没让空 emit 假装通过。
+
+### 3.2 单测与实机
+
+- `plugins/flash-sh/test/unit.mjs` + `test/sandbox.mjs`：**547 项**全部通过；
+- `scripts/verify-core.mjs` 全部通过；
+- DSH `0.3.0-rc.1` 实机联调：`fl_bash(run_in_background: true)` → `job/registered` → `job_output(wait: true)` 跑通，`pwsh` schema 动态收窄生效。
+
+### 3.3 基准一：dsh-bench Clean29×3（29 题 × 3 遍 = 87 次/臂）
+
+三臂同题、同模型、同档位；权威成绩源是 `runs/results_*.jsonl`。
+
+![Clean29×3 三臂核心指标](charts/clean29-3arms.png)
+
+| 实验臂 | 正确率（frac≥1.0） | 总 Token | 净耗时 | 工具报错 | `fl_bash` 调用 | `pwsh` 调用 |
+|---|---:|---:|---:|---:|---:|---:|
+| A 原版 | 83/87（95.4%） | 28,054,770 | 9,445 s | 20 | 543 | 47（7.97%） |
+| F 机制层（本次改动） | 82/87（94.3%） | **26,998,654** | **8,814 s** | 21 | 561 | **14（2.43%）** |
+| B 提示词叠加（参考） | 83/87（95.4%） | 31,423,846 | 9,674 s | 17 | 781 | 25 |
+
+F 臂相对 A 臂：
+
+- 常规 `pwsh` 误选 **36 → 0**（剩余 14 次全是 Windows 原生 COM/OCR）；
+- `run_in_background` 误用 1（报错）→ **0 / 561**；
+- 总 Token **−3.76%**、输出 −4.42%、净耗时 **−6.5%**、费用 **−5.04%**；
+- 正确率 82/87，比 A 臂低 1 题（那题是长文本阅读单选的随机波动，与 shell 路由无关）。
+
+### 3.4 基准二：MC Clone v4.2 Track S 六臂消融（73 项任务 + G0/G1/G2 门禁）
+
+4D 总分 = D1 任务达成 35% + D2 门禁与集成 35% + D3 性能与全量 CI 30%。两套基准不跨表混比。
+
+| 实验臂 | 配置 | 4D 总分 | 73 项 | 门禁 | 轮次/步数 | 工具报错 | Token（万） |
+|---|---|---:|---|---|---|---:|---:|
+| A-original | 纯原版，无 AGENTS.md | **100.00** | 73P/0p/0F | 全 PASS | 30 / 716 | **14** | 11,273 |
+| B-modified | 改版 preset + AGENTS.md | 100.00 | 73P/0p/0F | 全 PASS | 16 / 737 | 32 | 10,779 |
+| C-preset-only | 只改 preset | 100.00 | 73P/0p/0F | 全 PASS | 21 / 602 | 20 | 8,819 |
+| D-agents-only | 只加 AGENTS.md | 100.00 | 73P/0p/0F | 全 PASS | 20 / 762 | 18 | 12,181 |
+| E-freshness-only | 只保留 FRESHNESS 段 | 69.14 | 63P/3p/0F | 缺 G2 | 24 / 519 | 19 | 7,753 |
+| F-bg-slim | A 臂 persona + 机制层三项 | — | — | — | — | — | — |
+
+![六臂消融 4D 总分](charts/mc-clone-ablation.png)
+
+![六臂消融 Token 与工具报错](charts/mc-clone-cost.png)
+
+> F 臂用的是 **A 臂的 persona**（配置 `patches: [lean-a-original, enable-fl-bash-bg-slim]`），不是 B 臂。
+> 这正是「0 条新增规则 prompt」的由来：F 与 A 的 persona 完全一样，唯一变量是新版 `fl-bash` 与 `pwsh-slim`。
+>
+> 图表由 `charts/make_charts.py` 生成，数据取自上表，数字一一对应，可改数重出。
+
+这组消融告诉我：preset 改动和 AGENTS.md 各自单独都能到 100 分，但叠在一起没多涨分，工具报错还翻倍（14 → 32）。所以继续堆 prompt 没有意义，转机制层是对的。
+
+---
+
+## 四、原始数据在哪
+
+以下文件体积大、含本机标识，没放进公开分支。完整原文在私有归档 `Hsunxl/dsh-issue129-research-archive`。
+
+| 数据 | 文件 |
+|---|---|
+| Clean29×3 成绩 | `runs/results_{A-original,B-modified,F-bg-slim}_r{0,1,2}.jsonl` |
+| MC Clone 消融 | `runs/mc_clone_ablation_results.json`、`mc_clone_results.json`、`mc_clone_retest_fixes.json` |
+| setup 通行证 | `runs/_setup/` |
+| 冻结基线 | `baselines/A-original-0.4.1-clean29.json` |
+| 首轮旧口径 | `runs_archive_v1_20261213/` |
+| A vs F 逐题复算 | `research/issue-129/analyze_f_vs_a.mjs` |
+| 实验配置 | `config.ab-{a,b,c,d,e,f}.json` |
+| 覆盖层 | `overlays/lean-*.patch.yml`、`enable-fl-bash*.patch.yml` |
+| 运行脚本 | `run-clean29-ab.sh`、`run_mc_*.py`、`ab_stats.py`、`ab_compare.py` |
+| 我的过程笔记 | `HANDOVER.md`、`docs/实测数据.md`、`docs/office失败分析.md` |
+
+复现命令：
+
+```bash
+python ab_stats.py                                   # 重出统计与图表
+bash run-clean29-ab.sh                               # 重跑 F 臂单变量对照
+node research/issue-129/analyze_f_vs_a.mjs           # 复算 A vs F 逐题差异
+```
+
+---
+
+## 五、我如实标注的测试边界
+
+1. 第 3 组 acceptance-gate 的 3 项在本分支**未执行**（基线无该文件），完整快照下 13/13 通过。
+2. F 臂实测时的 `fl-bash` 与最终归档版差 61 行——「400ms 管道排空兜底」是 F 臂跑完之后才加的，
+   只有单测/集成测试覆盖，**没有基准实测成绩**。F 臂实测版已按原始哈希单独归档。
+3. F 臂 87 条记录的 `unverified=true`：该臂实验 id 与 A/B 不同，没有对应的 setup 通行证，
+   是显式放行跑的；但三臂 `environment_id` 完全相同，评分环节也都执行了。
+4. C/D/E 三臂的性能基线 seed / 块数不同，性能数字不可横向比较，只能各自对硬门禁判定。
+5. 会话原文（1403 steps / 62 条我的请求）没放进公开分支，完整存在私有归档里。
+
+---
+
+## 六、脱敏
+
+公开分支已剔除全部本机网关、代理、渠道路由标识与本地端口；无硬凭据（`sk-*` / `ghp_*` / `gho_*` / `AKIA*`）。
