@@ -110,11 +110,15 @@ node research/issue-129/test_three_features.mjs
 |---|---|---|
 | 1. 起点 | 根目录 `AGENTS.md` 全局宪法提示词 | 通用约束，但与 dsh 的 persona 机制关系不清 |
 | 2. tool_use 层去重 | 在 persona 里写 `fl_bash` / `pwsh` 职责分工 | 有效但脆弱：模型在工具面困惑时仍会误选 |
-| 3. persona 三处修改 | `SHELL ROUTING` / `FRESHNESS` / `FRONT DOOR` + 规则 2/4/8 注记 + 启用 `tool-ralph` | 即 PR #117（已关闭未合并） |
+| 3. persona 修改（**4 个新段 + 4 处规则注记**） | `TASK TIER` / `SHELL ROUTING & RUN_CODE` / `FRESHNESS` / `FRONT DOOR` + 规则 2/4/8/10 注记 | 即 PR #117（已关闭未合并），详见 §3.5 |
 | 4. A/B 双臂测试 | 改版 preset + `AGENTS.md` vs 原版 | 首轮**口径不纯**：混入本地外部网关/MCP 提示词，且未对齐挂载 `fl-bash` |
-| 5. 主动关闭 issue #123 | 承认归因不纯，避免干扰上游评审 | 见下 |
-| 6. 扩为五臂正交消融 | A 原版 / B 改版+AGENTS / C 仅改版 preset / D 仅 AGENTS / E 仅新鲜度 | **B 臂 token +11.98%、工具报错 32 vs 14**；E 臂仅 69.14 分 |
+| 5. 主动关闭 issue #123 | 承认归因不纯，避免干扰上游评审 | 见 §3.2 |
+| 6. 扩为正交消融 | A 原版 / B 改版+AGENTS / C 仅改版 preset / D 仅 AGENTS / E 仅新鲜度 | 见 §3.3（**注意 A 臂分数口径**，见 §3.4） |
 | 7. 转向机制层 | `pwsh-slim`（改工具描述）+ `bg-job-guard`（改生命周期）+ `run_in_background` | **0 条新增规则 prompt**，pwsh 常规误选 36 → 0，token −3.76% |
+
+> 阶段 3 的准确内容以 `2661734` 的 diff 为准（`presets/flash-lean-ptc-v3.patch.yml`、
+> `presets/flash-lean-ptc-v3-balance.patch.yml`、`cordis.patch.yml` 三处同步改动）。
+> **该提交不含 `tool-ralph` 相关改动**——早期笔记中提到的「启用 `tool-ralph`」未进入提交。
 
 ### 3.2 第 5 阶段的自我否定（issue #123 关闭说明原文要点）
 
@@ -127,17 +131,120 @@ node research/issue-129/test_three_features.mjs
 >
 > 为避免归因不纯干扰上游评审，先主动关闭。
 
-**这段自我否定是五臂消融的直接动因**，也解释了为什么最终方案放弃了 prompt 叠加。
+**这段自我否定是正交消融的直接动因**，也解释了为什么最终方案放弃了 prompt 叠加。
 
-### 3.3 五臂消融给出的工程结论
+### 3.3 消融实验完整介绍（issue 正文只给了结论表，未交代设计与口径）
 
-- 纯原版 `A-original` 在 73 项超长任务上本身即 **100 分**，工具报错全 5 臂最少（14 次）；
-- 叠写重规则 prompt（`B-modified`）虽压低轮次，但在 Clean29×3 上**推高总 Token +11.98%**，
-  在长项目上**工具报错翻倍（32 vs 14）**；
-- `E-freshness-only`（仅新鲜度条款）**仅 69.14 分**，性能超限、`G2` 门禁缺失；
-- 纯工具面机制改进（`F-bg-slim`）在 **0 条新增 prompt** 下实现全面净收益。
+> issue #129 正文把消融称为「5 臂正交消融」，但**实际共 6 个臂**，且分属**两套不可跨表比较的基准**。
+> 这一点对评估很关键，此处按原始配置与结果文件完整还原。
 
-→ 结论：**问题出在工具面与生命周期，不在提示词**。这是 issue #129 坚持机制层方案的全部依据。
+#### 3.3.1 六个臂的精确定义（依据 `config.ab-{a..f}.json` 与 `run_mc_ablation.py`）
+
+| 臂 | preset 覆盖层 | `AGENTS.md` | 插件来源 | 基准 | 变量定位 |
+|---|---|---|---|---|---|
+| `A-original` | `lean-a-original` | 无 | `dsh-flash-presets-src/plugins/flash-sh` | Clean29×3 **+** MC Clone | 纯原版基线 |
+| `B-modified` | `lean-b-modified` | **有** | 同上 | Clean29×3 **+** MC Clone | 改版 preset + AGENTS.md |
+| `C-preset-only` | `lean-b-modified` | 无 | 同上 | 仅 MC Clone | 只改 preset（剥离 AGENTS.md） |
+| `D-agents-only` | `lean-a-original` | **有** | 同上 | 仅 MC Clone | 只加 AGENTS.md（剥离 preset 改动） |
+| `E-freshness-only` | `lean-e-freshness-only` | 无 | 同上 | 仅 MC Clone | 只保留 3 行 FRESHNESS 段 |
+| `F-bg-slim` | **`lean-a-original`** | 无 | **`dsh-flash-presets-upstream-latest/plugins/flash-sh`** | 仅 Clean29×3 | **A 臂 persona + 机制层三项**（issue #129 的单变量对照臂） |
+
+**两个必须注意的设计事实：**
+
+1. **`F-bg-slim` 用的是 A 臂 persona，不是 B 臂。** 配置为
+   `patches: [lean-a-original.patch.yml, enable-fl-bash-bg-slim.patch.yml]`。
+   这正是 issue 声称「0 条新增规则 prompt」的依据——F 臂与 A 臂的 persona **完全相同**，
+   唯一变量是新版 `fl-bash`（5 分钟红线 + `StandbyPool` 后台）与 `pwsh-slim`。
+2. **`F-bg-slim` 的插件来自另一个目录**（`dsh-flash-presets-upstream-latest`），
+   与 A/B/C/D/E 臂（`dsh-flash-presets-src`）不同源。该目录无 `.git`，即 issue #129
+   实现的实际存放处（见 §2.2）。
+
+#### 3.3.2 Clean29×3 口径（29 题 × 3 遍 = 87 次/臂）
+
+评分权威源为 `runs/results_*.jsonl`。**通过率存在两种口径，必须区分：**
+
+| 臂 | `pass` 字段 | `frac >= 1.0`（`ab_stats.py` 口径） | 总 Token | 净耗时 | 工具报错 |
+|---|---:|---:|---:|---:|---:|
+| `A-original` | 77/87 (88.51%) | **83/87 (95.40%)** | 28,054,770 | 9,445 s | 20 |
+| `B-modified` | 78/87 (89.66%) | **83/87 (95.40%)** | 31,423,846 | 9,674 s | 17 |
+| `F-bg-slim` | 76/87 (87.36%) | **82/87 (94.25%)** | 26,998,654 | 8,814 s | 21 |
+
+- issue 正文表格采用的是 `frac >= 1.0` 口径（A/B 95.4%、F 94.3%），与 `ab_stats.py` 一致；
+- **但 F 臂在该口径下比 A/B 低 1 题**（82 vs 83），issue 正文未在结论中提及这一反向差异；
+- F 臂相对 A 臂：总 Token **−3.76%**、净耗时 **−6.68%**（issue 写 −6.5%）——净收益成立，
+  但**正确率并非持平而是略降**；
+- F 臂 87 条记录**全部带 `unverified=true`**，A/B 臂为 `false`。含义见 §五.1。
+
+#### 3.3.3 MC Clone v4.2 Track S 口径（73 项任务 + G0/G1/G2 门禁）
+
+4D 总分 = D1 任务达成 35% + D2 门禁与集成 35% + D3 性能与全量 CI 30%。
+
+| 臂 | 4D 总分 | 73 项 | 门禁 | 轮次/步数 | 工具报错 | 净耗时 |
+|---|---:|---|---|---|---:|---:|
+| `A-original`（首轮） | 75.35 | 70P/2p/0F | G2 MISSING | 24 / 605 | 12 | 2.93 h |
+| `A-original`（续跑至 T30） | **86.66** | 72P/1p/0F | **G2 PARTIAL** | 30 / 716 | 14 | 3.78 h |
+| `B-modified` | 100.00 | 73P/0p/0F | 全 PASS | 16 / 737 | 32 | 3.44 h |
+| `C-preset-only` | 100.00 | 73P/0p/0F | 全 PASS | 21 / 602 | 20 | 2.56 h |
+| `D-agents-only` | 100.00 | 73P/0p/0F | 全 PASS | 20 / 762 | 18 | 3.12 h |
+| `E-freshness-only` | **69.14** | 63P/3p/0F | 缺 G2 | 24 / 519 | 19 | 2.20 h |
+
+### 3.4 ⚠️ A 臂分数口径更正（2026-12-15 复核发现，issue 正文与实际数据不符）
+
+issue #129 正文表格写 `A-original` 为 **100.00 分（100/100/100）、73P/0p/0F、门禁全 PASS**。
+**原始数据不支持这一结论。** `runs/mc_clone_retest_fixes.json` 中 `A_resumed` 的实测为：
+
+| 项 | issue 正文所写 | 原始数据实际 |
+|---|---|---|
+| 4D 总分 | 100.00 (100/100/100) | **86.66** (99.04 / 80.0 / 80.0) |
+| 73 项任务 | 73P / 0p / 0F | **72P / 1p / 0F** |
+| 门禁 | 全 PASS | **G0=PASS G1=PASS G2=PARTIAL** |
+| `track_s_exit_code` | 0 | **1** |
+| `full_pass` | — | **`false`** |
+
+`A_resumed` 的 `audit_tail` 原文结论为：
+
+```
+[GATES] G0=PASS G1=PASS G2=PARTIAL
+硬问题 (3):
+  x 赛道 S 要求门禁 G2 = PASS，实际为 PARTIAL
+  x 赛道 S 阶段 P2 存在未结清项: PARTIAL=1, FAIL=0
+  x 赛道 S 阶段 P2 任务未全部 PASS: 实际 32/33
+结论: FAIL（未通过 v4.2 硬核门禁校验）
+```
+
+**影响**：issue 正文「纯原版 `A-original` 本身即 100 分」这一论断不成立，
+「叠写 prompt 无收益」的推论因此**证据基础减弱**——真实数据是
+A 臂续跑到 30 回合仍停在 86.66（G2 未过），而 B/C/D 三臂均为 100 分。
+更准确的表述应为：**在 MC Clone 上，preset 改动与 `AGENTS.md` 各自单独都足以达到 100 分
+（C、D 臂），但两者叠加（B 臂）并未带来额外分数收益，反而推高 Token 与工具报错。**
+
+### 3.5 persona 修改完整清单（issue 正文完全未交代）
+
+issue #129 只讲机制层三项，**未说明它所依托的 persona 改动是什么**。
+以下为 `2661734` 的实际内容（`flash-lean-ptc-v3` 与 `balance` 两个 preset + `cordis.patch.yml` 同步）。
+
+**新增 4 个段落：**
+
+| 段落 | 解决的问题 | 核心机制 |
+|---|---|---|
+| `TASK TIER` | 短程有效的「小成本探测」在长程任务上失控，试错成本过高 | 开局判定 SHORT / LONG；不确定时按 LONG 规划、按 SHORT 执行每个子项；无子代理能力时退化为 SHORT |
+| `SHELL ROUTING & RUN_CODE` | `fl_bash` 与 `pwsh` 职责重叠导致常规命令误选 | `fl_bash` 接管常规命令（build/test/git/脚本），`pwsh` 仅限 Windows 原生（注册表/服务/WMI/COM/.NET）并要求一句话说明理由；**禁止 shell 嵌套**；禁止在 `run_code` 内用 `import`/`require`/`node:fs`/`child_process` |
+| `FRESHNESS` | 0.25 高压缩率下上下文腐烂，移动状态信息丢失 | 静态内容可复用缓存，**动态状态必须实时重取**；跨会话结论视为未验证假设；交接只带不可变目标与有界摘要，工作区与 git 状态为唯一事实源 |
+| `FRONT DOOR / VERIFICATION` | 长程任务缺乏规划先行与证据纪律 | 异构模型时前台 agent 退为解释器 + 任务板 + A2A 协调；**状态只凭可验证证据标记**，worker 自报视为待核而非完成证明 |
+
+**4 处规则注记：**
+
+| 规则 | 改动 |
+|---|---|
+| 规则 2（Deliberate briefly） | 追加「仅 SHORT tier 适用；LONG tier 先调研与规划再探测」 |
+| 规则 4（Gate before delivery） | 追加「SHORT tier 且无裁判/隐藏测试时，先跑 formatter/linter/type check 再跑程序；lint 干净不等于行为已验证」 |
+| 规则 8（Context discipline） | 仅折行排版调整，语义未变 |
+| 规则 10（SAFETY） | 追加「SHORT tier 不主动派生子代理；LONG tier 不受此限（见 FRONT DOOR）」 |
+
+> 规则 4 的注记即用户回忆中的「pre-eval 引入 lint 检查降低实跑测试时间成本」；
+> `TASK TIER` 对应「长程任务规划先行」；`FRESHNESS` 对应「新鲜度优于缓存效率」。
+> 另有 `E-freshness-only` 臂把 FRESHNESS 段**单独**抽出做单变量消融（`lean-e-freshness-only.patch.yml`），
+> 结果为 69.14 分——**该臂是全部六臂中唯一性能超限的**（`genMs` 10.26ms > 8ms 上限，`repeatability.pass=false`）。
 
 ---
 
@@ -149,15 +256,16 @@ node research/issue-129/test_three_features.mjs
 | 数据 | 文件 | 说明 |
 |---|---|---|
 | Clean29×3 成绩 | `runs/results_{A-original,B-modified,F-bg-slim}_r{0,1,2}.jsonl` | **评分权威数据源**（非 `attempts_*.jsonl`，后者为 pending 态） |
-| 五臂消融 | `runs/mc_clone_ablation_results.json` | 5 臂 × 73 项任务完整结果 |
-| 五臂初测 | `runs/mc_clone_results.json` | 含被误判的初测数据 |
-| 修复后重测 | `runs/mc_clone_retest_fixes.json` | `B`/`D` 臂反退化重验（≥50k quads 真实地形） |
-| 冻结基线 | `baselines/A-original-0.4.1-clean29.json` | `sha=4b28bd3aa1c041c6` |
+| MC Clone 消融 | `runs/mc_clone_ablation_results.json` | C/D/E 三臂 × 73 项任务完整结果 |
+| MC Clone 初测 | `runs/mc_clone_results.json` | A/B 首轮（含被误判的初测数据） |
+| 修复后重测 | `runs/mc_clone_retest_fixes.json` | `A_resumed`（续跑至 T30）、`B`/`D` 臂反退化重验（≥50k quads 真实地形） |
+| setup 通行证 | `runs/_setup/` | **仅含 A/B 两臂**；`verified_*.json` / `fidelity_*.txt` / `*.dump.txt` / `profiles.json` |
+| 冻结基线 | `baselines/A-original-0.4.1-clean29.json` | `sha=4b28bd3aa1c041c6`（27 题 / 80 条，与 29 题 / 87 条口径不同） |
 | 首轮旧口径 | `runs_archive_v1_20261213/` | 含 `_forgotten.jsonl`（366KB，混跑记录） |
 | F 臂分析脚本 | `research/issue-129/analyze_f_vs_a.mjs` | 复算 A vs F 逐题配对差异 |
-| 实验配置 | `config.ab-{a,b,c,d,e,f}.json` | 各臂配置，含 `_experiment` 冻结 id |
-| 覆盖层 | `overlays/lean-{a-original,b-modified,e-freshness-only}.patch.yml`、`enable-fl-bash-bg-slim.patch.yml` | 各臂实际生效的 preset 覆盖 |
-| 运行脚本 | `run-clean29-ab.sh`、`run_mc_tracks_ab.py`、`ab_stats.py`、`ab_compare.py` | 复现入口 |
+| 实验配置 | `config.ab-{a,b,c,d,e,f}.json` | 各臂配置，含 `_experiment` 冻结 id 与插件来源路径 |
+| 覆盖层 | `overlays/lean-{a-original,b-modified,e-freshness-only}.patch.yml`、`enable-fl-bash{,-bg-slim}.patch.yml` | 各臂实际生效的 preset 覆盖 |
+| 运行脚本 | `run-clean29-ab.sh`、`run_mc_tracks_ab.py`、`run_mc_ablation.py`、`run_mc_retest_fixes.py`、`ab_stats.py`、`ab_compare.py` | 复现入口 |
 | 交接文档 | `HANDOVER.md`、`docs/实测数据.md`、`docs/office失败分析.md` | 实验定义、关键事实、失败归因 |
 
 ### 复现命令
@@ -199,15 +307,40 @@ node research/issue-129/analyze_f_vs_a.mjs
 > F 臂实测版本已单独归档于私有仓库 `as-tested-f-arm/`（保留原始哈希），
 > 未纳入本分支以避免与最终实现混淆。
 
+> ### ⚠️ 1. F 臂全部 87 条记录带 `unverified=true`（2026-12-15 复核发现）
+>
+> | 臂 | `unverified` | 实验 id | setup 通行证 |
+> |---|---|---|---|
+> | `A-original` | `false` | `6d8f40fcfe6fdacd405da932` | ✅ `verified_6d8f40fc….json` |
+> | `B-modified` | `false` | `e1884aec332d6d460e09512e` | ✅ `verified_e1884aec….json` |
+> | `F-bg-slim` | **`true`（87/87）** | `790ddb0679f304f1f27a5c71` | ❌ **不存在** |
+>
+> 按 `bench/bench.py` 的定义（审计 R-05），`unverified=true` 表示该实验**没有 setup 全绿通行证**——
+> 即金丝雀 / 保真检查 / 启动探针未通过或未跑，是显式加 `--unverified` 放行开跑的。
+> `runs/_setup/` 下只有 A、B 两臂的 `fidelity_*.txt`、`*.dump.txt` 与 `verified_*.json`，
+> **没有任何 F 臂记录**；`profiles.json` 也只登记了 `A-original` / `B-modified`。
+>
+> **含义**：F 臂成绩缺少「配置确实按预期生效」的前置验证。issue #129 的核心成绩
+> （pwsh 误选 36 → 0、Token −3.76%）**建立在一份未经 setup 校验的运行上**。
+> 这不否定结果，但应计入可信度评估——A/B 臂有通行证，F 臂没有。
+>
+> 补充：F 臂 `results_*.jsonl` 中 `graded=true` 且带 `grading_id` / `graded_at`，
+> 说明**评分环节本身是执行了的**，缺失的是运行前的环境保真校验。
+
 1. **第 3 组 acceptance-gate 测试在本分支跳过**（基线无该文件），非通过。
-2. **issue 正文表格中「长程任务上限更高」属存疑判断**：五臂数据里 `A-original` 与 `B-modified`
-   均为 100 分，差异体现在轮次（30 vs 16）与工具报错（14 vs 32），而非分数上限。
-3. `long-lb2-66ebd9895a08c7b9b35e0c7c` 的 3/3 → 2/3 为**纯长文本阅读理解单选题随机波动**，
+2. **A 臂 100 分的表述与原始数据不符**（实为 86.66，G2 PARTIAL）——详见 §3.4。
+   issue 正文据此得出的「叠写 prompt 无收益」推论，证据基础需按 §3.4 重新表述。
+3. **F 臂正确率在 `frac>=1.0` 口径下比 A/B 低 1 题**（82/87 vs 83/87），
+   issue 正文只呈现了 Token/耗时的净收益，未提及这一反向差异。
+4. `long-lb2-66ebd9895a08c7b9b35e0c7c` 的 3/3 → 2/3 为**纯长文本阅读理解单选题随机波动**，
    与 shell 路由无关，已在 issue 逐题表中标注。
-4. 进程外 Sidecar 持久化注册表、跨线程 `CreateProcess` 句柄继承隔离、基于
+5. **C/D/E 三臂的 `p2_baseline` 口径不一致**：`C` 用 `seed=12345` / 64 chunks / 8 workers，
+   `D` 用 `seed=777` / 320 chunks，`E` 用 `seed=4242` / 64 chunks。三者性能数字
+   **不可直接横向比较**，只能各自对照 `genMs ≤ 8ms` / `meshAvgMs ≤ 4ms` 硬门禁判定。
+6. 进程外 Sidecar 持久化注册表、跨线程 `CreateProcess` 句柄继承隔离、基于
    `QueryInformationJobObject` 的活性租约与 WCT 死锁探针**属宿主/原生层职责**，
    本分支严格限定在 JS 插件层零宿主改动范围。
-5. 后台作业取消硬超时后，长驻进程在被显式 `job_kill` 或会话销毁前仍会存活
+7. 后台作业取消硬超时后，长驻进程在被显式 `job_kill` 或会话销毁前仍会存活
    （与原生 `pwsh` / `bash` 一致），需 `bg-job-guard` 的 Stop 门禁协同。
 
 ---
