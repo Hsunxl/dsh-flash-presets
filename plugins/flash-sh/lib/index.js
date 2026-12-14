@@ -1,12 +1,14 @@
 // fl-bash：Windows x64 Bash 兼容 shell 工具（fl_bash，底层内嵌 flash-sh.exe）。
 // 支持独立包（fl-bash-standalone）与 dsh-flash-presets 组件行（id: fl-bash，优先），经进程级协调器防双注册。
 // 开关：DSH_FL_BASH（兼容 DSH_FLASH_SH）> config.enabled > 默认 false；安全面均为 fail-closed（见 README）。
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { StringDecoder } from "node:string_decoder";
 import {
   errorText, sha256File, isSecretEnv, isShellControlEnv, childEnv, GIT_SAFE_CONFIG,
-  taskkillCommand, timeoutSeconds, spawnExitCode, validConfinement,
+  taskkillCommand, killTree, timeoutSeconds, spawnExitCode, validConfinement,
 } from "./fl-bash/env.js";
 import {
   PREVIEW_MAX_CHARS, APPROVAL_HEAD_COLS, APPROVAL_LINE_COLS,
@@ -3219,14 +3221,14 @@ export const DESCRIPTION = [
   "arrays (indexed/assoc), [[ ]] incl =~, test/[ ], read, printf, set -euo pipefail, trap EXIT, source, BASH_SOURCE, FUNCNAME.",
   "Built-in subsets: ls cat head tail wc sort uniq cut tr grep(-E -F -r -n -o -i -v -l -c -b -I -A/-B) sed(-E -n -i) awk(no gensub/strftime/asort) jq(PATH jq preferred) diff(-u -q -r -N -B)",
   "cmp find(-name -type -L -exec) xargs mkdir rm cp mv touch basename dirname seq tee env date sleep realpath mktemp tac paste comm nl fold join split shuf du nproc base64 md5sum sha256sum.",
-  "No fg/bg. bash/sh self-forward to flash-sh; Windows apps (git, node, python, npm...) run via PATH (; and : work); output is UTF-8.",
+  "Supports run_in_background: true (returns a jobId for job_output/job_list/job_kill; no interactive fg/bg). bash/sh self-forward to flash-sh; Windows apps (git, node, python, npm...) run via PATH (; and : work); output is UTF-8.",
   "Paths: use / ; C:\\x and /c/x both work; ~ is user profile; /tmp maps to temp dir (incl. workdir); pwd/mktemp/realpath print /c/... style.",
   "Each call is a fresh non-interactive shell (no stdin) in the session workspace; exit code, stdout and stderr are returned.",
   "May run under the DSH file sandbox: a blocked write shows `[sandbox: file access denied under <mode> mode]`; do not work around it,",
   "retry the exact command once with sandbox_permissions + justification (asks the user) or keep writes in the workspace.",
 ].join(" ");
 
-export const OUTPUT_SCHEMA = Object.freeze({
+export const FOREGROUND_OUTPUT_SCHEMA = Object.freeze({
   type: "object",
   additionalProperties: false,
   required: ["exitCode", "stdout", "stderr", "timedOut", "truncated"],
@@ -3248,7 +3250,23 @@ export const OUTPUT_SCHEMA = Object.freeze({
   },
 });
 
+export const BACKGROUND_OUTPUT_SCHEMA = Object.freeze({
+  type: "object",
+  additionalProperties: false,
+  required: ["kind", "jobId", "cwd"],
+  properties: {
+    kind: { type: "string", const: "background" },
+    jobId: { type: "string" },
+    cwd: { type: "string" },
+  },
+});
+
+export const OUTPUT_SCHEMA = Object.freeze({
+  oneOf: [FOREGROUND_OUTPUT_SCHEMA, BACKGROUND_OUTPUT_SCHEMA],
+});
+
 export function renderResult(v) {
+  if (v && v.kind === "background") return "started background job " + String(v.jobId ?? "");
   let body = v.stdout ?? "";
   if (v.stderr) {
     if (body.length > 0 && !body.endsWith("\n")) body += "\n";
@@ -3445,8 +3463,236 @@ export function isUsableWorkdir(p) {
   }
 }
 
+// 后台作业环形输出缓冲（对接 ctx.jobs pull-source 协议：{ text, nextOffset, lossy }）
+const BG_STREAM_CAP_BYTES = 256 * 1024;
+class JobStreamBuffer {
+  constructor(cap = BG_STREAM_CAP_BYTES) {
+    this.cap = cap;
+    this.decoder = new StringDecoder("utf8");
+    this.chunks = [];
+    this.retained = 0;
+    this.total = 0;
+    this.earliest = 0;
+  }
+  appendText(text) {
+    if (!text) return;
+    const bytes = Buffer.byteLength(text, "utf8");
+    this.chunks.push({ at: this.total, text, bytes });
+    this.total += bytes;
+    this.retained += bytes;
+    while (this.retained > this.cap && this.chunks.length > 1) {
+      const dropped = this.chunks.shift();
+      this.retained -= dropped.bytes;
+    }
+    if (this.chunks.length === 1 && this.chunks[0].bytes > this.cap) {
+      const raw = Buffer.from(this.chunks[0].text, "utf8");
+      let start = raw.length - this.cap;
+      while (start < raw.length && (raw[start] & 0xc0) === 0x80) start += 1;
+      const tail = raw.subarray(start);
+      this.chunks[0] = { at: this.total - tail.length, text: tail.toString("utf8"), bytes: tail.length };
+      this.retained = tail.length;
+    }
+    this.earliest = this.chunks.length ? this.chunks[0].at : this.total;
+  }
+  push(buf) {
+    if (!buf || buf.length === 0) return;
+    this.appendText(this.decoder.write(buf));
+  }
+  end() {
+    this.appendText(this.decoder.end());
+  }
+  read(fromByte) {
+    const start = Number.isFinite(fromByte) && fromByte >= 0 ? fromByte : 0;
+    let out = "";
+    for (const c of this.chunks) {
+      if (c.at + c.bytes <= start) continue;
+      if (c.at >= start) {
+        out += c.text;
+      } else {
+        const raw = Buffer.from(c.text, "utf8");
+        let sliceStart = start - c.at;
+        while (sliceStart < raw.length && (raw[sliceStart] & 0xc0) === 0x80) sliceStart += 1;
+        out += raw.subarray(sliceStart).toString("utf8");
+      }
+    }
+    return { text: out, nextOffset: this.total, lossy: start < this.earliest };
+  }
+}
+
+function startBackgroundFlashSh(jobs, { bin, command, cwd, env, exec, argv, mode, confinement, standbyPool = null, standbyChild = null, onWarm = null }) {
+  if (exec && exec.signal && exec.signal.aborted) {
+    if (standbyChild) {
+      try { standbyChild.stdin?.end(); } catch (error) {}
+      try { if (standbyChild.exitCode === null) killTree(standbyChild, "SIGTERM"); } catch (error) {}
+    }
+    const err = new Error("fl_bash: cancelled");
+    err.name = "AbortError";
+    throw err;
+  }
+  const stdoutBuf = new JobStreamBuffer();
+  const stderrBuf = new JobStreamBuffer();
+  const spawnArgv = argv ?? [bin, "-c", command];
+  const jobId = jobs.start({
+    kind: TOOL_NAME,
+    label: command,
+    toolCall: {
+      ...(exec && exec.callId !== undefined ? { callId: exec.callId } : {}),
+      ...(exec && exec.rootCallId !== undefined ? { rootCallId: exec.rootCallId } : {}),
+    },
+    ...(exec && exec.agent ? { owner: exec.agent.id } : {}),
+    output: [
+      { channel: "stdout", read: (fromByte) => stdoutBuf.read(fromByte) },
+      { channel: "stderr", read: (fromByte) => stderrBuf.read(fromByte) },
+    ],
+    run: () => {
+      let child = standbyChild ?? (standbyPool && !argv ? standbyPool.take() : null);
+      let viaStandby = child !== null;
+      let killed = false;
+      let settled = false;
+      let spawnError;
+      let postKillTimer;
+      let exitDrainTimer;
+      let stderrTail = "";
+      let gotOutput = false;
+      let resolveDone;
+      const done = new Promise((resolve) => { resolveDone = resolve; });
+      const finish = (outcome) => {
+        if (settled) return;
+        settled = true;
+        if (postKillTimer !== undefined) clearTimeout(postKillTimer);
+        if (exitDrainTimer !== undefined) clearTimeout(exitDrainTimer);
+        stdoutBuf.end();
+        stderrBuf.end();
+        resolveDone(outcome);
+      };
+      const settleExit = (ch, code, sig, pipeForced) => {
+        if (child !== ch) return; // 已被重试替代的旧待命子进程
+        if (killed) {
+          finish({ status: "killed", detail: sig ? "signal: " + sig : "killed before exit" });
+          return;
+        }
+        if (spawnError) {
+          finish({ status: "failed", detail: errorText(spawnError) });
+          return;
+        }
+        const exitCode = spawnExitCode(code, spawnError, null);
+        const notes = [];
+        if (pipeForced) notes.push("[output pipes closed after process exit: descendant or inherited handle kept pipe open]");
+        if (confinement) {
+          const failure = exitCode === null ? undefined : classifyRunnerFailure(exitCode, stderrTail, confinement.runnerFailureRules);
+          if (failure !== undefined) {
+            notes.push("[sandbox: runner failed — " + failure.detail + "]");
+          } else if (matchesSignature(exitCode, stderrTail, confinement.denialSignatures)) {
+            notes.push(sandboxDenialMarker(mode));
+            if ((WIDER_MODES[mode] ?? []).length > 0) notes.push(ESCALATION_HINT);
+          }
+        }
+        const base = "exit code: " + String(exitCode ?? 0);
+        finish({ status: "completed", detail: notes.length ? base + "; " + notes.join(" ") : base });
+      };
+      const attachChild = (ch, isStandby) => {
+        child = ch;
+        viaStandby = isStandby;
+        ch.stdout?.on("data", (buf) => { gotOutput = true; stdoutBuf.push(buf); });
+        ch.stderr?.on("data", (buf) => {
+          gotOutput = true;
+          stderrBuf.push(buf);
+          const s = buf.toString("utf8");
+          stderrTail = (stderrTail + s).slice(-8192);
+        });
+        if (isStandby) {
+          try { ch.stdout?.resume(); ch.stderr?.resume(); } catch (error) {}
+        }
+        ch.on("error", (error) => { if (child === ch) spawnError = error; });
+        // 防 Orca #49059 管道 EOF 挂死：根进程退出后 400ms 仍未 close 时主动销毁管道并结算作业
+        ch.on("exit", (code, sig) => {
+          if (settled || child !== ch || exitDrainTimer !== undefined) return;
+          exitDrainTimer = setTimeout(() => {
+            if (settled || child !== ch) return;
+            try { ch.stdout?.destroy(); } catch (error) {}
+            try { ch.stderr?.destroy(); } catch (error) {}
+            settleExit(ch, code, sig, true);
+          }, 400);
+          if (typeof exitDrainTimer.unref === "function") exitDrainTimer.unref();
+        });
+        ch.on("close", (code, sig) => settleExit(ch, code, sig, false));
+      };
+      const spawnDirect = () => {
+        try {
+          const direct = spawn(spawnArgv[0], spawnArgv.slice(1), {
+            cwd,
+            env,
+            windowsHide: true,
+            stdio: ["ignore", "pipe", "pipe"],
+            detached: process.platform !== "win32",
+          });
+          attachChild(direct, false);
+          return true;
+        } catch (error) {
+          finish({ status: "failed", detail: errorText(error) });
+          return false;
+        }
+      };
+      const retryDirect = () => {
+        if (settled || killed || gotOutput) return;
+        const stale = child;
+        child = null;
+        try { stale?.stdout?.destroy(); } catch (error) {}
+        try { stale?.stderr?.destroy(); } catch (error) {}
+        try { if (stale && stale.exitCode === null) killTree(stale, "SIGKILL"); } catch (error) {}
+        spawnDirect();
+      };
+      if (viaStandby) {
+        if (child.exitCode !== null || child.signalCode !== null || child.killed || !child.stdin || child.stdin.destroyed) {
+          retryDirect();
+        } else {
+          attachChild(child, true);
+          child.stdin.on("error", () => { if (!settled && !gotOutput && !killed) retryDirect(); });
+          try {
+            const frame = encodeStandbyFrame({ timeoutMs: 0, cwd, command, env });
+            child.stdin.end(frame);
+          } catch (error) {
+            if (!gotOutput && !killed) retryDirect();
+            else {
+              spawnError = error;
+              try { killTree(child, "SIGKILL"); } catch (e2) {}
+            }
+          }
+        }
+      } else {
+        spawnDirect();
+      }
+      // 发射后异步补预热下一槽（不阻塞后台作业）
+      if (typeof onWarm === "function") {
+        try { onWarm(); } catch (error) {}
+      } else if (standbyPool) {
+        try { standbyPool.scheduleWarm(); } catch (error) {}
+      }
+      const cancel = () => {
+        if (settled || killed) return;
+        killed = true;
+        try {
+          if (child && child.exitCode === null && child.signalCode === null) {
+            killTree(child, process.platform === "win32" ? "SIGTERM" : "SIGKILL");
+          }
+        } catch (error) {}
+        if (postKillTimer === undefined) {
+          postKillTimer = setTimeout(() => {
+            try { child?.stdout?.destroy(); } catch (error) {}
+            try { child?.stderr?.destroy(); } catch (error) {}
+            finish({ status: "killed", detail: "killed before exit" });
+          }, CLOSE_DEADLINE_MS);
+          if (typeof postKillTimer.unref === "function") postKillTimer.unref();
+        }
+      };
+      return { done, cancel };
+    },
+  });
+  return { kind: "background", jobId, cwd };
+}
+
 export function toolDefinition(ctx, cfg, bin, opts = {}) {
-  const known = ["command", "workdir", "timeoutMs", "description", "sandbox_permissions", "justification"];
+  const known = ["command", "workdir", "timeoutMs", "description", "run_in_background", "sandbox_permissions", "justification"];
   const memory = opts.memory ?? new SessionApprovals();
   const log = opts.log;
   const standbyPool = opts.standbyPool ?? null;
@@ -3465,8 +3711,9 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
       properties: {
         command: { type: "string", description: "Bash command or multi-line script to run." },
         workdir: { type: "string", description: "Working directory (absolute, or relative to the session workspace). Defaults to the workspace." },
-        timeoutMs: { type: "number", description: "Timeout in ms (default " + cfg.timeoutMs + ", max " + cfg.maxTimeoutMs + "); the whole process tree is killed on expiry." },
+        timeoutMs: { type: "number", description: "Timeout in ms (default " + cfg.timeoutMs + ", max " + cfg.maxTimeoutMs + "); the whole process tree is killed on expiry (ignored when run_in_background is true)." },
         description: { type: "string", description: "Optional short human-readable description." },
+        run_in_background: { type: "boolean", description: "Start the command as a background job and return a jobId immediately; read output with job_output or stop it with job_kill. Estimate duration first: any command expected to finish within 5 minutes MUST run in the foreground (raise timeoutMs up to 300000-600000 if needed); only use run_in_background: true for commands expected to exceed 5 minutes or long-running servers/watchers." },
         sandbox_permissions: { type: "string", enum: [...ESCALATION_TARGETS], description: "The narrowest wider sandbox mode for a one-shot retry of the exact command the sandbox just denied; the retry asks the user for approval." },
         justification: { type: "string", description: "Required with sandbox_permissions: one sentence for the user explaining why this exact command needs the wider access." },
       },
@@ -3484,6 +3731,12 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
       const extra = Object.keys(a).filter((k) => !known.includes(k));
       if (extra.length > 0) throw new Error("fl_bash: unknown argument(s) " + extra.join(", ") + "; accepted: " + known.join(", "));
       if (typeof a.command !== "string" || a.command.trim() === "") throw new Error("fl_bash: command must be a non-empty string");
+      if (a.run_in_background !== undefined && typeof a.run_in_background !== "boolean") throw new Error("fl_bash: run_in_background must be a boolean");
+      const wantBg = a.run_in_background === true;
+      const jobs = wantBg ? serviceOf(ctx, exec, "jobs") : undefined;
+      if (wantBg && (jobs === undefined || typeof jobs.start !== "function")) {
+        throw new Error("fl_bash: background jobs unavailable (load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs)");
+      }
       validateEscalationArgs(a.sandbox_permissions, a.justification);
       let timeoutMs = a.timeoutMs === undefined ? cfg.timeoutMs : a.timeoutMs;
       if (typeof timeoutMs !== "number" || !Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("fl_bash: timeoutMs must be a positive number");
@@ -3501,6 +3754,7 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
         sandboxState.note("info", "fallback:" + route.reason, "sandbox not used, falling back to per-command approval: " + route.reason);
         await gate(ctx, cfg, exec, a.command, { cwd, workspace: narrow }, memory, log);
         if (!isUsableWorkdir(cwd)) throw new Error("fl_bash: workdir is not an existing directory: " + cwd);
+        if (wantBg) return startBackgroundFlashSh(jobs, { bin, command: a.command, cwd, env: childEnv(process.env), exec, standbyPool });
         return runPlain(a.command, cwd, timeoutMs, exec.signal);
       }
       // ── 沙箱路线：先升级审批（单次、不记忆），再看 (a)(b) 两类每次都问，再 confine ──
@@ -3550,9 +3804,56 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
       const env = childEnv(process.env);
       if (mode === "danger-full-access") {
         // 会话本身是完全访问，或这次升级被批准到完全访问：与原生一样不包裹
+        if (wantBg) return startBackgroundFlashSh(jobs, { bin, command: a.command, cwd, env, exec, standbyPool: route.kind === "direct" ? standbyPool : null });
         const r = await runFlashSh(bin, { command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, standbyPool: route.kind === "direct" ? standbyPool : null });
         if (isSpawnFailed(r) && !isUsableWorkdir(cwd)) throw new Error("fl_bash: workdir is not an existing directory: " + cwd);
         return { ...r, sandbox: { mode, denied: false } };
+      }
+      if (wantBg) {
+        const canBgSandboxStandby = sandboxStandbyPool !== null && mode === standing.mode && sandboxStandbyPool.canUse();
+        let bgConfinement;
+        let bgStandbyChild = null;
+        let bgEnv = env;
+        try {
+          if (canBgSandboxStandby && sandboxStandbyPool.hasReady()) {
+            const sc = await route.sandbox.confine([bin, "--standby"], { ...standing, mode }, exec.signal);
+            if (!validConfinement(sc)) throw new Error("invalid confinement result (no argv / unknown enforcement)");
+            const envSpec = sandboxStandbyEnv(env, sc.argv);
+            if (envSpec.supported) {
+              const candidate = sandboxStandbyPool.take(sandboxStandbyKey(sc));
+              if (candidate !== null) {
+                bgStandbyChild = candidate;
+                bgConfinement = sc;
+                bgEnv = envSpec.env;
+              }
+            }
+          }
+          // 无论是否命中沙箱待命槽，都准备一份 confine 直启 argv 供异常回退（绝不降级成无沙箱直启）
+          const directConf = await route.sandbox.confine([bin, "-c", a.command], { ...standing, mode }, exec.signal);
+          if (!validConfinement(directConf)) throw new Error("invalid confinement result (no argv / unknown enforcement)");
+          if (!bgConfinement) bgConfinement = directConf;
+          if (!sandboxState.confinedOnce) {
+            sandboxState.confinedOnce = true;
+            if (log) log("info", "running inside the DSH sandbox (mode " + mode + ", enforcement " + bgConfinement.enforcement + "); per-command approval is off except for sensitive-path writes and force-push / publish");
+          }
+          return startBackgroundFlashSh(jobs, {
+            bin, command: a.command, cwd, env: bgEnv, exec,
+            argv: directConf.argv, mode, confinement: bgConfinement,
+            standbyChild: bgStandbyChild,
+            onWarm: canBgSandboxStandby ? () => sandboxStandbyPool.scheduleWarm({ sandbox: route.sandbox, policy: { ...standing, mode }, sessionId: standing.sessionId }) : null,
+          });
+        } catch (error) {
+          if (bgStandbyChild) {
+            try { bgStandbyChild.stdin?.end(); } catch (e2) {}
+            try { if (bgStandbyChild.exitCode === null) killTree(bgStandbyChild, "SIGTERM"); } catch (e2) {}
+          }
+          if (exec.signal && exec.signal.aborted) throw error;
+          const why = (error && error.code ? error.code + ": " : "") + errorText(error);
+          sandboxState.broken = "ctx.sandbox.confine failed (" + why + ")";
+          sandboxState.note("warn", "confine:" + why, "ctx.sandbox.confine failed (" + why + "); this and later calls fall back to per-command approval");
+          await gate(ctx, cfg, exec, a.command, { cwd, workspace: narrow }, memory, log);
+          return startBackgroundFlashSh(jobs, { bin, command: a.command, cwd, env, exec, standbyPool });
+        }
       }
       const secs = timeoutSeconds(timeoutMs);
       const canSandboxStandby = sandboxStandbyPool !== null && mode === standing.mode && sandboxStandbyPool.canUse();

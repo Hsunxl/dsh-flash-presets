@@ -868,11 +868,13 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
     }
     let spawnError;
     child.on("error", (e) => { spawnError = e; });
+    let exitDrainTimer;
     const finish = (code, sig, stuck) => {
       if (settled) return;
       settled = true;
       clearTimeout(guard);
       if (deadline !== undefined) clearTimeout(deadline);
+      if (exitDrainTimer !== undefined) clearTimeout(exitDrainTimer);
       if (signal) signal.removeEventListener("abort", onAbort);
       out.finish();
       err.finish();
@@ -910,6 +912,17 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
         try { standbyPool.scheduleWarm(); } catch (error) {}
       }
     };
+    // 防 Orca #49059 管道 EOF 挂死：子进程已退出但孙进程/并发继承句柄攥住写端时，给 400ms 排空后主动收尾
+    child.on("exit", (code, sig) => {
+      if (settled || exitDrainTimer !== undefined) return;
+      exitDrainTimer = setTimeout(() => {
+        if (settled) return;
+        try { child.stdout?.destroy(); } catch (error) {}
+        try { child.stderr?.destroy(); } catch (error) {}
+        finish(code, sig, "output pipes closed after process exit (descendant or inherited handle kept pipe open)");
+      }, 400);
+      if (typeof exitDrainTimer.unref === "function") exitDrainTimer.unref();
+    });
     child.on("close", (code, sig) => finish(code, sig));
     if (viaStandby && !killedBy) {
       if (child.exitCode !== null || child.signalCode !== null || child.killed || !child.stdin || child.stdin.destroyed) {
