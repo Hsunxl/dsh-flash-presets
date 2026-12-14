@@ -19,8 +19,8 @@
         "total": 77534290
       },
       "cost": {
-        "mistral_usd": 1.7173,
-        "mistral_cny_725": 12.45,
+        "channel_usd": 1.7173,
+        "channel_cny_7_25": 12.45,
         "deepseek_peak_cny": 10.94
       },
       "friction": {
@@ -661,8 +661,8 @@
         "total": 88185088
       },
       "cost": {
-        "mistral_usd": 2.0184,
-        "mistral_cny_725": 14.63,
+        "channel_usd": 2.0184,
+        "channel_cny_7_25": 14.63,
         "deepseek_peak_cny": 12.88
       },
       "friction": {
@@ -1230,8 +1230,8 @@
         "total": 107202293
       },
       "cost": {
-        "mistral_usd": 2.0256,
-        "mistral_cny_725": 14.69,
+        "channel_usd": 2.0256,
+        "channel_cny_7_25": 14.69,
         "deepseek_peak_cny": 12.8
       },
       "friction": {

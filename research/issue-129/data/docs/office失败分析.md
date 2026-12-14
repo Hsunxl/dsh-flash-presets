@@ -4,7 +4,7 @@
 
 在当前仓库（`<bench-root>`）、`runs/results_*.jsonl` 及所有本地对话记录中，均未检索到 `MC Clone` 相关任务或记录；同时 `hardcore` 套件 129 条样本中不存在 `0 < frac < 1` 的部分得分（`hardcore` 按 `frac >= 1.0` 判通过）。
 
-**结论**：该条目在当前数据中无对应样本，疑似来自更早的会话记录或笔误，需用户确认具体来源。
+**结论**：该条目在当前数据中无对应样本，疑似来自更早的会话记录或笔误，来源待确认。
 
 ---
 
@@ -59,7 +59,7 @@
 
 ---
 
-## 5. 补跑结果（r3–r5，两臂均为 Mistral 官方托管 `deepseek-v4-1-flash-1017`）
+## 5. 补跑结果（r3–r5，两臂均为 第三方渠道托管 `deepseek-v4-1-flash-1017`）
 
 两臂各 39 次 office 作答全部 `status: ok`、`structural_pass: True`，无 leak_blocked / provider_error：
 

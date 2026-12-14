@@ -15,8 +15,8 @@
 
 - 题库：hardcore 43 题（前缀 lon/pip/cod）+ office 13 题（base-v1 O01–O08 + addendum-v1 P01–P05）
 - 每臂 3 遍（r0/r1/r2），隔离环境（isolation: env）
-- 模型：主跑 mistral-deepseek-v4-1-flash-1017（max 档）；末段 15 条 addendum 记录按用户指令切到 deepseek-v4-1-flash-1017（Mistral 官方托管，$0.3/M in、$1.2/M out、$0.007/M cache read）
-- 换模型采用 `_experiment` 冻结方案：config 预置 `_experiment` 对象（A 7433967c… / B 657f9610…），新旧记录同章共存，342 条记录仅此两个实验 id。**用户明确"不要跑全量，接着跑"，接受混跑数据。**
+- 模型：主跑 deepseek-v4-1-flash-1017（max 档）；末段 15 条 addendum 记录按当时决定切到 deepseek-v4-1-flash-1017（第三方渠道托管，$0.3/M in、$1.2/M out、$0.007/M cache read）
+- 换模型采用 `_experiment` 冻结方案：config 预置 `_experiment` 对象（A 7433967c… / B 657f9610…），新旧记录同章共存，342 条记录仅此两个实验 id。接受混跑数据。
 
 ## 3. 最终结果（runs/results_*.jsonl，每臂 168 样本）
 

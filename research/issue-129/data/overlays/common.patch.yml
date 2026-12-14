@@ -3,7 +3,7 @@
 # 每一条的原因写在旁边；行 id 来自 DSH 0.2.1 的 base 组合包（packages/bundle/base/cordis.patch.yml）。
 
 # 1) “模型请求先经过本机记账代理”不写在这里：bench.py 每个臂另生成一个 route 覆盖层
-#    （runs/_overlays/<arm>_<slot>.route.yml，内容是 llm-deepseek.baseURL: <local-gateway>/anthropic），
+#    （runs/_overlays/<arm>_<slot>.route.yml，内容是 llm-deepseek.baseURL 指向本机代理地址），
 #    因为端口每个臂不同。命令行覆盖层优先于网页设置里保存的地址。
 
 # 2) 固定被测模型（不受网页里保存的默认模型影响）。

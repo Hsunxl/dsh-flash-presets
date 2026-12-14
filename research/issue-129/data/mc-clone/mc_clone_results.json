@@ -20,8 +20,8 @@
         "total": 92304399
       },
       "cost": {
-        "mistral_usd": 2.1079,
-        "mistral_cny_725": 15.28,
+        "channel_usd": 2.1079,
+        "channel_cny_7_25": 15.28,
         "deepseek_peak_cny": 13.45
       },
       "friction": {
@@ -649,8 +649,8 @@
         "total": 97691830
       },
       "cost": {
-        "mistral_usd": 2.1771,
-        "mistral_cny_725": 15.78,
+        "channel_usd": 2.1771,
+        "channel_cny_7_25": 15.78,
         "deepseek_peak_cny": 13.88
       },
       "friction": {
