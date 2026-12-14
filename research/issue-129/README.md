@@ -120,6 +120,8 @@ node research/issue-129/test_three_features.mjs
 
 三臂同题、同模型、同档位；权威成绩源是 `runs/results_*.jsonl`。
 
+![Clean29×3 三臂核心指标](charts/clean29-3arms.png)
+
 | 实验臂 | 正确率（frac≥1.0） | 总 Token | 净耗时 | 工具报错 | `fl_bash` 调用 | `pwsh` 调用 |
 |---|---:|---:|---:|---:|---:|---:|
 | A 原版 | 83/87（95.4%） | 28,054,770 | 9,445 s | 20 | 543 | 47（7.97%） |
@@ -146,8 +148,14 @@ F 臂相对 A 臂：
 | E-freshness-only | 只保留 FRESHNESS 段 | 69.14 | 63P/3p/0F | 缺 G2 | 24 / 519 | 19 | 7,753 |
 | F-bg-slim | A 臂 persona + 机制层三项 | — | — | — | — | — | — |
 
+![六臂消融 4D 总分](charts/mc-clone-ablation.png)
+
+![六臂消融 Token 与工具报错](charts/mc-clone-cost.png)
+
 > F 臂用的是 **A 臂的 persona**（配置 `patches: [lean-a-original, enable-fl-bash-bg-slim]`），不是 B 臂。
 > 这正是「0 条新增规则 prompt」的由来：F 与 A 的 persona 完全一样，唯一变量是新版 `fl-bash` 与 `pwsh-slim`。
+>
+> 图表由 `charts/make_charts.py` 生成，数据取自上表，数字一一对应，可改数重出。
 
 这组消融告诉我：preset 改动和 AGENTS.md 各自单独都能到 100 分，但叠在一起没多涨分，工具报错还翻倍（14 → 32）。所以继续堆 prompt 没有意义，转机制层是对的。
 
