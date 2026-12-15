@@ -132,7 +132,8 @@ A→F 的 token/费用差值已判定为噪声。本包只主张行为/可靠性
 | `cases.csv` | 误路由逐案表：**246 行**（= 8 臂 `pwsh` 调用总数，含非 POSIX 行，方便自行复算分母）；列 `arm,task_id,rep,callId,command_head,is_posix,redirected,source_file`；其中 `is_posix=true` **71 行**、`redirected=true` **44 行** |
 | `collect_cases.mjs` | 复算 `cases.csv` + 与 `summary.json` 逐臂对账 + 打印插件日志按臂计数（`apply`/`dispatch-hook-register`/`redirect`）；`--check-only` 只对账不写文件；输出确定（按 `arm,task_id,rep,callId` 排序，无时间戳），可重复执行 |
 | `recompute_claim_b.mjs` | 复算命题 b（`run_in_background` 误用 1 → 0/561），逐案打印 callId 与宿主报错原文 |
-| `reproduce.md` | 5 条可直接粘贴的复跑命令（3 条真机测试 + 2 条数据复算） |
+| `double-steer-probe.mjs` | §7.3 第 5 项探针：`bg-job-guard` + `delivery-gate` 同轮各压一条 steer；`steers=2` 表示冲突复现 |
+| `reproduce.md` | 6 条可直接粘贴的复跑命令（3 条真机测试 + 2 条数据复算 + 1 条双 steer 探针） |
 | `evidence/` | 本次实测的原始 stdout（c/d/e），以及 e 在默认工作目录写法下的失败原文 |
 
 ---

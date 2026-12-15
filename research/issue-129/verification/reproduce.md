@@ -121,6 +121,24 @@ node research/issue-129/verification/recompute_claim_b.mjs
 
 ---
 
+## 6. 双 steer 探针（§7.3 第 5 项，需宿主包）
+
+本探针复现 `bg-job-guard` 与 `delivery-gate` 在同一个 `agent/turn-stopping` 上各压一条 steer。
+它不是“期望通过”的回归测试：**exit 0 表示冲突复现**（`steers=2`），exit 1 表示没有复现。
+
+```powershell
+$env:DSH_HOST_NM='D:/lib/nodejs/node_modules/@deepseek-ai/dsh/node_modules'
+node research/issue-129/verification/double-steer-probe.mjs; "EXIT=$LASTEXITCODE"
+```
+
+未设置 `DSH_HOST_NM` 或找不到 `@deepseek-ai/dsh-llm` 时跳过（exit 0），与 `host.mjs` / `sandbox-real.mjs` 同一约定。
+
+**实测（2026-12-16）**：`steers=2`，末行 `CONFLICT REPRODUCED`，`EXIT=0`；日志分别来自
+`[bg-job-guard] turn 1 blocked (1 active job(s)) → steered (1/2)` 与
+`[delivery-gate] turn 1 acceptance FAIL → steered (round 1/2)`。
+
+---
+
 ## 附：本包没有跑的东西
 
 - 没有任何模型调用、没有基准生成、没有重跑 A/B/F 或 8 臂消融（这些数字一律从 `research/issue-129/` 的归档文件复算）；
