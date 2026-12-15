@@ -1,0 +1,58 @@
+host 自测（cordis + dsh-tools 0.3.0-rc.2，flash-sh = D:\A_Whats_DSH\dsh-flash-presets\vendor\win32-x64\flash-sh.exe）
+  · Config schema 来源：fallback
+  ✓ 默认 enabled:false → 不注册
+  ✓ 日志说明未注册原因
+  ✓ config.enabled 非布尔 → 校验拒绝 / 不注册
+  ✓ enabled:true + ANY_PLATFORM + binPath → 已注册
+  ✓ 日志含 "[fl-bash] fl_bash registered"
+  ✓ 出现在模型可见 schema（native 模式）
+  ✓ 定义带对象型输出 schema（含 oneOf 包装；本宿主没有 sdkSchemas，PTC SDK 由 executor 生成）
+  ✓ 对象型输出 schema 的分支声明了 exitCode 字段
+  · executor：@deepseek-ai/dsh-tool-registry-native
+  ✓ 执行一条命令（tools.execute 管线）
+  ✓ workdir 生效
+  ✓ render 输出进入 content
+  ✓ 退出码与 stderr 分离
+  ✓ 超时 → 124 + timedOut 且及时返回（1082ms）
+  ✓ 大输出：保留头尾、中间标注省略、全文落盘
+  ✓ 落盘文件是完整输出
+  ✓ 落盘在 mkdtemp 的 fl-bash-spill-* 目录里
+  ✓ 脚本自己 exit 124 → 不算超时
+  ✓ 子进程环境已脱敏（真实 exe 里 env 看不到 *_KEY / DSH_*）
+  ✓ 取消 → 及时退出并关闭管道（1151ms）
+  ✓ 未知参数被拒
+  ✓ 管线接受 sandbox_permissions + justification 参数
+  ✓ sandbox_permissions 不在枚举里 → 管线拒绝
+  ✓ 沙箱模式结果带 sandbox 字段（正常 / 被拒 / 升级）
+  ✓ 沙箱模式结果通过真实 dsh-tools 输出 schema 校验
+  ✓ 被拒结果渲染出 [sandbox: …] 标记
+  ✓ 默认（sandboxed）+ workspace-write 会话：先请求审批，拒绝则不执行
+  ✓ 审批调用出错 → 拒绝执行
+  ✓ 批准后执行，且用 workingDirectory.ensure 的目录
+  ✓ 同会话已批准的命令名（cd、pwd）不再问
+  ✓ 纯只读命令（ls）不弹审批
+  ✓ rm -rf 每次都问
+  ✓ 拿不到会话模式 → 仍然请求审批（失败即关闭）
+  ✓ 完全访问会话：不弹审批
+  ✓ approval=read-only：工作区可写会话不弹审批
+  ✓ 已有 fl_bash → 不覆盖、不抛错
+  ✓ 日志记录跳过
+  ✓ 对方注销后本插件接管 fl_bash
+  ✓ 日志记录接管
+  ✓ 真实 dsh-tools 0.3.0-rc.2：ToolsService 有 layers 字段，经代理读出同一对象
+  ✓ 同时启用（presets-first）：fl_bash 恰好 1 个、归 presets、无插件失败
+  ✓ （presets-first）独立行记日志让位
+  ✓ （presets-first）独立行从未注册过（没有「先注册再交出」的双注册窗口）
+  ✓ （presets-first）presets 卸载后独立行接管并能执行
+  ✓ 同时启用（standalone-first）：fl_bash 恰好 1 个、归 presets、无插件失败
+  ✓ （standalone-first）独立行记日志让位
+  ✓ （standalone-first）独立行从未注册过（没有「先注册再交出」的双注册窗口）
+  ✓ （standalone-first）presets 卸载后独立行接管并能执行
+  ✓ 未知情况：独立行先等，不注册
+  ✓ presets 在时限内到来：只注册它，独立行没注册过
+  ✓ presets 卸载 → 独立行接管
+  ✓ 只有独立行：时限一过就注册
+  ✓ 非 Windows、未开 ANY_PLATFORM → 不注册
+  ✓ Windows arm64 → 不注册
+  ✓ 缺二进制 → 不注册
+host 自测：全部通过

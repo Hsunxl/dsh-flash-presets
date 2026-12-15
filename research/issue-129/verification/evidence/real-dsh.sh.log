@@ -1,0 +1,16 @@
+real-dsh 自测（dsh 0.3.0-rc.2，node v26.14.0，pnpm 11.28.5，工作目录 /tmp/realdsh-verify）
+  ✓ npm pack → fl-bash-1.0.6.tgz
+  ✓ Windows x64 宿主：原包 add 成功（rc=0）
+  ✓ profile 的 dsh.profile.bundles 里有 fl-bash
+  ✓ dump：fl-bash-standalone 行，enabled: false
+  ✓ 变体 add 成功
+  ✓ dump-config 成功
+  ✓ dump：fl-bash-standalone 行，enabled: false
+  ✓ profile 补丁覆盖后 enabled: true
+  ✓ dump-config-schema：DSH 导入了本模块并读出 Config schema
+  ✓ 探针组合包 add 成功
+  ✓ 宿主启动并加载组合包（boot rc=0）
+  ✓ 真实宿主里 fl_bash 已注册（全局工具：30 个）
+  ✓ logger 缓冲里有 [fl-bash] fl_bash registered
+  ✓ 经 ctx.tools.execute 执行一条命令 → probe-42，exitCode 0
+real-dsh 自测：全部通过

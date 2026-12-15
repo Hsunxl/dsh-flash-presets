@@ -175,14 +175,21 @@ function loadArmIndex(ablation) {
   return byRid;
 }
 
-function loadRedirects(pluginLog) {
-  const set = new Map(); // callId -> {arm, firstToken, commandPreview, file}
-  if (!fs.existsSync(pluginLog)) return set;
+function loadPluginLog(pluginLog) {
+  const redirects = new Map(); // callId -> {arm, firstToken, commandPreview}
+  const eventsByArm = new Map(); // arm -> {apply, dispatch-hook-register, redirect, ...}
+  if (!fs.existsSync(pluginLog)) return { redirects, eventsByArm };
   forEachJsonLine(pluginLog, (o) => {
+    const arm = o.arm;
+    if (arm) {
+      const c = eventsByArm.get(arm) || {};
+      c[o.event] = (c[o.event] || 0) + 1;
+      eventsByArm.set(arm, c);
+    }
     if (o.event !== 'redirect' || !o.callId) return;
-    set.set(String(o.callId), { arm: o.arm, firstToken: o.firstToken, commandPreview: o.commandPreview });
+    redirects.set(String(o.callId), { arm: o.arm, firstToken: o.firstToken, commandPreview: o.commandPreview });
   });
-  return set;
+  return { redirects, eventsByArm };
 }
 
 function csvCell(v) {
@@ -193,7 +200,7 @@ function csvCell(v) {
 function main() {
   const cfg = parseArgs(process.argv.slice(2));
   const armIndex = loadArmIndex(cfg.ablation);
-  const redirects = loadRedirects(cfg.pluginLog);
+  const { redirects, eventsByArm } = loadPluginLog(cfg.pluginLog);
   const rows = [];
   const missingSessions = [];
   const unreadable = [];
@@ -290,6 +297,13 @@ function main() {
   console.log('arm      pwsh  posix  rate    redirect  summary_match');
   for (const t of table) {
     console.log([t.arm.padEnd(8), String(t.pwsh_calls).padStart(4), String(t.pwsh_posix_calls).padStart(6), (100 * t.misroute_rate).toFixed(1).padStart(6) + '%', String(t.redirected).padStart(9), String(t.summary_match)].join(' '));
+  }
+  console.log('');
+  console.log('插件运行日志按臂计数（' + path.basename(cfg.pluginLog) + '）：');
+  console.log('arm      apply  dispatch-hook-register  redirect');
+  for (const arm of arms) {
+    const c = eventsByArm.get(arm) || {};
+    console.log([arm.padEnd(8), String(c['apply'] || 0).padStart(5), String(c['dispatch-hook-register'] || 0).padStart(22), String(c['redirect'] || 0).padStart(9)].join(' '));
   }
   if (problems.length) {
     console.error('\\nMISMATCH vs summary.json:');

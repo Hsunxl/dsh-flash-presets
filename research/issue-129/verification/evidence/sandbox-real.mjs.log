@@ -1,0 +1,76 @@
+sandbox-real（dsh-sandbox-local 0.3.0-rc.2，flash-sh = D:\A_Whats_DSH\dsh-flash-presets\vendor\win32-x64\flash-sh.exe，win32-x64）
+  · confine argv 前缀：["D:\\lib\\nodejs\\node.exe","D:\\lib\\nodejs\\node_modules\\@deepseek-ai\\dsh\\node_modules\\@deepseek-ai\\dsh-sandbox-windows-acl\\lib\\runner.js","--workspace","C:\\Users\\xun\\flb-real-ws-ycXYYd","--temp","C:\\Users\\xun\\AppData\\Local\\Temp\\dsh-OdfvV6","--mode","workspace-write","--write-sid","S-1-4-208354422-404977096","--temp-write-sid","S-1-4-322165377-148468070-1","--"]；enforcement=partial
+— 1. provider 直接包住 flash-sh（workspace-write）
+  ✓ flash-sh 在受限令牌下启动，工作区内写成功
+  ✓ 工作区外写被拒（文件不存在）
+  · 工作区外写的 stderr：flash-sh: line 1: C:/Users/xun/flb-real-out-937XOg/o.txt: Permission denied
+  ✓ 工作区外写的报错命中 provider 的拒绝方言（会被标成 [sandbox: …]）
+  ✓ 工作区外读不受限（与原生一致）
+  ✓ mktemp 写私有临时目录成功
+  · 沙箱内 TEMP=C:\Users\xun\AppData\Local\Temp\dsh-OdfvV6
+  ✓ here-document 写文件
+— 2. git（受限令牌下）
+  ✓ git init / add / commit / status / log
+  ✓ 第二轮 add / commit，工作树干净
+  ✓ git checkout -b / branch / diff
+— 3. node / npm（受限令牌下）
+  ✓ node 子进程运行并写工作区
+  ✓ node 子进程写工作区外也被拒（限制传给孙进程）
+  ✓ npm --version
+  ✓ npm run（package.json 脚本）
+  ✓ npm pkg get
+  · npm install --offline（无依赖）：up to date in 757ms ⏎ rc=0
+  · npm install is-number（要写工作区外缓存）：npm error ⏎ npm error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator. ⏎ npm error Log files were not written due to an error writing to the directory: C:\Users\xun\AppData\Local\npm-cache\_logs ⏎ npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal ⏎ rc=1
+  · git config --global（写用户目录）：rc=255 ⏎ error: could not lock config file C:/Users/xun/.gitconfig: Permission denied
+  · 对照：原生 pwsh 在同一沙箱里 npm install is-odd：[31;1mnpm error[0m ⏎ [31;1mnpm error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.[0m ⏎ [31;1mnpm error Log files were not written due to an error writing to the directory: C:\Users\xun\AppData\Local\npm-cache\_logs[0m ⏎ [31;1mnpm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal[0m ⏎ rc=1
+— 4. read-only
+  ✓ read-only 下工作区内写也被拒
+  ✓ read-only 下读与 git status 正常
+— 5. 载荷
+  ✓ ${!x} 载荷没有写到工作区外
+  ✓ eval 写工作区外被拒（真正尝试了写）
+  ✓ 函数里 eval 写工作区外被拒
+— 6. 命令行原样传递（引号 / 反斜杠 / 中文 / 换行）
+  ✓ 经 runner 的 argv 与直接启动输出逐字相同
+— 7. 插件层（fl_bash 工具 + 真实 ctx.sandbox）
+  ✓ fl_bash 沙箱内：git status --short
+  ✓ fl_bash 沙箱内：git add -A && git commit -qm third --allow-empty
+  ✓ fl_bash 沙箱内：git log --oneline | head -3
+  ✓ fl_bash 沙箱内：rm -rf dist && mkdir -p dist && echo b > dist/b.txt
+  ✓ fl_bash 沙箱内：node gen.js
+  ✓ fl_bash 沙箱内：npm run t
+  ✓ fl_bash 沙箱内：git push 2>&1 | head -1; true
+  ✓ 以上 7 条 0 审批
+  ✓ 写工作区外：被拒，结果带 [sandbox: …] 标记与升级提示
+  ✓ 被拒本身不弹审批
+  ✓ 带 sandbox_permissions 重试：问一次，批准后写成功
+  ✓ 批准只对那一次有效：下一条写工作区外又被拒
+  ✓ 升级被拒 → 不执行
+  ✓ 写 package.json：每次问，拒绝则不执行
+  ✓ git push --force：每次问
+  ✓ git -c：沙箱内同样每次问（第八轮 P0-2）
+  ✓ read-only 会话：写被拒并标记
+  ✓ read-only 会话升级到 workspace-write：批准后写成功
+  ✓ 沙箱内超时：--timeout 杀树并返回（1871 ms）
+  ✓ 沙箱内取消：立即返回（1652 ms），整棵树结束（4 s 后 late.txt 仍不存在）
+  ✓ 插件日志：走沙箱，没有退回
+— 7b. 沙箱待命池（SandboxedStandbyPool）
+  ✓ 沙箱待命首次冷启动正常返回
+  ✓ 首次调用后后台沙箱待命进程在 4s 内完成 FSHR 就绪
+  ✓ 沙箱待命命中：mktemp 写私有临时目录成功（TEMP 未被父环境覆盖）
+  ✓ 命令完成后自动后台续热下一个沙箱待命进程
+  ✓ 沙箱待命命中：工作区内写成功
+  ✓ 再次后台续热就绪
+  ✓ 沙箱待命命中：工作区外写仍被 OS 沙箱拒绝并带拒绝标记
+  ✓ 拒绝命令后仍正常续热
+  ✓ 切换 read-only 后不串用 workspace-write 待命进程，写工作区被拒
+  ✓ read-only 模式后台预热就绪（与原 workspace-write 槽位隔离共存）
+  ✓ read-only 沙箱待命命中：工作区内写仍被拒
+— 8. 启动延迟（每种 15 次，取中位数 / p90）
+  ✓ 沙箱待命延迟采样全部命中（15/15）
+  直接启动（不进沙箱，无待命）：  {"median":79,"p90":83,"min":74,"n":15}
+  待命进程（退回模式默认）：      {"median":5,"p90":6,"min":4,"n":15}  命中 15 / 未命中 1
+  confine + 启动（runner 直启）： {"median":369,"p90":386,"min":345,"n":15}
+  fl_bash 工具整次调用（无待命）：{"median":370,"p90":395,"min":341,"n":15}
+  fl_bash 工具整次调用（沙箱待命）：{"median":29,"p90":34,"min":27,"n":15}  命中 15 / 15
+sandbox-real：全部通过（53 项）

@@ -56,7 +56,9 @@ elif ! grep -qi microsoft /proc/version 2>/dev/null; then
 fi
 
 # 2. 去掉 os/cpu/platforms 的变体
-(cd "$W/variant" && tar xzf "$TGZ" && cd package && node -e '
+# tar 的源路径不能带盘符：GNU tar 会把 "C:\…" 当成远端主机 "C:"；先拷进同目录再用相对名解包
+cp "$TGZ" "$W/variant/_src.tgz"
+(cd "$W/variant" && tar xzf _src.tgz && cd package && node -e '
 const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json"));delete p.dsh.bundle.platforms;delete p.os;delete p.cpu;fs.writeFileSync("package.json",JSON.stringify(p,null,2))' && npm pack --ignore-scripts --pack-destination "$W/variant" -q >/dev/null 2>&1)
 VTGZ=$(ls "$W"/variant/fl-bash-*.tgz | head -1)
 timeout 110 dsh plugin --profile t add "$VTGZ" > "$W/add2.log" 2>&1; ok $? "变体 add 成功"
