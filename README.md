@@ -1,6 +1,6 @@
 # dsh-flash-presets · 我的研究分支
 
-> 基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1` 的研究 fork。
+> 基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1` 的研究 fork。当前版本：v0.4.1（与 `package.json` 一致）。
 > 这个分支记录我对 **Windows 下 shell 路由与长程任务生命周期** 的完整优化实验：改了什么、测了什么、数据在哪。
 >
 > 上游原版文档见 **[`upstream/README.md`](upstream/README.md)**；我的完整研究历程见 **[`research/issue-129/README.md`](research/issue-129/README.md)**。
@@ -125,5 +125,7 @@ dsh plugin --profile web add dsh-flash-presets@0.4.1
 原作者 `0.4.1` 的完整说明（插件卡构成、全部组件详解、运行时开关、升级指南、排查手册）已原样保留在：
 
 **→ [`upstream/README.md`](upstream/README.md)** · [`upstream/README.en.md`](upstream/README.en.md)
+
+上游自 `0.1.7` 起改为「插件行补丁层」的预设机制，更早的 `<0.1.7` 目录式布局已于 `0.2.6` 移除；两代机制的差异见 [`upstream/README.md`](upstream/README.md) 的安装与升级章节。
 
 上游项目：[LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) · 许可证见 [LICENSE](LICENSE) / [NOTICE](NOTICE)
