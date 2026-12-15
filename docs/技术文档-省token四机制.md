@@ -44,6 +44,7 @@ if (retainTokens >= thresholdTokens) throw 配置错误
 ```
 
 - 到达阈值后，把较早轮次交给模型摘要，仅保留最近 `retainTokens`（默认 20,000）的近期轮次；`compactionRetries: 1` 表示摘要失败最多重试一次，避免卡死会话。
+- **小窗口边界**：`resolveCompactionConfig` 在启动时检查 `retainTokens >= thresholdRatio × 128k`，命中就打印一条 warning —— 这表示在 128k 窗口的模型上压缩完可能立刻再次触发（宿主仍按真实窗口判定）。它只提示不改值：窗口大小由宿主/模型决定，自动下调保留量会改变 token 经济性；按提示调大 `thresholdRatio` 或调小 `retainTokens` 即可。
 - **为什么默认保持 `0.25` 并提供 `late (0.9)` 档及手动覆写保留**：
   - 在 109 次常规基准运行中，上下文峰值中位 20k、最大 126.5k（见 [实测证据](实测证据.md)），默认 `0.25`（250k）在普通任务中几乎不触发，同时能在普通重任务中守住上下文预算上限；
   - 对于超长开发会话（2,000+ 步），若希望避免在 250k 摘要清零前缀缓存，可在 profile 中切为 `late (0.9)`、自定义 `thresholdRatio`，或直接保留顶层 `compaction-basic` 手动配置，升级不再覆盖。
@@ -146,6 +147,6 @@ dsh --profile web --dump-config | grep -A6 'compaction-basic'
 # 3. 体检安装状态、包内完整性与压缩生效档位
 node scripts/doctor.mjs --profile web --dump
 
-# 4. 跑全量校验（16 项闸门 + 自测）
+# 4. 跑全量校验（20 项闸门 + 自测）
 npm run verify && bash scripts/selftest.sh
 ```

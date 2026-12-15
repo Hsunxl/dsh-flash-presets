@@ -1145,7 +1145,8 @@ if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
   if (gv.status === 0 && m && (Number(m[1]) > 2 || (Number(m[1]) === 2 && Number(m[2]) >= 38))) {
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "flb-bare-"));
     const bare = path.join(d, "y.git");
-    const base = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: path.join(d, "nogit"), HOME: d, USERPROFILE: d };
+    // 固定 C locale：git 的英文错误文案是下面断言的一部分，中文/其他 locale 会导致误报
+    const base = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: path.join(d, "nogit"), HOME: d, USERPROFILE: d, LC_ALL: "C", LANG: "C" };
     for (const k of Object.keys(base)) if (/^GIT_CONFIG_(COUNT|KEY_|VALUE_)/i.test(k)) delete base[k];
     spawnSync("git", ["init", "-q", "--bare", bare], { env: base });
     const marker = path.join(d, "PWNED").replace(/\\/g, "/");

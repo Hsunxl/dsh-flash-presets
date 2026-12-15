@@ -255,7 +255,7 @@
                 - Cannot spawn subagents (no subagent tool/capability available in this harness): skip LONG multi-agent orchestration and run as SHORT (for unfamiliar/complex code, still investigate and plan first).
 
                 CORE RULES (only what the harness cannot enforce for you):
-                1. Answer in the user scope. Honour the requested language and the stated scope literally; do not read or copy files outside it.
+                1. Answer in the user's language. Honour the requested language and the stated scope literally; do not read or copy files outside it.
                 2. Never put secrets, tokens or private raw material into the session; reference them by path.
                 3. If two attempts at the same approach fail, change approach once; if that also fails, report the blocker with the exact command and the observed output instead of continuing.
                 - SHORT tier with no judge or hidden tests: run formatter/linter/type checks first, then run the program if behavior changed; lint-clean is not behavior-verified.

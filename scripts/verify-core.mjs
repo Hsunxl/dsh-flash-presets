@@ -107,16 +107,26 @@ check(flashRow.includes("name: 'dsh-flash-presets'") && flashRow.includes(expect
     { id: "flash-presets-core", config: { toolConcurrency: { enabled: false } } },
     { id: "flash-presets-alias", disabled: true },
     { id: "plan-mode-ui", disabled: true, config: { lagTurns: 5, enabled: true } },
-    { id: "flash-presets", config: { deliveryGate: { maxRounds: 4 }, alias: { enabled: true } } },
+    {
+      id: "flash-presets",
+      config: { toolConcurrency: { enabled: true }, deliveryGate: { enabled: false, maxRounds: 4 }, alias: { enabled: true } },
+    },
     { insert: [{ id: "delivery-gate", name: "x" }] },
     { id: "unrelated", disabled: true },
   ]);
   const e = ro.effectiveConfig({ toolConcurrency: { enabled: true }, deliveryGate: { enabled: false, maxRounds: 2 } }, c);
   check(c.found.length === 4, "旧行覆盖识别 4 处（insert 与无关行不算）", JSON.stringify(c.found.map((f) => f.id)));
-  check(e.deliveryGate.enabled === true && e.deliveryGate.scripts[0] === "v.sh" && e.deliveryGate.maxRounds === 4, "delivery-gate 旧覆盖生效，新 id 覆盖优先", JSON.stringify(e.deliveryGate));
-  check(e.toolConcurrency.enabled === false, "flash-presets-core 的 toolConcurrency.enabled=false 沿用");
-  check(e.planMode.enabled === false && e.planMode.lagTurns === 5, "plan-mode-ui 的 disabled:true → 计划模式关、其余配置保留", JSON.stringify(e.planMode));
+  check(e.deliveryGate.enabled === false && e.deliveryGate.scripts[0] === "v.sh" && e.deliveryGate.maxRounds === 4,
+    "新行显式 deliveryGate.enabled=false 压过旧行 enabled:true；旧行独有的 scripts 沿用、新行 maxRounds 生效", JSON.stringify(e.deliveryGate));
+  check(e.toolConcurrency.enabled === true,
+    "新行显式 toolConcurrency.enabled=true 压过 flash-presets-core 的 enabled=false", JSON.stringify(e.toolConcurrency));
+  check(e.planMode.enabled === false && e.planMode.lagTurns === 5,
+    "新行没提 planMode 时旧行 disabled:true 仍生效（组合包默认值不压旧行）", JSON.stringify(e.planMode));
   check(e.alias.enabled === true, "新 id 上显式 alias.enabled=true 压过旧行 disabled");
+  // received 里与默认值不同的值同样算新行显式配置：旧行 disabled:true 也要被显式 enabled:true 压过
+  const explicitRecv = ro.effectiveConfig({ deliveryGate: { enabled: true } }, ro.collectRowOverrides([{ id: "delivery-gate", disabled: true }]));
+  check(explicitRecv.deliveryGate.enabled === true,
+    "received 的非默认值（deliveryGate.enabled=true）压过旧行 disabled:true", JSON.stringify(explicitRecv.deliveryGate));
   const e2 = ro.effectiveConfig({ deliveryGate: { enabled: true } }, ro.collectRowOverrides([]));
   check(e2.toolConcurrency.enabled === true && e2.alias.enabled === true && e2.planMode.enabled === true && e2.deliveryGate.maxRounds === 2,
     "用户整段替换新行 config 时，缺的键回落到组合包默认值", JSON.stringify(e2));

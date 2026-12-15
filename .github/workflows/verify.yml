@@ -44,8 +44,9 @@ jobs:
         timeout-minutes: 6
         run: npm install --no-save --silent js-yaml@4
 
-      # 权威闸门：`npm run verify` 是 13 个检查串联的唯一入口（sync-lib / sync-fl-bash / 核心行 / 会话兼容 / YAML / 结构 /
-      # 文本审计 / 基准防泄漏 / 版本一致 / 兼容闸门 / 基准表 / bash3.2 / ps1）。
+      # 权威闸门：`npm run verify` 是 20 个检查串联的唯一入口（兼容闸门 / sync-lib / sync-fl-bash / 补丁合成 / 上游 exe /
+      # 核心行 / 会话兼容 / YAML / 结构 / 文本审计 / 基准防泄漏 / 版本一致 / 基准表 / bash3.2 / ps1 / 包完整性清单 /
+      # fl-bash 对抗 / 沙箱 / 沙箱待命池 / 单元测试）。
       - name: 权威闸门（npm run verify）
         shell: bash
         timeout-minutes: 12
