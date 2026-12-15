@@ -1,6 +1,7 @@
 # dsh-flash-presets · My Research Fork
 
 > A research fork of [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1`.
+> Current version: 0.4.1 (upstream stable baseline) · `plan-mode v1` (1.0.0) · requires DSH `>=0.2.1-rc.5`.
 > This branch documents my full optimization experiments on **shell routing and long-horizon task lifecycle on Windows**: what I changed, what I measured, where the data lives.
 >
 > Chinese version: **[`README.md`](README.md)** · Upstream original docs: **[`upstream/README.en.md`](upstream/README.en.md)** · Full research log: **[`research/issue-129/README.md`](research/issue-129/README.md)**

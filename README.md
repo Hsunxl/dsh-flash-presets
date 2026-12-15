@@ -1,6 +1,6 @@
 # dsh-flash-presets · 我的研究分支
 
-> 基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1` 的研究 fork。当前版本：v0.4.1（与 `package.json` 一致）。
+> 基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1` 的研究 fork。当前版本：v0.4.1（上游正式版基线） · 计划模式 `plan-mode v1`（1.0.0） · 要求 DSH `>=0.2.1-rc.5`。
 > 这个分支记录我对 **Windows 下 shell 路由与长程任务生命周期** 的完整优化实验：改了什么、测了什么、数据在哪。
 >
 > 上游原版文档见 **[`upstream/README.md`](upstream/README.md)**；我的完整研究历程见 **[`research/issue-129/README.md`](research/issue-129/README.md)**。
