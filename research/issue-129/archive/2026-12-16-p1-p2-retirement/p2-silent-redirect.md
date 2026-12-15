@@ -2,7 +2,7 @@
 
 > P2 指：当模型把一条明显是 POSIX 命令的调用投给 `pwsh` 时，插件在 `tools/execute` 层**静默**改由 `fl_bash` 执行，
 > 并按 `pwsh` 的结果契约渲染回模型。
-> **本仓库从未落地 P2**：只有实验插件实现过它（`../pwsh-slim-ablation/plugin/lib/redirect.js`），
+> **本仓库从未落地 P2**：只有实验插件实现过它（`../../experiments/pwsh-slim-ablation/plugin/lib/redirect.js`），
 > 在当前代码里搜不到任何 `tools/execute` 钩子或重定向分支。
 > 本文件把它作为「已评估、不采纳」的设计记录保留，避免以后重复讨论或误以为被遗忘。
 
@@ -18,12 +18,12 @@
 
 实验实现位置（只读引用，未随本次改动修改）：
 
-- [`../pwsh-slim-ablation/plugin/lib/redirect.js`](../pwsh-slim-ablation/plugin/lib/redirect.js)（120 行：白名单、PS 语法识别、参数映射）
-- [`../pwsh-slim-ablation/plugin/lib/plugin.js`](../pwsh-slim-ablation/plugin/lib/plugin.js)（`tools/execute` 钩子注册与 `event=redirect` 日志）
+- [`../../experiments/pwsh-slim-ablation/plugin/lib/redirect.js`](../../experiments/pwsh-slim-ablation/plugin/lib/redirect.js)（120 行：白名单、PS 语法识别、参数映射）
+- [`../../experiments/pwsh-slim-ablation/plugin/lib/plugin.js`](../../experiments/pwsh-slim-ablation/plugin/lib/plugin.js)（`tools/execute` 钩子注册与 `event=redirect` 日志）
 
 ## 2. 实验证据
 
-来源：[`../pwsh-slim-ablation/README.md`](../pwsh-slim-ablation/README.md) §「工具行为与重定向」与 `summary.json`。
+来源：[`../../experiments/pwsh-slim-ablation/README.md`](../../experiments/pwsh-slim-ablation/README.md) §「工具行为与重定向」与 `summary.json`。
 
 | 臂（D,C,M） | 可重定向机会 | redirect 命中 | redirect 失败（日志/会话） | 工具报错 |
 |---|---:|---:|---|---:|
@@ -48,7 +48,7 @@
    实验实现虽然对带 `sandbox_permissions`/`justification` 的调用拒绝重定向，但仍是「两把壳共用一个结果契约」的脆弱假设。
 4. **实验报告自身的工程建议就是不要上线**：
    「不要把 M 的静默重定向直接上线……如需减少误路由，优先采用 D 的可见描述提示，或把 M 改成结构化 `MISROUTED` 错误/显式提示，让模型自己纠正。」
-   —— [`../pwsh-slim-ablation/README.md`](../pwsh-slim-ablation/README.md) §一句话结论。
+   —— [`../../experiments/pwsh-slim-ablation/README.md`](../../experiments/pwsh-slim-ablation/README.md) §一句话结论。
 
 ## 4. 若将来要重做，可接受的方向
 

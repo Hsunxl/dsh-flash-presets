@@ -15,13 +15,13 @@
 
 ## 1. D×C×M 八臂消融（负结果：无正确率收益）
 
-**目录**：[`../pwsh-slim-ablation/`](../pwsh-slim-ablation/)（`README.md` 内标题为「实验 1」；任务书/审计口径称「实验 4」）
+**目录**：[`../../experiments/pwsh-slim-ablation/`](../../experiments/pwsh-slim-ablation/)（`README.md` 内标题为「实验 1」；任务书/审计口径称「实验 4」）
 
 | 文件 | 存在 | 用途 |
 |---|---|---|
-| [`README.md`](../pwsh-slim-ablation/README.md) | ✅ | 设计、主表、配对 CI、局限、复现命令 |
-| [`summary.json`](../pwsh-slim-ablation/summary.json) | ✅ | 机器可读统计（臂、工具行为、配对、因子效应） |
-| [`summary.md`](../pwsh-slim-ablation/summary.md) | ✅ | 同上的 Markdown 版 |
+| [`README.md`](../../experiments/pwsh-slim-ablation/README.md) | ✅ | 设计、主表、配对 CI、局限、复现命令 |
+| [`summary.json`](../../experiments/pwsh-slim-ablation/summary.json) | ✅ | 机器可读统计（臂、工具行为、配对、因子效应） |
+| [`summary.md`](../../experiments/pwsh-slim-ablation/summary.md) | ✅ | 同上的 Markdown 版 |
 | `results/` | ✅ | 48 个 attempts + 24 个 results JSONL（脱敏，696 条作答） |
 | `logs/` | ✅ | setup / 单次验证 / stage1 / 驱动日志（脱敏 ndjson 与文本） |
 | `plugin/` | ✅ | 8 臂评估插件源码（D/C/M 三因子实现，含 `lib/redirect.js`） |
@@ -58,14 +58,14 @@ node research/issue-129/verification/collect_cases.mjs
 
 ## 2. 缓存/压缩混杂控制（负结果：撤回 Token/费用结论）
 
-**目录**：[`../cache-compaction/`](../cache-compaction/)（`README.md` 内标题为「实验 4」）
+**目录**：[`../../experiments/cache-compaction/`](../../experiments/cache-compaction/)（`README.md` 内标题为「实验 4」）
 
 | 文件 | 存在 | 用途 |
 |---|---|---|
-| [`README.md`](../cache-compaction/README.md) | ✅ | 数据口径、四批对照、配对 bootstrap、结论 |
-| [`analyze.mjs`](../cache-compaction/analyze.mjs) | ✅ | 复算脚本（秒级，无模型调用） |
-| [`results.json`](../cache-compaction/results.json) | ✅ | 统计输出 |
-| [`explore.json`](../cache-compaction/explore.json) | ✅ | 探索性中间结果 |
+| [`README.md`](../../experiments/cache-compaction/README.md) | ✅ | 数据口径、四批对照、配对 bootstrap、结论 |
+| [`analyze.mjs`](../../experiments/cache-compaction/analyze.mjs) | ✅ | 复算脚本（秒级，无模型调用） |
+| [`results.json`](../../experiments/cache-compaction/results.json) | ✅ | 统计输出 |
+| [`explore.json`](../../experiments/cache-compaction/explore.json) | ✅ | 探索性中间结果 |
 
 ### 关键负结论
 
@@ -88,9 +88,9 @@ node analyze.mjs   # 写 results.json 并打印汇总，<1 秒
 
 | 路径 | 存在 | 状态 |
 |---|---|---|
-| `../hard-subset/` | ✅ | 只有 `analyze_baseline.py`、`stats_design.py` 与 `logs/stage1.log`（**0 字节**）；无 results/README，**未形成可引用结论** |
-| `../drain-grace/` | ✅ | 400ms 管道排空实验（`README.md`、`results.json`、`mechanism-results.json`、脚本）——本目录是**正结果/机制验证**，不属于失败实验，列此仅为路径对照 |
-| `../sandbox-matrix/` | ✅ | 沙箱 × PowerShell 语言模式矩阵（`README.md`、`results.json`、`run.mjs`）——同上，非失败实验 |
+| `../../experiments/hard-subset/` | ✅ | 只有 `analyze_baseline.py`、`stats_design.py` 与 `logs/stage1.log`（**0 字节**）；无 results/README，**未形成可引用结论** |
+| `../../experiments/drain-grace/` | ✅ | 400ms 管道排空实验（`README.md`、`results.json`、`mechanism-results.json`、脚本）——本目录是**正结果/机制验证**，不属于失败实验，列此仅为路径对照 |
+| `../../experiments/sandbox-matrix/` | ✅ | 沙箱 × PowerShell 语言模式矩阵（`README.md`、`results.json`、`run.mjs`）——同上，非失败实验 |
 | `test_three_features.mjs`（原 P1 部分） | 归档至 [`test/pwsh-slim.test.mjs`](test/pwsh-slim.test.mjs) | 3 个 P1 测试随模块退役移出主测试，仍可单独运行 |
 | `runs/results_*.jsonl` | ❌ | 历史私有 bench 路径，**未随公开分支发布**；公开等价物见 §0 |
 
@@ -98,4 +98,4 @@ node analyze.mjs   # 写 results.json 并打印汇总，<1 秒
 
 - `research/issue-129/experiments/`、`research/issue-129/data/`、`research/issue-129/verification/` 下所有文件（含负结果、判分器报错记录、脱敏报告）**不删除、不改写**。
 - 本次退役只新增：本目录（归档与索引）与一份决策记录；删除的只有当前生产代码里的 P1 及其接线。
-- 引用本议题的性能结论时，必须同时引用 §3.3 的口径修正与 [`../cache-compaction/README.md`](../cache-compaction/README.md)。
+- 引用本议题的性能结论时，必须同时引用 §3.3 的口径修正与 [`../../experiments/cache-compaction/README.md`](../../experiments/cache-compaction/README.md)。

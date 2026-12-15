@@ -96,7 +96,7 @@ F 相对 A：总 Token **−3.76%**、总费用 **−5.00%**、净耗时 **−6.
 
 **关键读数**：preset 改动和 `AGENTS.md` 各自单独都能到 100 分（C、D 臂），但叠加（B 臂）没多涨分，工具报错反而从 14 翻到 32。这就是我放弃 prompt 路线的直接证据。
 
-### 2.3 集成测试 13 项 + 单测 547 项
+### 2.3 集成测试 10 项 + 单测 547 项
 
 - `research/issue-129/test_three_features.mjs`：文件现共 **10 项**；本分支执行 **7 项全部通过 + 3 项跳过**（`acceptance-gate` 属另一特性，基线缺 `lib/acceptance-gate.js`，如实标注「未执行 ≠ 通过」）。
   **13 项 / 34 处断言是 P1 退役前的快照口径**；P1 的 3 项已归档为 `research/issue-129/archive/2026-12-16-p1-p2-retirement/test/pwsh-slim.test.mjs`（3/3 可单独运行）
