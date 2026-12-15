@@ -23,7 +23,7 @@
     "lib/index.js": "3acf3e52d63d5ca1aa19abaa39ce94ae69f7bdb883af9c2ef461682bcd11335d",
     "lib/insights-route.js": "4c857a28398d618aa31b25fbb651ecf0b6bf51dc99085eef38d583930fa6db5b",
     "lib/insights.js": "3e21372494ef0e4a0e9c079afcfdafe6d8653589561ec74637c9ff532cb5464d",
-    "lib/package-integrity.js": "3f69c5b3a72f2f477a808ad9e96c33658b5c17540453d4f49d4353a92a3ebce6",
+    "lib/package-integrity.js": "2d98e15333579aa37973e90f68a4c57b01459224b5bc5ca91a56f240e579716e",
     "lib/plan-paths.js": "59fb6f2e709b464287b5c0a3bc706222c0b4509c56e312ba3aa4e5bca76e3639",
     "lib/preset-alias.js": "9679c4fb38009c8610835a0adaebc5bf6638dc3bc8d02964c613be8cf6c6d595",
     "lib/progress.js": "94affb02779fb1bfb2a0d897f9cd21592b39f773e6f6c6094256f189e89abae6",
@@ -32,7 +32,15 @@
     "lib/review-guard.js": "15a8511fc36189c4a655f858237afdec018c4615e3aa60220686143b779e6127",
     "lib/row-overrides.js": "86dad3a7b974cd09b26d5e46d66068e514ec87eb0b05e8453aa09645331c5bb1",
     "lib/tool-concurrency.js": "4df0db3f148ece339391bc6919d5d8fffa0cbaaceae0af1613fc85e088aec934",
+    "locale/en.json": "0c80aae2e9991faca5380d2c260c534c2b567ecd3b2beb2a8afc81c4c73796a3",
+    "locale/fl-bash/en.json": "295fc98872ac5d8fa0f3ac46be3f45a2de920234433f152185d504d753457fbd",
+    "locale/fl-bash/zh.json": "3a1e7ec09d8b0cdf9997cfdbba2161593901735b032dd9de8e3fabc8d1510fe8",
+    "locale/zh.json": "6b7620202a865031482f192c199749051d79706ba0e670e40fbc7e8fa32b0844",
+    "presets/compat-exceptions.json": "37058575ab5ab72ba029331a610752e85fa3e49b6ce90b03bf21590d0ca5787b",
     "presets/flash-lean-ptc-v3-balance.patch.yml": "cdded9546276d528edfafd655d79e77a32c81efd6ecca52459d49653ca5850f1",
-    "presets/flash-lean-ptc-v3.patch.yml": "9b8705e45fcc5ab2bbcd03cc244dc45f961acd9f347106cea1dda991e8462e5c"
+    "presets/flash-lean-ptc-v3.patch.yml": "9b8705e45fcc5ab2bbcd03cc244dc45f961acd9f347106cea1dda991e8462e5c",
+    "presets/legacy-preset-map.json": "a0fd9f100dbe92ae05d19fdaeae225a63336e90be052df7a9ba72e82a4e3ac5d",
+    "vendor/win32-x64/flash-sh.exe": "dcd36207e32f0fda1b701c24dee946d5d071a976794266f4540526ec1fdd8051",
+    "vendor/win32-x64/flash-sh.exe.sha256": "5eaf813e456abc92696aae25f1b7ecd4c37b6f5b078c18a5cf100806edf5e792"
   }
 }
