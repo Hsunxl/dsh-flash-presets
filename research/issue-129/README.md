@@ -15,7 +15,7 @@
 | 4. A/B 双臂测试 | 改版 preset + 外部 `AGENTS.md` vs 原版，做 dsh-bench A/B | 首轮**口径不纯**：混入本机外部网关/MCP 提示词，且未对齐挂载 `fl-bash` |
 | 5. 主动关闭早先 issue | 承认第 4 步归因不纯，先关掉，避免带脏数据继续 | 决定把变量拆干净再测 |
 | 6. 六臂正交消融 | 把「改 preset」「加 AGENTS.md」「只保留新鲜度」拆成 A/B/C/D/E 五臂，再加机制层 F 臂，共 6 臂 | A 臂在超长工程上本身即 **100 分**；叠 prompt 不涨分，反而推高 Token 与工具报错 |
-| 7. 转向机制层 | 放弃继续堆 prompt，改为改工具描述与生命周期：`pwsh-slim` + `bg-job-guard` + `fl_bash run_in_background` | **0 条新增规则 prompt** 下，常规 `pwsh` 误选 36 → 0，Token −3.76% |
+| 7. 转向机制层 | 放弃继续堆 prompt，改为改工具描述与生命周期：`pwsh-slim` + `bg-job-guard` + `fl_bash run_in_background` | **0 条新增规则 prompt** 下，常规 `pwsh` 误选 36 → 0；Token −3.76%（**2026-12-16 复核为 O08 单题 + 批次噪声，见 §3.3 口径修正**） |
 
 **这条线的核心结论**：问题出在工具面与生命周期，不在提示词。所以最终方案一行 persona 规则都没加。
 
@@ -130,6 +130,20 @@ node research/issue-129/test_three_features.mjs
 | F 机制层（本次改动，首跑·无通行证） | 82/87（94.3%） | **26,998,654** | **¥11.59** | **8,814 s** | **101.3 s / 69.9 s** | **96.24%** | 21 | 561 | **14（2.43%）** |
 | B 提示词叠加（参考） | 83/87（95.4%） | 31,423,846 | ¥12.29 | 9,674 s | 111.2 s / 69.6 s | 97.12% | 17 | 781 | 25 |
 
+> **口径修正（2026-12-16，原始数字一行未改）**：下表与下面的 F 臂 Delta 里，**Token −3.76% / 费用 −5.00% 不是可引用的性能结论**。
+> 补做的混杂控制（[`experiments/cache-compaction/`](experiments/cache-compaction/README.md)，只用本目录公开数据复算、无新模型调用）给出四条反证：
+>
+> | 检查 | 结果 | 含义 |
+> |---|---|---|
+> | O08 单题贡献 | A→F 总差 −1.06M 中 O08 占 −2.13M，其余 28 题 **+1.07M**；补跑批次 A→F2 总差 −4.49M 中 O08 占 −4.62M，其余 +0.13M | 差值不是普遍性节省，而是单题行为差异 |
+> | 配对 bootstrap（87 对） | 均值 ΔToken 95% CI `[−85,146, +48,630]`，跨 0 | 在 87 对上统计不可区分 |
+> | 同配置两批次 | F 首跑（无通行证）vs F 补跑（有通行证）在 clean29 子集差 **−12.70%** | 批次噪声大于被归因的效应 |
+> | 命中率与费用 | 原始 −5.00% → 固定 96.05% 命中率后 −4.22%（B 臂反例：+0.74% → +5.91%） | 费用差里约 0.78pp 来自命中率，不是省下来的 |
+>
+> 所以 §3.3 的 **−3.76% / −5.00% 只能读作“O08 单题 + 批次噪声”**，引用时必须连同这段一起引用。
+> 本议题仍成立的收益是机械/行为性的：`pwsh` 常规误选 36 → 0、`run_in_background` 误用 1 → 0，以及
+> 0.3.0-rc.2 上补跑的 `real-dsh.sh` 14/14、`sandbox-real.mjs` 53/53。八臂 D×C×M 消融也没有测出正确率收益
+> （[`experiments/pwsh-slim-ablation/`](experiments/pwsh-slim-ablation/README.md)）。
 **Token 构成**（未缓存输入 / 缓存读 / 输出）：
 
 | 实验臂 | 未缓存输入 | 缓存读 | 输出 | 总计 | 单答总 Token |
@@ -266,6 +280,7 @@ node research/issue-129/analyze_f_vs_a.mjs                     # 复算 A vs F �
    两批的 `environment_id` 与 A/B 完全相同，评分环节也都执行了。
 4. C/D/E 三臂的性能基线 seed / 块数不同，性能数字不可横向比较，只能各自对硬门禁判定。
 5. 会话原文（1403 steps / 62 条我的请求）没放进公开分支，完整存在私有归档里。
+6. **性能口径已撤回**（2026-12-16）：§3.3 的 Token/费用差值经实验 4 复核为 O08 单题 + 批次噪声（配对 CI 跨 0、同配置两批次差 −12.70%），本文不再把 −3.76% / −5.00% 当作结论。原始数据与历史表格保持原样，只在 §3.3 追加了修正块。
 
 ---
 
@@ -283,7 +298,7 @@ node research/issue-129/analyze_f_vs_a.mjs                     # 复算 A vs F �
 |---|---|---|
 | 沙箱模式 × PowerShell 语言模式矩阵 | [`experiments/sandbox-matrix/`](experiments/sandbox-matrix/) | 12 探针 × 3 模式，0.3.0-rc.2 复跑一致：read-only 退 ConstrainedLanguage；WMI/CIM 在 read-only 与 workspace-write 都被拒；workspace-write 需宿主 runner 同步 TEMP 才 FullLanguage；**写注册表（HKCU）在两种受限模式也 Access denied**；默认为 pipe 的 `spawnSync` 在受限模式 EPERM |
 | 400ms 管道排空宽限分布 | [`experiments/drain-grace/`](experiments/drain-grace/) | 真 `flash-sh.exe` 路径 66 次 `pipeForced=false`/`tailCaptured=false`（根退出即杀树关管，400ms 计时器未触发）；机制层实测尾输出 lag ≈ delay+80~90ms，grace 400 覆盖到 delay≈300ms，delay≥350ms 截断并带 `[output pipes closed after process exit: descendant or inherited handle kept pipe open]` |
-| 缓存与压缩混杂控制 | [`experiments/cache-compaction/`](experiments/cache-compaction/) | 四批 693 条 `compaction_events` 全为 0；固定 96.05% 缓存命中率后费用差 A→F1 由 −5.00% 变 −4.22%，B 臂由 +0.74% 变 +5.91%；Token 变化几乎全由 O08 单题贡献（28 题合计反向） |
+| 缓存与压缩混杂控制 | [`experiments/cache-compaction/`](experiments/cache-compaction/) | 四批 693 条 `compaction_events` 全为 0；固定 96.05% 缓存命中率后费用差 A→F1 由 −5.00% 变 −4.22%，B 臂由 +0.74% 变 +5.91%；Token 变化几乎全由 O08 单题贡献（28 题合计反向）——**因此 §3.3 的 −3.76% 不具备性能含义**（见 §3.3 口径修正） |
 | pwsh-slim 三因子消融（D×C×M） | [`experiments/pwsh-slim-ablation/`](experiments/pwsh-slim-ablation/) | 8 臂 × clean27 27 题 × 3 遍 + office O06/O08 结构校验 = 696 份作答全 `ok`；clean27 计分 646/648（2 份判分器错误）；基线 78/81（96.3%），各干预臂 71–76/80–81；配对差异均为负、多数 CI 跨 0（amp-001 主 CI 不跨 0 但 task-cluster CI 跨 0、McNemar p=0.070）；D 使 POSIX 命令误投 pwsh 从 23/59→0/17，M 静默重定向 13/13+31/31 成功但无正确率收益，**不建议直接上线** |
 
 实验 1 是单模型、29 题、3 遍的探索性实验（`mistral/deepseek-v4-1-flash-1017`，DSH 0.3.0-rc.2）；统计口径、配对 CI、2 份判分器错误与复现命令见 [`experiments/pwsh-slim-ablation/README.md`](experiments/pwsh-slim-ablation/README.md) 与 `summary.json`。其余三项的 `results.json` 只做了标识脱敏（主机名 → `<host>`、Windows 用户目录 → `C:\Users\<user>`）；每项都可按对应 README 的命令用本机 DSH 0.3.0-rc.2 + 公开数据复算。
