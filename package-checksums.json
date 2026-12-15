@@ -1,7 +1,7 @@
 {
   "version": 1,
   "files": {
-    "cordis.patch.yml": "5b19f61922b928ab499d3f17f5f9ac0422a35de44071bf0203d35d88eb164e60",
+    "cordis.patch.yml": "c190204ee59a48e6b87265d9603a0f58e863ce16fb83f245b43f42a62d7486b1",
     "lib/acceptance.js": "54185c9d275aeffa62602418fee0c54415b0d120cf9d1f15e663e57ffefeb1ea",
     "lib/alias-plugin.js": "82ee57d5db82410eb3ef8e7072b5a1861a69c74ac5e3fa5515a537ec62676ce7",
     "lib/bg-job-guard.js": "aa81c16046e48636ccccb3bf890b26193366aea3ef315a8a78ea152232e44add",
@@ -37,7 +37,7 @@
     "locale/fl-bash/zh.json": "3a1e7ec09d8b0cdf9997cfdbba2161593901735b032dd9de8e3fabc8d1510fe8",
     "locale/zh.json": "6b7620202a865031482f192c199749051d79706ba0e670e40fbc7e8fa32b0844",
     "presets/compat-exceptions.json": "37058575ab5ab72ba029331a610752e85fa3e49b6ce90b03bf21590d0ca5787b",
-    "presets/flash-lean-ptc-v3-balance.patch.yml": "cdded9546276d528edfafd655d79e77a32c81efd6ecca52459d49653ca5850f1",
+    "presets/flash-lean-ptc-v3-balance.patch.yml": "89a542a9b345b37ddac2a8e8a33396afd08dc8f594cbfadd29dc8ecbb07ba5fc",
     "presets/flash-lean-ptc-v3.patch.yml": "9b8705e45fcc5ab2bbcd03cc244dc45f961acd9f347106cea1dda991e8462e5c",
     "presets/legacy-preset-map.json": "a0fd9f100dbe92ae05d19fdaeae225a63336e90be052df7a9ba72e82a4e3ac5d",
     "vendor/win32-x64/flash-sh.exe": "dcd36207e32f0fda1b701c24dee946d5d071a976794266f4540526ec1fdd8051",
