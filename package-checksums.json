@@ -30,7 +30,7 @@
     "lib/prompt-cache.js": "8988931308d00f8b54a200c028145ac6d60efecfe46444caea670044eec322d4",
     "lib/pwsh-slim.js": "dd510a3f4c6bdb25339218a931b6cbe74edec77ff53fcd0185d746f0421d560c",
     "lib/review-guard.js": "15a8511fc36189c4a655f858237afdec018c4615e3aa60220686143b779e6127",
-    "lib/row-overrides.js": "9f9ce2f303cea9080f31518f7098bea2caac057ff856ab875e7a2959b64cda8f",
+    "lib/row-overrides.js": "86dad3a7b974cd09b26d5e46d66068e514ec87eb0b05e8453aa09645331c5bb1",
     "lib/tool-concurrency.js": "4df0db3f148ece339391bc6919d5d8fffa0cbaaceae0af1613fc85e088aec934",
     "presets/flash-lean-ptc-v3-balance.patch.yml": "cdded9546276d528edfafd655d79e77a32c81efd6ecca52459d49653ca5850f1",
     "presets/flash-lean-ptc-v3.patch.yml": "9b8705e45fcc5ab2bbcd03cc244dc45f961acd9f347106cea1dda991e8462e5c"
