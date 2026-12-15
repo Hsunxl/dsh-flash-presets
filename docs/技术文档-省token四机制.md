@@ -146,6 +146,6 @@ dsh --profile web --dump-config | grep -A6 'compaction-basic'
 # 3. 体检安装状态、包内完整性与压缩生效档位
 node scripts/doctor.mjs --profile web --dump
 
-# 4. 跑全量校验（16 项闸门 + 自测）
+# 4. 跑全量校验（20 项闸门 + 自测）
 npm run verify && bash scripts/selftest.sh
 ```

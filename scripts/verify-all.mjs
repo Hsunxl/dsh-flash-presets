@@ -26,10 +26,10 @@ const run = (label, cmd, args, env) => {
   return ok;
 };
 
-// 1) 权威闸门（16 个检查串联：sync-lib / sync-fl-bash / compose-bundle-patch / verify-fl-bash-release --offline / 核心行 / 会话兼容 / YAML / 结构 / 文本审计 / 基准防泄漏 / 版本 / 兼容闸门 / 基准表 / bash3.2 / ps1 / checksums）
+// 1) 权威闸门（20 个检查串联：sync-lib / sync-fl-bash / compose-bundle-patch / verify-fl-bash-release --offline / 核心行 / 会话兼容 / YAML / 结构 / 文本审计 / 基准防泄漏 / 版本 / 兼容闸门 / 基准表 / bash3.2 / ps1 / checksums / fl-bash 对抗 / 沙箱 / 沙箱待命池 / 单元测试）
 run("npm run verify", NPM_BIN, ["run", "verify"]);
 
-// 1b) fl-bash 单元测试、安全对抗与沙箱回归（与 CI 对齐）
+// 1b) fl-bash 单元测试、安全对抗与沙箱回归：verify 链已含；这里单独再跑，便于 verify 早退时定位
 run("fl-bash 单元测试（unit.mjs）", "node", ["plugins/flash-sh/test/unit.mjs"]);
 run("fl-bash 安全对抗回归（adversarial.mjs）", "node", ["plugins/flash-sh/test/adversarial.mjs"]);
 run("fl-bash 沙箱策略回归（sandbox.mjs）", "node", ["plugins/flash-sh/test/sandbox.mjs"]);
