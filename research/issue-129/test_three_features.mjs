@@ -7,8 +7,9 @@ import { pathToFileURL } from "node:url";
 // 说明：本测试原为 issue #129 开发期的临时验证脚本，2026-12-15 归档时
 // 把硬编码的绝对路径 D:/lib/dsh-flash-presets-upstream-latest 改为相对路径，
 // 使其可在仓库内自包含运行。断言内容未作任何改动。
+// 2026-12-16 更新：P1（pwsh-slim）已退役，原第 1 组 3 项测试移出本文件，
+// 归档副本见 research/issue-129/archive/2026-12-16-p1-p2-retirement/test/pwsh-slim.test.mjs。
 const ROOT = process.env.DSH_PRESETS_ROOT || path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1"), "../..");
-const pwshSlimMod = await import(pathToFileURL(path.join(ROOT, "lib/pwsh-slim.js")).href);
 const flBashMod = await import(pathToFileURL(path.join(ROOT, "lib/fl-bash.js")).href);
 // acceptance-gate.js 仅存在于 0.4.1 之后的开发快照，0.4.1 基线上没有；
 // 相关断言在缺失时自动跳过，并在输出中标注。
@@ -25,65 +26,7 @@ async function test(name, fn) {
   console.log("  PASS:", name);
 }
 
-console.log("=== 1. pwsh-slim tests ===");
-await test("slims pwsh description & description-param when fl_bash is present, and restores on dispose", () => {
-  const origDesc = 'Run PowerShell. Examples: ls, git status';
-  const origParam = 'Short description (e.g. "ls", "git status").';
-  const pwshDef = {
-    name: "pwsh",
-    description: origDesc,
-    parameters: { type: "object", properties: { command: { type: "string" }, description: { type: "string", description: origParam } } },
-  };
-  const flDef = { name: "fl_bash", description: "fast bash" };
-  const map = new Map([["pwsh", pwshDef], ["fl_bash", flDef]]);
-  const tools = { get: (n) => map.get(n), executable: (n) => map.get(n) };
-  const disposes = [];
-  const ctx = {
-    tools,
-    agents: { list: () => [] },
-    effect: (fn) => { const d = fn(); if (typeof d === "function") disposes.push(d); },
-    on: () => () => {},
-  };
-  const res = pwshSlimMod.installPwshSlim(ctx, { platform: "win32" });
-  assert.equal(res.installed, true);
-  assert.equal(pwshDef.description, pwshSlimMod.PWSH_ROUTING_NOTE + "\n\n" + origDesc);
-  assert.ok(pwshDef.description.includes(origDesc), "宿主原文（含安全/沙箱契约）必须原样保留");
-  assert.equal(pwshDef.parameters.properties.description.description, origParam, "参数 schema 不改动");
-  assert.ok(pwshSlimMod.PWSH_ROUTING_NOTE.includes("fl_bash"), "路由声明点名 fl_bash");
-  assert.ok(pwshSlimMod.PWSH_ROUTING_NOTE.includes("WMI/CIM") && pwshSlimMod.PWSH_ROUTING_NOTE.includes("ConstrainedLanguage"), "按沙箱实况校正能力边界");
-  for (const d of disposes) d();
-  assert.equal(pwshDef.description, origDesc);
-  assert.equal(pwshDef.parameters.properties.description.description, origParam);
-});
-
-await test("does NOT touch pwsh when fl_bash is absent", () => {
-  const origDesc = "Original pwsh description";
-  const pwshDef = { name: "pwsh", description: origDesc, parameters: { type: "object", properties: { description: { type: "string", description: "orig" } } } };
-  const map = new Map([["pwsh", pwshDef]]);
-  const tools = { get: (n) => map.get(n), executable: (n) => map.get(n) };
-  const disposes = [];
-  const ctx = { tools, agents: { list: () => [] }, effect: (fn) => { const d = fn(); if (typeof d === "function") disposes.push(d); }, on: () => () => {} };
-  pwshSlimMod.installPwshSlim(ctx, { platform: "win32" });
-  assert.equal(pwshDef.description, origDesc);
-  for (const d of disposes) d();
-});
-
-await test("respects DSH_FLASH_PRESETS_PWSH_SLIM=0", () => {
-  process.env.DSH_FLASH_PRESETS_PWSH_SLIM = "0";
-  try {
-    const pwshDef = { name: "pwsh", description: "keep-me" };
-    const map = new Map([["pwsh", pwshDef], ["fl_bash", { name: "fl_bash" }]]);
-    const tools = { get: (n) => map.get(n), executable: (n) => map.get(n) };
-    const ctx = { tools, agents: { list: () => [] }, effect: () => {}, on: () => () => {} };
-    const res = pwshSlimMod.installPwshSlim(ctx, { platform: "win32" });
-    assert.equal(res.installed, false);
-    assert.equal(pwshDef.description, "keep-me");
-  } finally {
-    delete process.env.DSH_FLASH_PRESETS_PWSH_SLIM;
-  }
-});
-
-console.log("=== 2. fl_bash run_in_background tests (real flash-sh.exe) ===");
+console.log("=== 1. fl_bash run_in_background tests (real flash-sh.exe) ===");
 const FLASH_SH_BIN = path.join(ROOT, "vendor/win32-x64/flash-sh.exe");
 function makeMockJobs() {
   let seq = 0;
@@ -204,13 +147,13 @@ await test("fl_bash foreground execution remains unchanged", async () => {
   assert.equal(res.timedOut, false);
 });
 
-console.log("=== 3. acceptance-gate tests ===");
-// 第 3 组断言属于 acceptance-gate 特性，不属于 issue #129 的三项改动。
+console.log("=== 2. acceptance-gate tests ===");
+// 第 2 组断言属于 acceptance-gate 特性，不属于 issue #129 的三项改动。
 // lib/acceptance-gate.js 只存在于 0.4.1 之后的开发快照；基线上缺失时整组跳过，
 // 而不是让 emit 空转后假通过。
 const runAccGateTests = accGateMod !== null;
 if (!runAccGateTests) {
-  console.log("  SKIP: lib/acceptance-gate.js 不存在于当前基线，第 3 组断言整组跳过（未执行 ≠ 通过）。");
+  console.log("  SKIP: lib/acceptance-gate.js 不存在于当前基线，第 2 组断言整组跳过（未执行 ≠ 通过）。");
   console.log("        完整运行需使用含 acceptance-gate.js 的开发快照，或设置 DSH_PRESETS_ROOT 指向它。");
 }
 function makeAccHarness(cfg = { enabled: true, maxRounds: 2 }) {
@@ -324,7 +267,7 @@ await test("auto mode: L-task (/goal or subagent) steers on unverified claim, ig
 });
 } // end if (runAccGateTests)
 
-console.log("=== 4. bg-job-guard (P0-2/P0-3) tests ===");
+console.log("=== 3. bg-job-guard (P0-2/P0-3) tests ===");
 function makeBgGuardHarness(jobsListRef, cfg = { enabled: true, maxRounds: 2 }) {
   const listeners = new Map();
   const jobsSvc = { list: (owner) => jobsListRef.current.filter((j) => j.owner === owner) };
@@ -407,4 +350,6 @@ await test("bg-job-guard: Stop gate steers when active job is forgotten (capped 
   assert.equal(steered.length, 2, "Explicit jobId handoff must NOT be blocked");
 });
 
-console.log(`\nALL ${results.length} INTEGRATION TESTS PASSED!`);
+// 本文件共 10 项：7 项在本分支执行，3 项 acceptance-gate 因基线缺 lib/acceptance-gate.js 跳过；
+// 13 项是 P1 退役前（含 pwsh-slim 3 项）的快照口径，P1 已归档到 archive/2026-12-16-p1-p2-retirement/test/。
+console.log(`\nALL ${results.length} INTEGRATION TESTS PASSED!（共 10 项：${results.length} 通过 + 3 跳过/未执行）`);

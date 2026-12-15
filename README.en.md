@@ -13,8 +13,8 @@
 The problem is not in the prompt — it's in the **tool surface and lifecycle**. With **zero new persona rules**:
 
 - Routine `pwsh` misroutes **36 → 0**
-- Total tokens **−3.76%**, wall time **−6.5%**, cost **−5.04%**
-- Accuracy held at 82/87 (vs baseline 83/87; the 1-task gap is single-choice stochastic noise)
+- Total tokens **−3.76%**, wall time **−6.5%**, cost **−5.04%** — **historical numbers only; the claim was retracted on 2026-12-16** (re-checked as one O08 task plus batch noise, paired CI crosses 0). Do not cite it as a performance result; see [`research/issue-129/README.md`](research/issue-129/README.md) §3.3
+- Accuracy held at 82/87 (vs baseline 83/87; the 1-task gap is single-choice stochastic noise); the later D×C×M eight-arm ablation also found no accuracy gain ([`experiments/pwsh-slim-ablation`](research/issue-129/experiments/pwsh-slim-ablation/README.md))
 
 ---
 
@@ -22,12 +22,16 @@ The problem is not in the prompt — it's in the **tool surface and lifecycle**.
 
 ### 1.1 Mechanism layer (672 added lines, zero host source changes)
 
+> **Scope note (2026-12-16)**: the 672 lines / 7 files figure is a **historical count that included P1**. P1 (`lib/pwsh-slim.js` and its `core`/`bundle` wiring) was retired for lack of an accuracy gain and removed from the current code.
+> The full module, wiring diff and restore steps are archived at [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md).
+> Historical numbers are kept verbatim; the current code keeps P3 / P4 / P5 (+13) / P6 and the pre-existing upstream P7a.
+
 | File | Change | What it does |
 |---|---|---|
 | `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 | `run_in_background` wired to `ctx.jobs`, 5-minute foreground red line, ring output buffer, 400 ms pipe-drain fallback |
-| `lib/pwsh-slim.js` | new | **Prepends** a routing note to `pwsh.description` when `fl_bash` coexists (host text and every safety/sandbox contract kept intact; WMI/CIM and read-only COM/.NET limits stated per the ACL sandbox facts); restores on dispose |
+| `lib/pwsh-slim.js` | **retired (deleted 2026-12-16)** | Historical implementation: prepended a routing note to `pwsh.description` when `fl_bash` coexists (host text and safety/sandbox contracts untouched); restored on dispose. The eight-arm ablation found no accuracy gain (D only cut misroutes from 23/59 to 0/17). Full source, wiring and restore steps are archived at the [archive directory](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md) |
 | `lib/bg-job-guard.js` | new, 12.2 KB | Cache-friendly tail reminder on `agent/pre-step` + circuit-breaker gate on `agent/turn-stopping` (maxRounds 2) |
-| `lib/core.js` · `lib/bundle.js` | +9 / +28 | Mount the two modules above |
+| `lib/core.js` · `lib/bundle.js` | +9 / +28 | Historical count (included P1 wiring): mounts `tool-concurrency` and `pwsh-slim`; current wiring is in the archive |
 | `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | Standby-pool background support |
 
 ### 1.2 Four persona edits (commit `2661734`, i.e. the closed PR #117)
@@ -64,6 +68,10 @@ Plus notes on rules 2/4/8/10 (rule 4 = run lint before the program on SHORT tier
 F vs A: total tokens **−3.76%**, total cost **−5.00%**, wall time **−6.68%**, median latency **−2.92%**.
 Cost is recomputed from real tokens at official peak prices (uncached input ¥2/M, cache hit ¥0.04/M, output ¥8/M).
 
+> **Retracted on 2026-12-16 (numbers kept)**: these deltas were re-checked with added confounder controls and are best read as **one O08 task plus batch noise** —
+> the paired mean Δtoken 95% CI crosses 0, two runs of the same config differ by −12.70%, and after fixing the cache-hit rate the cost delta narrows from −5.00% to −4.22%.
+> **They are historical figures and must not be cited as a performance gain.** Correction and counter-evidence: [`research/issue-129/README.md`](research/issue-129/README.md) §3.3 and [`cache-compaction`](research/issue-129/experiments/cache-compaction/README.md).
+
 **Token breakdown**:
 
 | Arm | Uncached input | Cache hits | Output | Total | Cache hit rate | Mean / median latency |
@@ -89,9 +97,10 @@ Cost is recomputed from real tokens at official peak prices (uncached input ¥2/
 
 **Key reading**: preset edits and `AGENTS.md` each reach 100 alone (C, D), but stacking them (B) adds no score and doubles tool errors (14 → 32). That is the direct evidence for abandoning the prompt route.
 
-### 2.3 13 integration tests + 547 unit tests
+### 2.3 10 integration tests + 547 unit tests
 
-- `research/issue-129/test_three_features.mjs`: 34 assertions, **13/13 pass against the full snapshot**; against the 0.4.1 baseline, 10 pass + 3 skipped (`acceptance-gate` is a separate feature — marked "not executed ≠ passed")
+- `research/issue-129/test_three_features.mjs`: **10 items** total; on this branch **7 pass + 3 skipped** (`acceptance-gate` is a separate feature and `lib/acceptance-gate.js` is absent from the 0.4.1 baseline — marked "not executed ≠ passed").
+  **The 13-item / 34-assertion figures are the pre-retirement snapshot**; P1's 3 tests are archived as `research/issue-129/archive/2026-12-16-p1-p2-retirement/test/pwsh-slim.test.mjs` (3/3 runnable on their own)
 - `plugins/flash-sh/test/unit.mjs` + `test/sandbox.mjs`: **547 tests** all pass
 - DSH `0.3.0-rc.1` live run: `run_in_background` → `job/registered` → `job_output(wait:true)` verified
 

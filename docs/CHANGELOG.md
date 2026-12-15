@@ -6,6 +6,17 @@
 >
 > **日期口径**：本文件的日期是本机时区（UTC+8）的日期；npm registry 的 `time` 是 UTC，因此 0.2.1 / 0.2.3 / 0.2.4 三个版本在两边会差一天，属正常，不是笔误。
 
+## 待并入下一版（无版本号变更）
+
+### P1 / P2 退役与失败记录归档（issue #129，2026-12-16）
+
+- **P1 删除**：`lib/pwsh-slim.js`（Windows + fl-bash 共存时改写 `pwsh` 描述）从当前代码移除，`lib/core.js` / `lib/bundle.js` 接线与 `package-checksums.json` 条目一并清理。用户侧不再有 `config.pwshSlim` / `DSH_FLASH_PRESETS_PWSH_SLIM` 开关；旧配置会被忽略且不报错。
+- **P2 不上线**：dispatch 静默重定向从未在本仓库落地，明确不采纳（改执行器而不告知模型、且无正确率收益）。
+- **保留**：P3 / P4 / P5（+13）/ P6 与上游既有的 P7a 代码未改动。
+- **归档**：`research/issue-129/archive/2026-12-16-p1-p2-retirement/`（模块全文、接线反向 diff、P2 设计、失败实验索引、3 项 P1 测试、`SHA256SUMS`）；决策记录 `docs/决策记录-2026-12-16-P1-P2退役与失败记录归档.md`。
+- **文档**：README / README.en / plugin-detail（zh、en）/ fork兼容性风险 / research/issue-129/README / FIX_REPORT 均标注退役；`Token −3.76%` / `费用 −5.00%` 保留为历史数字并标注「口径已撤回」。
+- **测试**：`research/issue-129/test_three_features.mjs` 由 13 项变 10 项（本分支 7 通过 + 3 项 acceptance-gate 跳过），P1 的 3 项移入归档。
+
 ## 0.4.2（2026-12-15）会话效率与计划验收、Desktop 诊断、fl-bash 1.0.6
 
 ### Web 会话与计划模式

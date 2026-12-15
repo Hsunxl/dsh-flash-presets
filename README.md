@@ -12,8 +12,8 @@
 问题不在提示词，在**工具面与生命周期**。所以在 **0 条新增 persona 规则** 的前提下：
 
 - 常规 `pwsh` 误选 **36 → 0**
-- 总 Token **−3.76%**、净耗时 **−6.5%**、费用 **−5.04%**
-- 正确率保持 82/87（与基线 83/87 差 1 题，属长文本单选题随机波动）
+- 总 Token **−3.76%**、净耗时 **−6.5%**、费用 **−5.04%** —— **仅历史数字，口径已于 2026-12-16 撤回**（复核为 O08 单题 + 批次噪声，配对 CI 跨 0），不能当性能结论引用；修正见 [`research/issue-129/README.md`](research/issue-129/README.md) §3.3
+- 正确率保持 82/87（与基线 83/87 差 1 题，属长文本单选题随机波动）；后续补做的 D×C×M 八臂消融同样未测出正确率收益（[`experiments/pwsh-slim-ablation`](research/issue-129/experiments/pwsh-slim-ablation/README.md)）
 
 ---
 
@@ -21,12 +21,16 @@
 
 ### 1.1 机制层实现（672 行新增，零宿主源码改动）
 
+> **口径说明（2026-12-16）**：672 行 / 7 文件是**含 P1 的历史统计**。P1（`lib/pwsh-slim.js` 及其 `core`/`bundle` 接线）已因无正确率收益退役并从当前代码删除，
+> 实现、接线 diff 与恢复步骤见 [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md)。
+> 历史数字保持原样不改写；当前代码保留 P3 / P4 / P5（+13）/ P6 与上游已有的 P7a。
+
 | 文件 | 改动 | 做了什么 |
 |---|---|---|
 | `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 | `run_in_background` 对接 `ctx.jobs`、5 分钟前台红线、环形输出缓冲、400ms 管道排空兜底 |
-| `lib/pwsh-slim.js` | 新增 | 检测到 `fl_bash` 共存时在 `pwsh.description` 前**追加**路由声明（宿主原文与全部安全/沙箱契约保持不动，按 ACL 沙箱实况标注 WMI/CIM 与只读模式 COM/.NET 的边界），卸载自动还原 |
+| `lib/pwsh-slim.js` | **已退役（2026-12-16 删除）** | 历史实现：检测到 `fl_bash` 共存时在 `pwsh.description` 前追加路由声明（宿主原文与安全/沙箱契约不改），卸载自动还原。八臂消融未测出正确率收益（D 只把误路由 23/59 压到 0/17）；全文、接线与恢复步骤留档于[归档目录](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md) |
 | `lib/bg-job-guard.js` | 新增 12.2KB | `agent/pre-step` 缓存友好尾部提醒 + `agent/turn-stopping` 熔断门禁（maxRounds 2） |
-| `lib/core.js` · `lib/bundle.js` | +9 / +28 | 挂载上述两个模块 |
+| `lib/core.js` · `lib/bundle.js` | +9 / +28 | 历史统计（含 P1 接线）：挂载 `tool-concurrency` 与 `pwsh-slim`；P1 删除后接线见归档 |
 | `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | 待命池后台支持 |
 
 ### 1.2 persona 四处修改（提交 `2661734`，即已关闭的 PR #117）
@@ -63,6 +67,10 @@
 F 相对 A：总 Token **−3.76%**、总费用 **−5.00%**、净耗时 **−6.68%**、单答中位耗时 **−2.92%**。
 费用按官方高峰价（未缓存输入 ¥2/M、缓存命中 ¥0.04/M、输出 ¥8/M）从真实 token 重算，消除时段与渠道干扰。
 
+> **口径已撤回（2026-12-16，原始数字保留）**：上面这组差值经补齐的混杂控制复核为「O08 单题 + 批次噪声」——
+> 配对均值 ΔToken 95% CI 跨 0、同配置两批次相差 −12.70%、固定缓存命中率后费用差由 −5.00% 收紧到 −4.22%。
+> **它只能作为历史数字，不能再当作「性能收益」引用**；修正与反证见 [`research/issue-129/README.md`](research/issue-129/README.md) §3.3 与 [`cache-compaction`](research/issue-129/experiments/cache-compaction/README.md)。
+
 **Token 构成明细**：
 
 | 实验臂 | 未缓存输入 | 缓存命中 | 输出 | 总计 | 缓存命中率 | 单答均值 / 中位 |
@@ -90,7 +98,8 @@ F 相对 A：总 Token **−3.76%**、总费用 **−5.00%**、净耗时 **−6.
 
 ### 2.3 集成测试 13 项 + 单测 547 项
 
-- `research/issue-129/test_three_features.mjs`：34 处断言，**对完整快照 13/13 通过**；0.4.1 基线 10 通过 + 3 跳过（`acceptance-gate` 属另一特性，如实标注「未执行 ≠ 通过」）
+- `research/issue-129/test_three_features.mjs`：文件现共 **10 项**；本分支执行 **7 项全部通过 + 3 项跳过**（`acceptance-gate` 属另一特性，基线缺 `lib/acceptance-gate.js`，如实标注「未执行 ≠ 通过」）。
+  **13 项 / 34 处断言是 P1 退役前的快照口径**；P1 的 3 项已归档为 `research/issue-129/archive/2026-12-16-p1-p2-retirement/test/pwsh-slim.test.mjs`（3/3 可单独运行）
 - `plugins/flash-sh/test/unit.mjs` + `test/sandbox.mjs`：**547 项**全通过
 - DSH `0.3.0-rc.1` 实机：`run_in_background` → `job/registered` → `job_output(wait:true)` 跑通
 
