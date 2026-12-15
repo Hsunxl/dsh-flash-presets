@@ -190,7 +190,18 @@ if (typeof ctx.tools.sdkSchemas === "function") {
   const defs = typeof ctx.tools.definitions === "function" ? ctx.tools.definitions() : [ctx.tools.get("fl_bash")];
   const def = defs.find((d) => d && d.name === "fl_bash");
   const out = def && def.output && (def.output.schema ?? def.output);
-  ok(out && out.type === "object", "定义带对象型输出 schema（本宿主没有 sdkSchemas，PTC SDK 由 executor 生成）", JSON.stringify(def && def.output));
+  // rc.2 起宿主把输出 schema 包成 { oneOf: [前台形状, 后台形状] }（M1 的 OUTPUT_SCHEMA 包装）：
+  // 断言放宽为「存在对象分支」，并在分支自带 properties 时继续检查 exitCode 是否存在。
+  const objectBranches = (schema) => {
+    if (schema === null || typeof schema !== "object") return [];
+    if (schema.type === "object") return [schema];
+    const subs = Array.isArray(schema.oneOf) ? schema.oneOf : Array.isArray(schema.anyOf) ? schema.anyOf : [];
+    return subs.flatMap(objectBranches);
+  };
+  const branches = objectBranches(out);
+  ok(branches.length > 0, "定义带对象型输出 schema（含 oneOf 包装；本宿主没有 sdkSchemas，PTC SDK 由 executor 生成）", JSON.stringify(def && def.output));
+  const withProps = branches.filter((b) => b.properties !== null && typeof b.properties === "object");
+  ok(withProps.length === 0 || withProps.some((b) => Object.hasOwn(b.properties, "exitCode")), "对象型输出 schema 的分支声明了 exitCode 字段", JSON.stringify(branches.map((b) => Object.keys(b.properties ?? {}))));
   console.log("  · executor：" + executorSource);
 }
 

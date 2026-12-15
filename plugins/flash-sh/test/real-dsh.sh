@@ -12,12 +12,27 @@ set -u
 NM=${DSH_REAL_NM:?需要 DSH_REAL_NM}
 BIN=${FLASH_SH_TEST_BIN:?需要 FLASH_SH_TEST_BIN}
 PLUGIN=$(cd "$(dirname "$0")/.." && pwd)
-W=${DSH_REAL_WORK:-$(mktemp -d)}
-rm -rf "$W/home" "$W/bin" "$W/pack" "$W/variant"; mkdir -p "$W/home" "$W/bin" "$W/pack" "$W/variant"
 NODE=${DSH_REAL_NODE:-node}
-printf '#!/bin/sh\nexec %s %s/.bin/dsh "$@"\n' "$NODE" "$NM" > "$W/bin/dsh"; chmod +x "$W/bin/dsh"
-export PATH="$W/bin:$PATH" HOME="$W/home"
-unset DSH_HOME DSH_FLASH_SH DSH_FLASH_SH_BIN DSH_FLASH_SH_ANY_PLATFORM
+# win32 宿主本身是受支持平台：「原包应被拒绝」那一步不适用，改为断言接受（见第 1 步）
+PLAT=$(uname -s)
+IS_WIN=0
+case "$PLAT" in Windows_NT|MINGW*|MSYS*|CYGWIN*) IS_WIN=1 ;; esac
+if [ "$IS_WIN" = 1 ]; then
+  # 原生 dsh/npm 只认盘符路径：mktemp 的 /tmp/… 会被按当前盘解析成 D:\tmp\…，这里用 node 的 os.tmpdir
+  W=${DSH_REAL_WORK:-$("$NODE" -e 'console.log(require("node:fs").mkdtempSync(require("node:path").join(require("node:os").tmpdir(),"realdsh-")))')}
+else
+  W=${DSH_REAL_WORK:-$(mktemp -d)}
+fi
+rm -rf "$W/home" "$W/bin" "$W/pack" "$W/variant"; mkdir -p "$W/home" "$W/bin" "$W/pack" "$W/variant"
+unset DSH_FLASH_SH DSH_FLASH_SH_BIN DSH_FLASH_SH_ANY_PLATFORM
+export HOME="$W/home" DSH_HOME="$W/home/.dsh"
+if [ "$IS_WIN" = 1 ]; then
+  # Windows 上没法用 #!/bin/sh 包装 dsh：要求 PATH 里已有真实安装的 dsh
+  command -v dsh >/dev/null 2>&1 || { echo "real-dsh：Windows 需要 PATH 里有 dsh" >&2; exit 2; }
+else
+  printf '#!/bin/sh\nexec %s %s/.bin/dsh "$@"\n' "$NODE" "$NM" > "$W/bin/dsh"; chmod +x "$W/bin/dsh"
+  export PATH="$W/bin:$PATH"
+fi
 fail=0
 ok() { if [ "$1" = 0 ]; then echo "  ✓ $2"; else echo "  ✖ $2"; fail=$((fail+1)); fi; }
 echo "real-dsh 自测（dsh $(dsh --version 2>/dev/null | tail -1)，node $($NODE -v)，pnpm $(pnpm -v 2>/dev/null)，工作目录 ${W}）"
@@ -28,7 +43,11 @@ TGZ=$(ls "$W"/pack/fl-bash-*.tgz | head -1)
 
 # 1. 原包 + 平台声明
 timeout 110 dsh plugin --profile p1 add "$TGZ" > "$W/add1.log" 2>&1; rc=$?
-if [ "$(uname -s)" != "MINGW64_NT" ] && ! grep -qi microsoft /proc/version 2>/dev/null; then
+if [ "$IS_WIN" = 1 ]; then
+  [ $rc -eq 0 ]; ok $? "Windows x64 宿主：原包 add 成功（rc=${rc}）"
+  node -e 'let p={};try{p=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))}catch{};process.exit(((p.dsh&&p.dsh.profile&&p.dsh.profile.bundles)||[]).includes("fl-bash")?0:1)' "$W/home/.dsh/profiles/p1/package.json" 2>/dev/null; ok $? "profile 的 dsh.profile.bundles 里有 fl-bash"
+  grep -A3 "^- id: fl-bash-standalone" <(dsh --profile p1 --dump-config 2>/dev/null) | grep -q "enabled: false"; ok $? "dump：fl-bash-standalone 行，enabled: false"
+elif ! grep -qi microsoft /proc/version 2>/dev/null; then
   [ $rc -ne 0 ] && grep -Eq "Unsupported platform|ERR_PNPM_UNSUPPORTED_PLATFORM|Bundle supports Host platforms win32" "$W/add1.log"; ok $? "非 Windows x64 宿主：add 被拒（rc=${rc}；$(grep -Eo 'ERR_PNPM_UNSUPPORTED_PLATFORM|Bundle supports Host platforms win32' "$W/add1.log" | head -1)）"
   # DSH 0.2.2-rc.5 + pnpm 12：本地 tgz 不按 os/cpu 拦，dependencies 里会留下 fl-bash（DSH 提示用 dsh plugin remove 清），
   # 但组合包选择不变。断言只看 dsh.profile.bundles；dependencies 有残留只记录、不判失败。
