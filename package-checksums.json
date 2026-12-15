@@ -28,7 +28,7 @@
     "lib/preset-alias.js": "9679c4fb38009c8610835a0adaebc5bf6638dc3bc8d02964c613be8cf6c6d595",
     "lib/progress.js": "94affb02779fb1bfb2a0d897f9cd21592b39f773e6f6c6094256f189e89abae6",
     "lib/prompt-cache.js": "8988931308d00f8b54a200c028145ac6d60efecfe46444caea670044eec322d4",
-    "lib/pwsh-slim.js": "70ae6c1654bbca84b1acbd4fde0ed38486e598b4892150a5697611c7068b8f90",
+    "lib/pwsh-slim.js": "fde401f88d94f844c7b727e7f48eb4761fc8d142f828c8bf3892ecf9d6f4e719",
     "lib/review-guard.js": "15a8511fc36189c4a655f858237afdec018c4615e3aa60220686143b779e6127",
     "lib/row-overrides.js": "86dad3a7b974cd09b26d5e46d66068e514ec87eb0b05e8453aa09645331c5bb1",
     "lib/tool-concurrency.js": "4df0db3f148ece339391bc6919d5d8fffa0cbaaceae0af1613fc85e088aec934",
