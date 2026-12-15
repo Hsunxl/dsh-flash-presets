@@ -19,8 +19,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { summarizeDesktopCrash } from './lib/desktop-crash.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KEEP = process.argv.includes('--keep');
@@ -137,6 +139,59 @@ const sec7 = (() => {
 check(sec7.length > 0, 'doctor 输出了 [7] 段（没有提前退出）', docOut.split('\n').slice(-3).join(' / ').slice(0, 120));
 check(/✓/.test(sec7), 'doctor 对这批会话给的是通过态', sec7.trim().split('\n').slice(0, 3).join(' / ').slice(0, 140));
 check(!/✗/.test(sec7), '[7] 段里没有 ✗', sec7.trim().split('\n').slice(0, 3).join(' / ').slice(0, 140));
+
+// #125 profile 在 app.asar 外也是正常桌面安装，不能把宿主内置包直接判成缺失。
+const desktop = path.join(home, 'profiles', 'desktop', 'node_modules', 'dsh-flash-presets');
+fs.mkdirSync(path.join(desktop, 'presets'), { recursive: true });
+fs.writeFileSync(path.join(desktop, 'package.json'), '{"version":"0.0.0-test"}');
+fs.writeFileSync(path.join(desktop, 'presets', 'test.yml'),
+  "- name: '@deepseek-ai/dsh-test-bundled-125'\n- name: '@deepseek-ai/test-external-125'\n");
+const diag = execFileSync(process.execPath, [path.join(repo, 'scripts/diag-preset-load.mjs'), '--profile', 'desktop'],
+  { encoding: 'utf8', env: { ...process.env, DSH_HOME: home, PATH: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+check(diag.includes('1 个宿主包待核实') && diag.includes('app.asar') && !diag.includes('直接原因'),
+  '#125 Desktop 目录扫描不能断定宿主缺包');
+check(diag.includes('未找到 1 个插件包') && diag.includes('test-external-125'),
+  '#125 仍单独列出未找到的外部插件包');
+
+// #125 离线模式只允许固定字段。用不存在的 profile、空 PATH 和合成日志验证整个 CLI。
+const privateId = 'private-fixture-125';
+const crashFile = path.join(home, privateId + '.log');
+const runCrash = (...args) => spawnSync(process.execPath,
+  [path.join(repo, 'scripts/diag-preset-load.mjs'), '--crash-log', ...args],
+  { encoding: 'utf8', env: { ...process.env, DSH_HOME: path.join(home, privateId), PATH: '' } });
+const hostLog = (error, detail = '') => [
+  '\uFEFFtime: 2026-01-01T00:00:00.000Z', 'source: host', 'phase: running', 'app: ' + privateId,
+  '', '--- error ---', error, '    at ' + privateId, '',
+  ...(detail ? ['--- host diagnostic (as reported by the Host process) ---', detail, ''] : []),
+  '--- renderer console (error level, oldest first) ---', 'FATAL ERROR: heap out of memory ' + privateId,
+  '--- auxiliary diagnostics ---', '[preset-alias] 自检失败', 'failed to parse overlay',
+].join('\r\n');
+const exited = 'Error: dsh desktop host exited with ';
+const notice = '[preset-alias] 注意：flash-lean-ptc-v3-lite 的规则与 flash-lean-ptc-v3 不同';
+const report = hostLog(exited + '4294930435: ' + notice + ' hostRunId=' + privateId);
+fs.writeFileSync(crashFile, report);
+const summary = runCrash(crashFile);
+check(summary.status === 0 && !summary.stderr && isDeepStrictEqual(JSON.parse(summary.stdout), {
+  phase: 'running', exitCode: { unsigned: 4294930435, signed: -36861, hex: '0xFFFF7003' },
+  hasHostDiagnostic: false,
+  markers: { aliasNotice: true, aliasWarning: false, fatalError: false, heapOutOfMemory: false, overlayParseError: false },
+}), '#125 只输出脱敏摘要，忽略渲染器和操作历史中的同名错误');
+check(fs.readFileSync(crashFile, 'utf8') === report, '#125 原日志保持不变');
+const fatal = summarizeDesktopCrash(hostLog(exited + '134', 'FATAL ERROR: JavaScript heap out of memory'));
+check(fatal.exitCode?.hex === '0x00000086' && fatal.hasHostDiagnostic && fatal.markers.fatalError &&
+  fatal.markers.heapOutOfMemory && !fatal.markers.aliasNotice, '#125 识别独立的宿主诊断段和退出码 134');
+const startup = summarizeDesktopCrash(hostLog('Error: failed to parse overlay\n' + exited + '134',
+  '[preset-alias] 自检失败').replace('running', 'startup'));
+check(startup.phase === 'startup' && startup.exitCode === null && startup.markers.aliasWarning &&
+  !startup.markers.aliasNotice && startup.markers.overlayParseError, '#125 区分挂载告警和迁移提示，不推断嵌套的退出码');
+check(summarizeDesktopCrash(hostLog(exited + '-36861')).exitCode?.unsigned === 4294930435 &&
+  summarizeDesktopCrash(hostLog(exited + '4294967296')).exitCode === null, '#125 支持有符号退出码，越界不截断');
+fs.writeFileSync(crashFile, report.replace('source: host', 'source: renderer'));
+const rejected = [runCrash(crashFile), runCrash(), runCrash(crashFile + '.missing'), runCrash(crashFile, '--profile', 'desktop')];
+fs.truncateSync(crashFile, 2 * 1024 * 1024 + 1);
+rejected.push(runCrash(crashFile));
+check(rejected.every((r) => r.status === 1 && !r.stdout && r.stderr && !r.stderr.includes(privateId) &&
+  !r.stderr.includes(home)), '#125 拒绝非 host、缺失、参数冲突和超大日志，错误不泄露路径');
 
 if (problems.length > 0) {
   console.error('✖ 升级后旧会话能否打开：' + problems.length + ' 处不通过');

@@ -129,6 +129,7 @@ validate_patch() {
       [ -n "$_yout" ] && printf '%s\n' "$_yout" >&2
       if [ -n "$bak_file" ] && [ -f "$bak_file" ] && cp "$bak_file" "$PATCH"; then
         echo "  已回滚到安装前的备份（$(basename "$bak_file")），未完成安装。" >&2
+        echo "  回滚会保留原文件的编码。若 DSH 报 failed to parse overlay，请先运行 node scripts/doctor.mjs --profile $PROFILE 检查 BOM。" >&2
       else
         echo "  ⚠ 自动回滚失败，请手工从备份还原：$bak_file" >&2
       fi
@@ -164,7 +165,7 @@ install_modern() {
   echo "  升级须知：本脚本整块替换旧托管块 —— 0.2.5 时代的三卡（flash-lean-ptc-v1 / -v2）会被移除，"
   echo "  且这条路没有旧 id 兜底（别名层只随插件卡发行）。需要旧会话继续可打开，请改装插件卡。"
   echo "  未安装：计划模式组件、旧 id 兼容层、glob/grep 只读并发 —— 这三项只在插件管理器安装时才有："
-  echo "    dsh plugin --profile $PROFILE add github:LarryE135/dsh-flash-presets#v0.4.1"
+  echo "    dsh plugin --profile $PROFILE add github:LarryE135/dsh-flash-presets#v0.4.2"
   echo "    两者二选一：本脚本写过预设之后要改装插件卡，请先 --uninstall（都装会被默认拒绝：预设会重复注册）。"
   echo "  自检：dsh --profile $PROFILE --dump-config | grep -A3 'id: preset-flash-lean-ptc-v3'"
   echo "  体检：node scripts/doctor.mjs --profile $PROFILE   （版本/重复行/!!js/解析 一次过）"

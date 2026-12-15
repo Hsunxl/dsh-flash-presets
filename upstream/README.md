@@ -14,9 +14,9 @@
 
 核心思路很直接：默认 25% 早期自动压缩（支持三档切换与自定义覆写，不覆盖用户手动配置）、裁切冗长工具输出、停用低频工具、用 `run_code` 合并批量调用，并在 Windows 上用单文件原生解释器消除 `pwsh` / Git Bash 的冷启动瓶颈。本套件不提升模型能力上限，而是以明显更低的 token 与时间开销完成模型能力范围内的工程任务。
 
-> 当前版本：v0.4.1（正式版） · 预设 `lean-v3` / `balance` · 计划模式 `plan-mode v1`（1.0.0）· 要求 DSH `>=0.2.1-rc.5`。CI 覆盖 `0.2.1-rc.5`、`0.2.2-rc.1`、`0.2.2-rc.3`、`0.2.2-rc.5`、`0.2.3-alpha.4`、`0.3.0-alpha.1`、`0.3.0-rc.1`。不设上限不代表所有版本都经过实测。
+> 当前版本：v0.4.2（正式版） · 预设 `lean-v3` / `balance` · 计划模式 `plan-mode v1`（1.0.0）· 要求 DSH `>=0.2.1-rc.5`。CI 覆盖 `0.2.1-rc.5`、`0.2.2-rc.1`、`0.2.2-rc.3`、`0.2.2-rc.5`、`0.2.3-alpha.4`、`0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`。不设上限不代表所有版本都经过实测。
 >
-> **安装版本提示**：请**写死精确版本号**（`github:LarryE135/dsh-flash-presets#v0.4.1` 或 npm 上架后的 `dsh-flash-presets@0.4.1`）。不要用 `^0.3` 范围（可能解析到误发且已 `deprecate` 的 `0.3.3`）；也不要装 `0.2.5`（在 DSH `0.2.2-rc.1` 上无法新建会话，#19）。若新版本刚发布不足 24 小时，pnpm 11 默认的 `minimumReleaseAge` 冷却可能让裸包名回落到上一版，如遇到这种情况请用 GitHub 标签或 Release 附件。
+> **安装版本提示**：请**写死精确版本号**（`github:LarryE135/dsh-flash-presets#v0.4.2` 或 npm 上架后的 `dsh-flash-presets@0.4.2`）。不要用 `^0.3` 范围（可能解析到误发且已 `deprecate` 的 `0.3.3`）；也不要装 `0.2.5`（在 DSH `0.2.2-rc.1` 上无法新建会话，#19）。若新版本刚发布不足 24 小时，pnpm 11 默认的 `minimumReleaseAge` 冷却可能让裸包名回落到上一版，如遇到这种情况请用 GitHub 标签或 Release 附件。
 
 ---
 
@@ -57,18 +57,18 @@
 
 ```console
 # 从 GitHub 标签安装（以下三种方式任选一种）
-dsh plugin --profile web add github:LarryE135/dsh-flash-presets#v0.4.1
+dsh plugin --profile web add github:LarryE135/dsh-flash-presets#v0.4.2
 
 # 或下载 Release 的 .tgz，在文件所在目录运行，安装后请保留该文件
-dsh plugin --profile web add ./dsh-flash-presets-0.4.1.tgz
+dsh plugin --profile web add ./dsh-flash-presets-0.4.2.tgz
 
-# 或在 npm 上架 0.4.1 后，锁定精确版本安装
-dsh plugin --profile web add dsh-flash-presets@0.4.1
+# 或在 npm 上架 0.4.2 后，锁定精确版本安装
+dsh plugin --profile web add dsh-flash-presets@0.4.2
 ```
 
 - `--profile` 通常为 `web` 或 `desktop`（在桌面端 GUI 的「插件 → 添加插件」输入相同包名或 GitHub 地址即可；`headless` 下预设不激活，`acp` 未验证）。
 - **DSH `0.2.3-alpha.4`**：安装 0.4.0 请用 npm 包（`<0.2.4-0`），GitHub 标签 `v0.4.0` 仍要求 `<0.2.3-0`。
-- **DSH `0.3.0-alpha.1` / `0.3.0-rc.1`**：请安装 [0.4.1](https://github.com/LarryE135/dsh-flash-presets/releases/tag/v0.4.1) 或更高版本，无需 `allow-version`。这两个宿主版本要求 Node `^24.22.3` 或 `>=26.13.1`。
+- **DSH `0.3.0-alpha.1` / `0.3.0-rc.1` / `0.3.0-rc.2`**：推荐安装 [0.4.2](https://github.com/LarryE135/dsh-flash-presets/releases/tag/v0.4.2) 或更高版本，无需 `allow-version`。这些宿主版本要求 Node `^24.22.3` 或 `>=26.13.1`。
 - **生效方式**：`web` profile 刷新页面即生效；`desktop` profile 需**完全退出并重启桌面端**（补丁层仅在启动时读取）。
 
 ### 方式二：离线或脚本安装（仅预设行）
@@ -76,7 +76,7 @@ dsh plugin --profile web add dsh-flash-presets@0.4.1
 从 [Releases](https://github.com/LarryE135/dsh-flash-presets/releases) 下载压缩包或克隆 tag（DSH 0.1.7 起采用插件行补丁层；更早的 `< 0.1.7` 目录式布局已于 0.2.6 移除）：
 
 ```bash
-git clone --depth 1 -b v0.4.1 https://github.com/LarryE135/dsh-flash-presets.git
+git clone --depth 1 -b v0.4.2 https://github.com/LarryE135/dsh-flash-presets.git
 cd dsh-flash-presets
 bash scripts/install.sh --profile web            # Windows：scripts\install.ps1 -Profile web
 ```
@@ -213,7 +213,7 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
 | **精简·PTC v3（lean-v3）** | `flash-lean-ptc-v3` | 13 | `0.25` / 20k（可配 `late` 0.9 / `off`） | **默认**。预算控制最强，适合绝大多数日常开发与脚本任务 |
 | **精简·PTC v3 balance** | `flash-lean-ptc-v3-balance` | 3 | `0.25` / 20k（可配 `late` 0.9 / `off`） | 仅保留语言/范围、禁写密钥、连败两次换路子 3 条，适合攻坚与开放探索 |
 
-> 逐项源码原理见 [技术文档 · 省 token 的四套机制](../docs/技术文档-省token四机制.md)。相对官方 PTC 预设，本包默认移除了 `time-context`（无当前日期时间）与 `tool-schedule`（无定时任务），并将 6 个低频插件（`tool-plugin-manager` / `tool-workflow` / `tool-ralph` / `workflow-ptc` / `tool-subagent-codex` / `tool-subagent-claude-code`）设为 `disabled: true`。
+> 逐项源码原理见 [技术文档 · 省 token 的四套机制](docs/技术文档-省token四机制.md)。相对官方 PTC 预设，本包默认移除了 `time-context`（无当前日期时间）与 `tool-schedule`（无定时任务），并将 6 个低频插件（`tool-plugin-manager` / `tool-workflow` / `tool-ralph` / `workflow-ptc` / `tool-subagent-codex` / `tool-subagent-claude-code`）设为 `disabled: true`。
 
 ### 2. `fl-bash`：Windows x64 内置 Bash 工具（默认开启）
 
@@ -232,7 +232,7 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
 - **`glob` / `grep` 只读并发**：宿主已有并发声明时保留原值；旧版缺失时补标。仅通过 PTC 暴露的工具只读探测，不改写。启动日志示例：
 
 ```text
-[tool-concurrency] v0.4.1 生效｜targets=glob,grep｜sweep=500ms｜witness=glob=true grep=true｜scopes=1
+[tool-concurrency] v0.4.2 生效｜targets=glob,grep｜sweep=500ms｜witness=glob=true grep=true｜scopes=1
 ```
 
 > **从旧版升级**：重启 DSH 后，随包的强制常驻设置不再生效；用户手写配置和 `--with-runtime` 写入的托管块不会被删除。要撤销后者，在脚本目录的上一级运行 `node scripts/tune-runtime.mjs --revert --profile web`（按需替换 `web`），再重启。`DSH_FLASH_PRESETS_CONCURRENCY=0` 只关闭只读并发，与 PTC 进程是否常驻无关。
@@ -253,9 +253,18 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
   - **无头 / 自动化**：设 `DSH_PLAN_MODE_UI_HEADLESS=off` 完全静默禁用计划模式；设 `prompt` 仅注入文本不桥接评审卡。
   - **宿主身份鉴权**：`/api/plan-mode/*` 与 `/api/flash-presets/core` 的读写均先经 DSH 宿主 `connection` 验证已授权 `owner` 身份（DSH `0.2.1-rc.5`–`0.2.2-rc.5` 走 `connection.admit` / `requestRejection`，对 DSH `0.2.3+` 提供路由 `auth: "required"` + `owner` peer 校验；未认证 401、非 owner 或跨源 403、缺少认证服务 503 fail-closed），再辅以 `Sec-Fetch-Site` / `Origin` 与写操作 `x-plan-mode-client: 1` 检查；局域网或自定义主机名访问请按 DSH 原生方式在 `client-connection` 的 `trustedHosts` 中配置。
 
+#### 在 Web 里查看效率与验收
+
+在已加载的对话里点输入框旁的计划图标，选择「效率」或「验收」。即使计划档位是「关闭」也可以查看。两个页面共用一次快照，点「刷新」更新，不会给模型追加消息或重跑命令。
+
+- **效率**按当前会话汇总用量、缓存命中、工具耗时、PTC 子调用、连续失败、压缩和裁切后疑似重读。展开「运行配置与来源」可核对 PTC 模式、并发声明和各项压缩设置。优先显示宿主实际值，只能取得预设解析值时会注明。
+- **验收**优先展示本轮已批准计划的验收列表，缺少列表时显示本轮任务清单。把独立命令写成 ``- 运行 `npm test` ``。只有匹配到这条命令的本次前台执行且宿主报告正常退出码 0，才会标为「命令已验证」。模型勾选只表示「模型标记完成」。
+
+仅按需读取当前分支最近 20,000 条自有事件，不扫描归档或上传数据。退出码证据只保存在内存中，重启后不会根据输出猜测成功。
+
 ### 5. 旧预设 ID 兼容层与交付门
 
-- **旧会话兼容层（`alias`）**：历史版本发过的 5 个 ID（`flash-lean-ptc-v3-lite`、`flash-lean-ptc-v1`、`flash-lean-ptc-v2`、`flash-lean-ptc`、`flash-lean`）均在内存中映射到 `flash-lean-ptc-v3`（全部标 `rulesDiffer: true`，首次命中写提示日志），**绝不扫描或改写 `sessions/`**。原理见 [预设 ID 契约与升级](../docs/预设-id-契约与升级.md) 与 [`presets/legacy-preset-map.json`](../presets/legacy-preset-map.json)。
+- **旧会话兼容层（`alias`）**：历史版本发过的 5 个 ID（`flash-lean-ptc-v3-lite`、`flash-lean-ptc-v1`、`flash-lean-ptc-v2`、`flash-lean-ptc`、`flash-lean`）均在内存中映射到 `flash-lean-ptc-v3`（全部标 `rulesDiffer: true`，首次命中写提示日志），**绝不扫描或改写 `sessions/`**。原理见 [预设 ID 契约与升级](docs/预设-id-契约与升级.md) 与 [`presets/legacy-preset-map.json`](presets/legacy-preset-map.json)。
 - **交付门（`deliveryGate`，默认关闭）**：开启后在回合收尾自动执行工作区内的 `verify.ps1`（Windows 优先）或 `verify.sh`（Linux/macOS 优先），仅限工作区 `realpath` 内脚本；未通过则回灌退出码与日志尾部促使模型继续修复（默认最多 2 轮）。开启方式：配置 `deliveryGate.enabled: true` 或设环境变量 `DSH_DELIVERY_GATE=1`。
 
 ---
@@ -305,7 +314,7 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
 ## 适用场景、排查与已知限制
 
 **适合**：目标与验收标准明确的编程/脚本/数据处理/文档交付任务、长会话、在意 token 费用与 Windows 命令行延迟的用户。
-**不适合**：超出模型能力上限的竞赛难题（标准模式更稳，见 [实测证据](../docs/实测证据.md)）、依赖 `time-context`/定时任务/对话内装插件的工作流、DSH `< 0.2.1-rc.5` 或未经验证的非 Flash 模型。
+**不适合**：超出模型能力上限的竞赛难题（标准模式更稳，见 [实测证据](docs/实测证据.md)）、依赖 `time-context`/定时任务/对话内装插件的工作流、DSH `< 0.2.1-rc.5` 或未经验证的非 Flash 模型。
 
 ### 常见排查
 
@@ -315,6 +324,24 @@ Windows 版 DSH 默认只有 `pwsh`，模型不仅对 Bash 语法更熟悉，每
 node scripts/doctor.mjs --profile web --all
 node scripts/diag-preset-load.mjs --profile desktop
 ```
+
+**桌面版启动报 `failed to parse overlay`（[#124](https://github.com/LarryE135/dsh-flash-presets/issues/124)）**
+
+若错误指向 `cordis.patch.yml` 第一行第 4 列，先运行 `node scripts/doctor.mjs --profile desktop`。DSH 0.3.0-rc.1 解析以 UTF-8 BOM 紧接 `- id:` 开头的文件时会报此错。确认检测到 BOM 后，完全退出 DSH，再运行 `node scripts/doctor.mjs --profile desktop --fix-bom`。该命令会在同目录备份原文件，只去除开头的 BOM，保留注释、换行和自定义配置。已用插件卡安装时不需要再跑 `install.ps1`。安装失败回滚会按原样恢复备份，备份本身也可能带 BOM。
+
+**桌面版异常退出，日志最后出现 `[preset-alias]`（[#125](https://github.com/LarryE135/dsh-flash-presets/issues/125)）**
+
+[DSH Desktop 0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/blob/ddac96760b6edf8fa0fe17cbdcf0b512f4c12b2c/apps/desktop/src/host-process.ts#L226-L264) 会在非零退出码后附上最近的标准错误输出。旧版首次转换历史预设时会向该通道写入规则差异提示。该提示只能说明用到了兼容映射，不能定位进程退出原因。新版将正常提示改用 `info`，保留挂载失败警告。
+
+在应用日志目录找到同一时刻的 `crash-*-host.log`，将下面的示例路径换成实际文件。可在仓库或已安装的新版插件目录运行，DSH 无需启动。
+
+```bash
+node scripts/diag-preset-load.mjs --crash-log "C:/logs/crash-2026-01-01T00-00-00-000Z-host.log"
+```
+
+命令只读指定的一个文件（最多 2 MiB）。反馈时可只贴输出的 JSON，里面没有路径、会话 ID 或日志原文。`exitCode` 列出同一个 32 位退出码的三种写法，`null` 表示未识别到退出码。`markers` 只记录[宿主错误和诊断段](https://github.com/deepseek-ai/deepseek-harness/blob/ddac96760b6edf8fa0fe17cbdcf0b512f4c12b2c/apps/desktop/src/crash-report.ts#L106-L133)里出现的字样，`false` 不能排除相应故障。
+
+若 `hasHostDiagnostic` 为 `true`，先在本机查看 `--- host diagnostic` 段，再看 `--- error ---` 中的第一条实际异常。没有宿主异常栈时，可对照 Windows 事件查看器的“Windows 日志 → 应用程序”，记录故障模块、异常码和发生时间。`--profile desktop` 扫描无法直接枚举 Electron 的 `app.asar`，不要仅因宿主包标为“待核实”就重装。
 
 | 症状 | 常见原因 | 处理方式 |
 |---|---|---|
@@ -352,19 +379,27 @@ bash scripts/selftest.sh                   # 安装器 / 卸载 / merger / 发�
 node scripts/verify-session-compat.mjs     # 10 类合成旧会话兼容守卫（含反向控制）
 ```
 
-> 以上校验面向**完整克隆仓库**（仓库 `scripts/` 含 47 个文件；npm 发行包仅打包运行与体检所需白名单文件，详见 [版本与兼容性](../docs/版本与兼容性.md)）。`cordis.patch.yml` 由 `npm run build`（`scripts/compose-bundle-patch.mjs`）从 `presets/*.patch.yml` 合成，`lib/` 与 `vendor/` 副本由 `sync-lib.mjs` / `sync-fl-bash.mjs` 同步，请勿手工修改派生文件。贡献规范见 [CONTRIBUTING.md](https://github.com/LarryE135/dsh-flash-presets/blob/main/CONTRIBUTING.md)。
+> 以上校验面向**完整克隆仓库**（仓库 `scripts/` 含 47 个文件；npm 发行包仅打包运行与体检所需白名单文件，详见 [版本与兼容性](docs/版本与兼容性.md)）。`cordis.patch.yml` 由 `npm run build`（`scripts/compose-bundle-patch.mjs`）从 `presets/*.patch.yml` 合成，`lib/` 与 `vendor/` 副本由 `sync-lib.mjs` / `sync-fl-bash.mjs` 同步，请勿手工修改派生文件。贡献规范见 [CONTRIBUTING.md](https://github.com/LarryE135/dsh-flash-presets/blob/main/CONTRIBUTING.md)。
 
 ---
 
 ## 版本历史
 
-完整变更记录见 [CHANGELOG](../docs/CHANGELOG.md)，版本矩阵与升级细节见 [版本与兼容性](../docs/版本与兼容性.md)。
+完整变更记录见 [CHANGELOG](docs/CHANGELOG.md)，版本矩阵与升级细节见 [版本与兼容性](docs/版本与兼容性.md)。
+
+### v0.4.2（2026-12-15）
+
+- **效率与验收**。点 Web 输入框旁的计划图标，可查看 Token、缓存命中、工具耗时、失败和重读情况。验收页区分命令执行结果与模型勾选，计划模式关闭时也能用。
+- **计划模式**。修复退出后仍提示规划、评审超时后状态不同步的问题。用 `/plan off` 可保留当前档位并退出，手动退出不会记成批准。宿主等待时限不变。
+- **压缩和 Desktop**。修复 Web 预设未读取部分手动压缩设置的问题。增加补丁 BOM 备份修复、旧预设提示分流和离线崩溃日志摘要，详见上方故障排查。
+- **Windows**。随包升级至 [fl-bash 1.0.6](https://github.com/LarryE135/fl-bash/releases/tag/v1.0.6)，修复关联数组追加、管道分段读取、重定向等问题。取消命令时，若系统的 `taskkill` 卡住，插件会在 1.5 秒后尝试直接终止进程。
+- **兼容性**。DSH `0.3.0-rc.2` 的 Web profile 已实测全新安装和从 0.4.1 升级。两款预设保留原 ID、默认压缩参数 `0.25` / `20000` 和用户手动配置。
 
 ### v0.4.1（2026-12-12）
 
 - **Windows `fl-bash` 1.0.4**：内置[官方单文件](https://github.com/LarryE135/fl-bash/releases/tag/v1.0.4)（1,805,824 字节），修复中文按字符读取、`mapfile` 回调和 `sed` 零地址范围等问题。无需额外安装 Bash 或 MCP。
 - **DSH 兼容性**：取消版本上限，只要求 DSH `>=0.2.1-rc.5`。允许安装不代表今后的版本均已验证。
-- **Windows Web 实测**：`0.3.0-alpha.1` 与 `0.3.0-rc.1` 上，两款精简预设均通过 `run_code`、并发搜索和手动 `/compact` 测试。另在 alpha 上验证了计划审批，在 RC 上验证了 `fl_bash` 单次审批与计划模式开关。测试用本地固定应答代替模型推理，详见[兼容性记录](../docs/版本与兼容性.md)。
+- **Windows Web 实测**：`0.3.0-alpha.1` 与 `0.3.0-rc.1` 上，两款精简预设均通过 `run_code`、并发搜索和手动 `/compact` 测试。另在 alpha 上验证了计划审批，在 RC 上验证了 `fl_bash` 单次审批与计划模式开关。测试用本地固定应答代替模型推理，详见[兼容性记录](docs/版本与兼容性.md)。
 - **PTC（#118）**：默认沿用宿主或用户设置，不再强制常驻。修正仅有 PTC 会话时把原生 `glob` / `grep` 并发误报为待命的问题，未改动调度策略。
 - **计划模式（#109 / #119）**：提问、等待确认、已交付或本轮无计划时，不再自动催促进入执行阶段。自动提醒标记为插件通知，不代表用户批准。
 
@@ -374,7 +409,7 @@ node scripts/verify-session-compat.mjs     # 10 类合成旧会话兼容守卫�
 - **计划模式「研判模式（`assess`）」与前缀缓存零变动（#88 / #94 / #97 / #100 / #104）**：以 `assess` 替换原 `full` 档（旧配置自动迁移，移除冗余原生 `PHASE 2` 催办），`assess` 下 `autoApprove` 需先经实质提问或用户确认方自动放行；全新安装默认 `off + auto`；新增 `lib/prompt-cache.js`，进出计划模式及 todo 提醒保持 `system` 零字节变动；前端支持分屏多对话独立状态、四向自适应防遮挡浮层（#89 / #98）与设置页只读运行摘要（#93）。
 - **`fl-bash` 升级至 1.0.3 并新增沙箱内受限待命池（PR #84 / #86 / #105）**：随包 `flash-sh.exe` 升至 `fl-bash 1.0.3`（1,814,016 B，SHA-256 `95984c30…ba4916`）；新增 `SandboxedStandbyPool`，在完整 OS 沙箱边界内将 Windows 实机沙箱调用中位数由 **141 ms → 11–13 ms**（约 **10.8×** 提速）；修复 Electron ASAR 工作目录处理（#102）。
 - **包完整性检测、模块化与供应链 Provenance（#101 / PR #90 / #107）**：随包 `package-checksums.json` + `doctor --backup-local-edits` 防止升级覆写本地手改；模块化拆分 `plan-mode-ui` / `fl-bash` 并共享 `host-auth.js`；新增 OIDC `--provenance` 发版工作流与上游 exe 校验脚本；清理历史废弃资产与文档。
-- **第八轮全仓审计整改（PR #110）**：封堵 `fl-bash` 7 项 P0 + 7 项 P1 分类器/沙箱/环境/UI 绕过（含沙箱路线 `git -c` 必问与降级 `read-only` 记忆隔离）；加固 `delivery-gate`、`package-integrity`、`row-overrides`、`plan-mode-ui` 锁与状态机；新增 RFC 8878 多帧 zstd 解析器；CI 权威闸门扩至 16 项、Windows 接入 `sandbox.mjs`（547/547）与 `plan-mode-ui` 41/41 回归全绿。完整变更见 [CHANGELOG](../docs/CHANGELOG.md)。
+- **第八轮全仓审计整改（PR #110）**：封堵 `fl-bash` 7 项 P0 + 7 项 P1 分类器/沙箱/环境/UI 绕过（含沙箱路线 `git -c` 必问与降级 `read-only` 记忆隔离）；加固 `delivery-gate`、`package-integrity`、`row-overrides`、`plan-mode-ui` 锁与状态机；新增 RFC 8878 多帧 zstd 解析器；CI 权威闸门扩至 16 项、Windows 接入 `sandbox.mjs`（547/547）与 `plan-mode-ui` 41/41 回归全绿。完整变更见 [CHANGELOG](docs/CHANGELOG.md)。
 
 ### v0.3.5（2026-12-05）
 
@@ -382,15 +417,15 @@ node scripts/verify-session-compat.mjs     # 10 类合成旧会话兼容守卫�
 - **行为变化：`fl_bash` 默认在 DSH 沙箱里运行（#69）。** 有 DSH 沙箱（`ctx.sandbox`）且会话不是「完全访问」时，每次执行都经 `ctx.sandbox.confine` 包进与原生 pwsh / bash 相同的文件沙箱，逐条命令审批随之关闭：工作区内的普通读写、`git commit` / `git push`、`npm test` / `npm run build` 等不再弹框。实测一次完整开发会话（搜索 + 改文件 + npm + git，40 条命令）审批 **18 → 0** 次；写工作区外（如 `npm install` 装**新**依赖要写全局缓存、`git config --global`）会被沙箱拒绝，模型带 `sandbox_permissions` 重试时问一次（只允许那一次、不记忆），所以装新依赖的会话通常还会有 1 次升级审批。仍每次都问：写会在沙箱外被执行的路径（`.git/`、`package.json`、`.npmrc`、`.env*`、`*.sh`/`*.ps1` 等，**包括写目标看不出来的写法**：`sh -c '…'`、`python3 -c` / `node -e` 内联代码、`env`/`timeout`/`xargs` 包着的写、`curl -O`/`wget` 按 URL 起名的下载、`git apply` / `git am` 打补丁、`git update-index --cacheinfo` / `read-tree` 等手搓 git 对象、`git fetch` / `git pull` 命令行给地址、`git remote add` / `set-url`、`git clone`、`git submodule add`、`git --work-tree` / `GIT_WORK_TREE` / `git -C` / `git worktree add` 指向 `.git/`、`.husky/` 等敏感目录、`yarn config set` / `yarn set version` / `npm config set --location project` 写包管理器配置等；`dd of=`、`git mv`、`curl -o`、`ln`、`chmod` 按命令行上的文件判；`cd` 进子目录后写 `../package.json`、用 working_directory 工具换到子目录后写 `../.git/hooks/…` 同样按会话的沙箱根判；退回路线里 working_directory 换到会话根之外后，写那里仍按「写工作区外」每次问）、强推 / 删远端分支，以及发布类命令（`npm publish`（含 `npm pub` 缩写）/ `unpublish` / `owner` / `access` / `dist-tag` / `deprecate`、`pnpm -r publish`、`cargo publish`、`twine upload`、`gh release create/upload/delete` 等 —— 两条路线都每次问，不受会话记忆放行）。
   - 新配置项 `sandbox: auto | off`（默认 `auto`）与环境变量 `DSH_FL_BASH_SANDBOX`（`0` 关、`1` 开，优先于配置）。**关闭沙箱**：在 `cordis.patch.yml` 的 `- id: fl-bash` 下写 `config: { sandbox: off }`，或设 `DSH_FL_BASH_SANDBOX=0`；关闭后、以及 DSH 没有沙箱 / 沙箱启动失败时，自动退回按命令审批（与 0.3.4 同类的分类器，批准过的同类命令会话内不再问）。
 - **fl-bash 审批（第四轮审计）**：git 的 `--git-dir` / `--work-tree` / `-C` / `--bare` 等换仓库的全局选项、`cd` 之后的 git、`git clone` 与带地址的 `fetch` / `ls-remote` / `pull` 每次都问；`unzip` 只有纯列目录才不算解包；`mv` / `cp` / `install` 的 `-t` / `--target-directory` 按「目录/源名」查敏感路径，`cp -rT` 每次问；通配字符类按 bash 规则判断；`gunzip` / `unzstd` / `xz -d` 等解压出的文件名计入写目标，`jar` / `cpio` / `pax` / `expand` 等解包工具每次问。
-- 合入 0.3.4 之后 `main` 上的第六轮审计整改、fl-bash 只读免审批（#66）等改动，详见 [CHANGELOG](../docs/CHANGELOG.md)。
+- 合入 0.3.4 之后 `main` 上的第六轮审计整改、fl-bash 只读免审批（#66）等改动，详见 [CHANGELOG](docs/CHANGELOG.md)。
 
 ### v0.3.4（2026-11-27）
 
 - **插件页 6 → 4 简并**：`flash-presets-core` / `plan-mode-ui` / `flash-presets-alias` / `delivery-gate` 合并为单行 `flash-presets`，旧行覆盖自动兼容读回。
 - **随包发行 `fl-bash`（Windows x64 默认开启）**：内置 1.7 MB `flash-sh.exe`（0.1.9，带 `--standby` 预热待命池）与分类审批机制，开箱即用。
 - **稳定性与审计整改**：计划探测三态化、PTC 飞行计数按 `subCallId` 配对、`#45` 关档后目标模式不再空转、CI 新增真实 DSH `0.2.2-rc.5` 双平台宿主探针矩阵。
-- **后续合入 `main` 的第六轮全量审计整改与 `fl-bash` v1.0.0 对齐（待下版汇总发版）**：修复 Issue `#56` 多轮计划评审绕过、`fl-bash` 9 类 P0 审批绕过与 `StandbyPool`/Spill 加固、`delivery-gate` 与 `plan-mode-ui` 运行时锁/状态机/Windows 测试全绿、发版守卫/脚本/CI 闭环，并开源对齐 [`LarryE135/fl-bash`](https://github.com/LarryE135/fl-bash) `v1.0.0` 的 `flash-sh.exe`（详见 [CHANGELOG](../docs/CHANGELOG.md)）。
+- **后续合入 `main` 的第六轮全量审计整改与 `fl-bash` v1.0.0 对齐（待下版汇总发版）**：修复 Issue `#56` 多轮计划评审绕过、`fl-bash` 9 类 P0 审批绕过与 `StandbyPool`/Spill 加固、`delivery-gate` 与 `plan-mode-ui` 运行时锁/状态机/Windows 测试全绿、发版守卫/脚本/CI 闭环，并开源对齐 [`LarryE135/fl-bash`](https://github.com/LarryE135/fl-bash) `v1.0.0` 的 `flash-sh.exe`（详见 [CHANGELOG](docs/CHANGELOG.md)）。
 
 ### v0.3.2（2026-11-17）
 
-- 自动批准按钮 v1.1 字形与触发动效、默认上下文瘦身、交付门回归默认关闭、`scope` 默认改为 `auto`、`#29` PTC 10 分钟评审超时守卫，以及第三、四轮审计整改。更早版本历史见 [CHANGELOG](../docs/CHANGELOG.md)。
+- 自动批准按钮 v1.1 字形与触发动效、默认上下文瘦身、交付门回归默认关闭、`scope` 默认改为 `auto`、`#29` PTC 10 分钟评审超时守卫，以及第三、四轮审计整改。更早版本历史见 [CHANGELOG](docs/CHANGELOG.md)。

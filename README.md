@@ -1,6 +1,6 @@
 # dsh-flash-presets · 我的研究分支
 
-> 基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1` 的研究 fork。当前版本：v0.4.1（上游正式版基线） · 计划模式 `plan-mode v1`（1.0.0） · 要求 DSH `>=0.2.1-rc.5`。
+> 基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) 的研究 fork（研究基线 `0.4.1`，现跟踪上游 `0.4.2`）。当前版本：v0.4.2（跟踪上游正式版；研究基线为 0.4.1） · 计划模式 `plan-mode v1`（1.0.0） · 要求 DSH `>=0.2.1-rc.5`。
 > 这个分支记录我对 **Windows 下 shell 路由与长程任务生命周期** 的完整优化实验：改了什么、测了什么、数据在哪。
 >
 > 上游原版文档见 **[`upstream/README.md`](upstream/README.md)**；我的完整研究历程见 **[`research/issue-129/README.md`](research/issue-129/README.md)**。
@@ -110,10 +110,10 @@ F 相对 A：总 Token **−3.76%**、总费用 **−5.00%**、净耗时 **−6.
 
 ```console
 # 从本 fork 的 GitHub 标签安装
-dsh plugin --profile web add github:Hsunxl/dsh-flash-presets#v0.4.1
+dsh plugin --profile web add github:Hsunxl/dsh-flash-presets#v0.4.2
 
 # 或按版本号安装（npm 上架后）
-dsh plugin --profile web add dsh-flash-presets@0.4.1
+dsh plugin --profile web add dsh-flash-presets@0.4.2
 ```
 
 要求 DSH `>=0.2.1-rc.5`，Windows x64 会自动启用 `fl-bash`。
@@ -122,7 +122,7 @@ dsh plugin --profile web add dsh-flash-presets@0.4.1
 
 ## 五、上游原版文档
 
-原作者 `0.4.1` 的完整说明（插件卡构成、全部组件详解、运行时开关、升级指南、排查手册）已原样保留在：
+原作者 `0.4.2` 的完整说明（插件卡构成、全部组件详解、运行时开关、升级指南、排查手册）已原样保留在：
 
 **→ [`upstream/README.md`](upstream/README.md)** · [`upstream/README.en.md`](upstream/README.en.md)
 

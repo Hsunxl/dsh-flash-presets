@@ -14,9 +14,9 @@ An efficiency bundle for [DeepSeek Harness](https://github.com/deepseek-ai/deeps
 
 The premise is straightforward: default 25% early auto-compaction (with configurable `eager` / `late` / `off` modes and user-override preservation), trim oversized tool output, disable rarely used tools, batch calls through `run_code`, and replace slow PowerShell / Git Bash cold starts on Windows with a single-binary native Bash interpreter. None of this raises the model's reasoning ceiling; it cuts the tokens and wall time spent on tasks the model can already solve.
 
-> Current version: 0.4.1 (stable) · presets `lean-v3` / `balance` · `plan-mode v1` (1.0.0) · requires DSH `>=0.2.1-rc.5`. CI covers `0.2.1-rc.5`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.2.3-alpha.4`, `0.3.0-alpha.1` and `0.3.0-rc.1`. No upper bound; not every version has been tested.
+> Current version: 0.4.2 (stable) · presets `lean-v3` / `balance` · `plan-mode v1` (1.0.0) · requires DSH `>=0.2.1-rc.5`. CI covers `0.2.1-rc.5`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.2.3-alpha.4`, `0.3.0-alpha.1`, `0.3.0-rc.1` and `0.3.0-rc.2`. Compatibility with later releases depends on testing.
 >
-> **Version pinning**: Always pin the exact version (`github:LarryE135/dsh-flash-presets#v0.4.1` or, once available on npm, `dsh-flash-presets@0.4.1`). Do not use a `^0.3` range (it may resolve to the deprecated `0.3.3`), and do not install `0.2.5` (cannot create sessions on DSH `0.2.2-rc.1`, #19). On release day, pnpm 11's default 24-hour `minimumReleaseAge` cooldown can silently pull the previous release for bare package names — use the GitHub tag or the release tarball if this happens.
+> **Version pinning**: Always pin the exact version (`github:LarryE135/dsh-flash-presets#v0.4.2` or, once available on npm, `dsh-flash-presets@0.4.2`). Do not use a `^0.3` range (it may resolve to the deprecated `0.3.3`), and do not install `0.2.5` (cannot create sessions on DSH `0.2.2-rc.1`, #19). On release day, pnpm 11's default 24-hour `minimumReleaseAge` cooldown can silently pull the previous release for bare package names — use the GitHub tag or the release tarball if this happens.
 
 ---
 
@@ -57,18 +57,18 @@ Installs the full bundle card (presets + plan mode + `run_code` speed-ups + lega
 
 ```console
 # Install from the GitHub tag (choose one of the three methods)
-dsh plugin --profile web add github:LarryE135/dsh-flash-presets#v0.4.1
+dsh plugin --profile web add github:LarryE135/dsh-flash-presets#v0.4.2
 
 # Or download the release tarball, run this in its directory and keep the file
-dsh plugin --profile web add ./dsh-flash-presets-0.4.1.tgz
+dsh plugin --profile web add ./dsh-flash-presets-0.4.2.tgz
 
-# Or pin the exact version once 0.4.1 is available on npm
-dsh plugin --profile web add dsh-flash-presets@0.4.1
+# Or pin the exact version once 0.4.2 is available on npm
+dsh plugin --profile web add dsh-flash-presets@0.4.2
 ```
 
 - `--profile` is typically `web` or `desktop` (entering the same spec in GUI **Plugins → Add plugin** is equivalent; presets do not activate under `headless`, and `acp` is untested).
 - **DSH `0.2.3-alpha.4`**: for 0.4.0 use the npm package (`<0.2.4-0`); the GitHub tag `v0.4.0` still requires `<0.2.3-0`.
-- **DSH `0.3.0-alpha.1` / `0.3.0-rc.1`**: install [0.4.1](https://github.com/LarryE135/dsh-flash-presets/releases/tag/v0.4.1) or newer. No `allow-version` override is needed. Both host versions require Node `^24.22.3` or `>=26.13.1`.
+- **DSH `0.3.0-alpha.1` / `0.3.0-rc.1` / `0.3.0-rc.2`**: use [0.4.2](https://github.com/LarryE135/dsh-flash-presets/releases/tag/v0.4.2) or newer. No `allow-version` override is needed. These host versions require Node `^24.22.3` or `>=26.13.1`.
 - **Applying changes**: reload the page for `web`; **fully quit and restart** the app for `desktop` (profile patches are read at startup only).
 
 ### Option 2: Offline / Install Script (Presets Only)
@@ -76,7 +76,7 @@ dsh plugin --profile web add dsh-flash-presets@0.4.1
 Download an archive from [Releases](https://github.com/LarryE135/dsh-flash-presets/releases) or clone the tag (uses the DSH 0.1.7+ plugin-row patch mechanism; the pre-0.1.7 directory layout was removed in 0.2.6):
 
 ```bash
-git clone --depth 1 -b v0.4.1 https://github.com/LarryE135/dsh-flash-presets.git
+git clone --depth 1 -b v0.4.2 https://github.com/LarryE135/dsh-flash-presets.git
 cd dsh-flash-presets
 bash scripts/install.sh --profile web            # Windows: scripts\install.ps1 -Profile web
 ```
@@ -213,7 +213,7 @@ Through the real DSH tool pipeline (`fl_bash` warm standby hits as low as **3 ms
 | **Lean PTC v3 (`lean-v3`)** | `flash-lean-ptc-v3` | 13 | `0.25` / 20k (`late` 0.9 / `off` optional) | **Default.** Best token efficiency for day-to-day coding and scripting |
 | **Lean PTC v3 balance** | `flash-lean-ptc-v3-balance` | 3 | `0.25` / 20k (`late` 0.9 / `off` optional) | Minimal guardrails (scope/language, no secrets, switch after 2 failures) when the model needs more room |
 
-> Implementation notes with source line references: [four mechanisms write-up](../docs/技术文档-省token四机制.md) (Chinese). Compared to the official PTC preset, this bundle omits `time-context` (no current date/time) and `tool-schedule`, and sets 6 rarely used plugins (`tool-plugin-manager`, `tool-workflow`, `tool-ralph`, `workflow-ptc`, `tool-subagent-codex`, `tool-subagent-claude-code`) to `disabled: true`.
+> Implementation notes with source line references: [four mechanisms write-up](docs/技术文档-省token四机制.md) (Chinese). Compared to the official PTC preset, this bundle omits `time-context` (no current date/time) and `tool-schedule`, and sets 6 rarely used plugins (`tool-plugin-manager`, `tool-workflow`, `tool-ralph`, `workflow-ptc`, `tool-subagent-codex`, `tool-subagent-claude-code`) to `disabled: true`.
 
 ### 2. `fl-bash`: Built-In Windows x64 Bash Tool (On by Default)
 
@@ -233,7 +233,7 @@ Through the real DSH tool pipeline (`fl_bash` warm standby hits as low as **3 ms
 - **Read-only `glob` / `grep` concurrency**: keep native declarations and supply missing markers on older hosts. PTC-only bindings are inspected without modification. Example startup log:
 
 ```text
-[tool-concurrency] v0.4.1 生效｜targets=glob,grep｜sweep=500ms｜witness=glob=true grep=true｜scopes=1
+[tool-concurrency] v0.4.2 生效｜targets=glob,grep｜sweep=500ms｜witness=glob=true grep=true｜scopes=1
 ```
 
 > **Upgrading**: restart DSH to drop the old bundle override. Handwritten settings and managed blocks from `--with-runtime` are left intact. To remove only the latter, run `node scripts/tune-runtime.mjs --revert --profile web` from the package root (substitute your profile), then restart. `DSH_FLASH_PRESETS_CONCURRENCY=0` only affects read-only search concurrency, not PTC process lifetime.
@@ -254,9 +254,18 @@ Composer icon and upward panel to the left of the input box, independent of your
   - **Headless / CI**: `DSH_PLAN_MODE_UI_HEADLESS=off` disables plan mode completely; `prompt` injects text without bridging review cards.
   - **Host-identity authentication**: every GET/POST route under `/api/plan-mode/*` and `/api/flash-presets/core` authenticates the DSH host `owner` identity first (fail-closed: `ctx.connection.admit` / `requestRejection` on DSH `0.2.1-rc.5`–`0.2.2-rc.5`, with route `auth: "required"` + `owner` peer handling for DSH `0.2.3+`; `401` unauthenticated, `403` untrusted/non-owner, `503` if host auth is unavailable), followed by supplemental `Sec-Fetch-Site`, `Origin`, and `x-plan-mode-client: 1` write checks. For LAN or reverse-proxy access, configure `trustedHosts` on DSH's `client-connection`.
 
+#### Review a session in the Web UI
+
+Open the plan icon beside the composer in a loaded conversation. **效率** (efficiency) and **验收** (acceptance) share one snapshot, even with plan mode off. Use **刷新** to update it. Viewing the report sends no messages to the model and runs no commands.
+
+- **Efficiency** shows reported token usage, cache hits, tool time, PTC subcalls, consecutive failures, compactions and possible rereads after pruning. Expand the configuration section to check the PTC mode, concurrency declarations and the source of each compaction setting. The panel labels any fallback to preset values when live settings are unavailable.
+- **Acceptance** uses the current turn’s approved plan or, if it has no list, the current task list. For a command check, use a list item such as ``- Run `npm test` ``. A verified command needs an exact match and a successful foreground exit code from the host. Model checkmarks appear separately.
+
+The panel reads up to 20,000 events from the current branch on demand. It skips inherited history and archives and uploads nothing. Exit codes stay in memory. After a restart, the panel cannot infer success from command output.
+
 ### 5. Legacy Preset-ID Alias Layer & Delivery Gate
 
-- **Legacy preset-id compatibility (`alias`)**: all 5 historical preset IDs (`flash-lean-ptc-v3-lite`, `flash-lean-ptc-v1`, `flash-lean-ptc-v2`, `flash-lean-ptc`, `flash-lean`) resolve in memory to `flash-lean-ptc-v3` (all marked `rulesDiffer: true`, logging a notice on first hit — including `-v3-lite` since rule 7 changed in 0.3.2). **No code in this package ever scans or rewrites `sessions/`**. See [preset ID contract](../docs/预设-id-契约与升级.md) (Chinese) and [`presets/legacy-preset-map.json`](../presets/legacy-preset-map.json).
+- **Legacy preset-id compatibility (`alias`)**: all 5 historical preset IDs (`flash-lean-ptc-v3-lite`, `flash-lean-ptc-v1`, `flash-lean-ptc-v2`, `flash-lean-ptc`, `flash-lean`) resolve in memory to `flash-lean-ptc-v3` (all marked `rulesDiffer: true`, logging a notice on first hit — including `-v3-lite` since rule 7 changed in 0.3.2). **No code in this package ever scans or rewrites `sessions/`**. See [preset ID contract](docs/预设-id-契约与升级.md) (Chinese) and [`presets/legacy-preset-map.json`](presets/legacy-preset-map.json).
 - **Delivery gate (`deliveryGate`, off by default)**: when enabled, runs workspace-contained `verify.ps1` (Windows) or `verify.sh` (Linux/macOS) at turn stop (`realpath`-confined to workspace), steering failure exit codes and output tails back to the model (up to `maxRounds: 2`). Enable via `deliveryGate.enabled: true` or `DSH_DELIVERY_GATE=1`.
 
 ---
@@ -306,7 +315,7 @@ Override only the sections you need in `~/.dsh/profiles/<name>/cordis.patch.yml`
 ## Fit, Troubleshooting & Known Limitations
 
 **Good fit**: coding, scripting, data processing, and deliverable-driven tasks with clear verification criteria, long sessions, and Windows workflows where shell startup latency hurts.
-**Poor fit**: competition-grade problems beyond the model's ceiling (standard mode holds up better; see [measured evidence](../docs/实测证据.md)), workflows relying on `time-context`/schedules/in-chat plugin installs, DSH `< 0.2.1-rc.5`, or untested non-Flash models.
+**Poor fit**: competition-grade problems beyond the model's ceiling (standard mode holds up better; see [measured evidence](docs/实测证据.md)), workflows relying on `time-context`/schedules/in-chat plugin installs, DSH `< 0.2.1-rc.5`, or untested non-Flash models.
 
 ### Troubleshooting
 
@@ -316,6 +325,24 @@ Run diagnostics first:
 node scripts/doctor.mjs --profile web --all
 node scripts/diag-preset-load.mjs --profile desktop
 ```
+
+**Desktop startup fails with `failed to parse overlay` ([#124](https://github.com/LarryE135/dsh-flash-presets/issues/124))**
+
+If the error points to line 1, column 4 of `cordis.patch.yml`, run `node scripts/doctor.mjs --profile desktop`. DSH 0.3.0-rc.1 fails to parse a UTF-8 BOM immediately followed by `- id:`. If the check finds a BOM, close DSH completely and run `node scripts/doctor.mjs --profile desktop --fix-bom`. It saves a byte-for-byte backup alongside the file and removes only leading BOMs. Plugin manager installs do not need `install.ps1`. An installer rollback restores the original bytes, including any BOM.
+
+**Desktop exits with `[preset-alias]` in the crash log ([#125](https://github.com/LarryE135/dsh-flash-presets/issues/125))**
+
+[DSH Desktop 0.2.2-rc.2](https://github.com/deepseek-ai/deepseek-harness/blob/ddac96760b6edf8fa0fe17cbdcf0b512f4c12b2c/apps/desktop/src/host-process.ts#L226-L264) appends recent stderr output to the nonzero exit code. Older versions sent a one-time notice about changed preset rules to stderr. That line confirms an alias was used. It cannot establish the reason for the exit. Normal notices now use `info` and actual load failures still emit warnings.
+
+Find the matching `crash-*-host.log` in the app logs directory and substitute its path below. Run this from the repository or an updated plugin directory. DSH can be offline.
+
+```bash
+node scripts/diag-preset-load.mjs --crash-log "C:/logs/crash-2026-01-01T00-00-00-000Z-host.log"
+```
+
+The command reads one file (up to 2 MiB). You can share just the JSON output. It omits paths, session IDs and log text. `exitCode` gives three representations of one 32-bit code, or `null` if no code was recognized. `markers` records text matches in the [host error and diagnostic sections](https://github.com/deepseek-ai/deepseek-harness/blob/ddac96760b6edf8fa0fe17cbdcf0b512f4c12b2c/apps/desktop/src/crash-report.ts#L106-L133) only. A `false` value cannot rule out a failure.
+
+If `hasHostDiagnostic` is `true`, inspect `--- host diagnostic` locally. Check the first exception in `--- error ---`. If no host stack was captured, check Windows Event Viewer under Windows Logs → Application for the faulting module, exception code and timestamp. The `--profile desktop` scan cannot enumerate Electron's `app.asar`. Avoid reinstalling packages solely because they remain unverified.
 
 | Symptom | Likely Cause | Fix |
 |---|---|---|
@@ -359,13 +386,21 @@ node scripts/verify-session-compat.mjs     # 10 synthetic legacy-session checks 
 
 ## Version History
 
-Full changelog: [CHANGELOG](../docs/CHANGELOG.md) (Chinese). Compatibility matrix: [versions & compatibility](../docs/版本与兼容性.md) (Chinese).
+Full changelog: [CHANGELOG](docs/CHANGELOG.md) (Chinese). Compatibility matrix: [versions & compatibility](docs/版本与兼容性.md) (Chinese).
+
+### v0.4.2 (2026-12-15)
+
+- **Efficiency and acceptance**. Open the plan menu in Web to check token usage, cache hits, tool latency, failures and rereads. The checklist distinguishes verified commands from items the model marked complete. Both views work with plan mode off.
+- **Plan mode**. Fixed stale guidance after exit and status mismatches after a review timeout. `/plan off` preserves the selected tier. A manual exit no longer counts as approval. Host time limits are unchanged.
+- **Compaction and Desktop**. Web respects manual compaction settings in included profiles. Added patch BOM repair with backup and an offline crash summary. Routine alias notices now go to stdout.
+- **Windows**. Bundled [fl-bash 1.0.6](https://github.com/LarryE135/fl-bash/releases/tag/v1.0.6) fixes associative array appends, partial reads from pipes and redirection handling. If `taskkill` hangs during cancellation, the plugin tries to terminate the process directly after 1.5 seconds.
+- **Compatibility**. Tested a clean install and an upgrade from 0.4.1 in DSH `0.3.0-rc.2` Web. Both preset IDs, the default compaction settings (`0.25` / `20000`) and user overrides are preserved.
 
 ### v0.4.1 (2026-12-12)
 
 - **Windows `fl-bash` 1.0.4**: bundles the [official executable](https://github.com/LarryE135/fl-bash/releases/tag/v1.0.4) (1,805,824 bytes), fixing UTF-8 character reads, `mapfile` callbacks and `sed` ranges starting at zero. No separate Bash or MCP installation is needed.
 - **DSH compatibility**: removed the upper bound; only DSH `>=0.2.1-rc.5` is required. This does not guarantee compatibility with future releases.
-- **Windows Web tests**: both lean presets passed `run_code`, concurrent search and manual `/compact` on `0.3.0-alpha.1` and `0.3.0-rc.1`. We also verified plan approval on the alpha, and one-time `fl_bash` approval and the plan mode toggle on the RC. A local fixture supplied model responses; see the [compatibility notes](../docs/版本与兼容性.md).
+- **Windows Web tests**: both lean presets passed `run_code`, concurrent search and manual `/compact` on `0.3.0-alpha.1` and `0.3.0-rc.1`. We also verified plan approval on the alpha, and one-time `fl_bash` approval and the plan mode toggle on the RC. A local fixture supplied model responses; see the [compatibility notes](docs/版本与兼容性.md).
 - **PTC (#118)**: respect the host or user setting instead of forcing a persistent runtime. Fixed a false standby report for native `glob` / `grep` concurrency in PTC-only sessions without changing scheduling.
 - **Plan mode (#109 / #119)**: do not prompt for execution after a question or delivery, while awaiting confirmation, or without a plan for the current turn. Automatic reminders are plugin notices, not user approvals.
 
@@ -375,7 +410,7 @@ Full changelog: [CHANGELOG](../docs/CHANGELOG.md) (Chinese). Compatibility matri
 - **Plan Mode `assess` inquiry mode & zero-mutation prompt prefix caching (#88 / #94 / #97 / #100 / #104)**: replaced `full` tier with `assess` (legacy `full` auto-migrates; drops redundant synthetic `PHASE 2` steer), gated `autoApprove` in `assess` on prior substantive user inquiry/confirmation, changed fresh-install default to `off + auto`, added `lib/prompt-cache.js` for zero-byte `system` mutations across plan-mode transitions and todo nudges, and shipped split-pane session isolation, 4-way zoom-aware adaptive popover placement (#89 / #98), and scope-aware health status in settings (#93).
 - **`fl-bash` 1.0.3 & `SandboxedStandbyPool` (PR #84 / #86 / #105)**: updated bundled `flash-sh.exe` to `fl-bash 1.0.3` (1,814,016 B, SHA-256 `95984c30…ba4916`); added `SandboxedStandbyPool` pre-warming one-shot standby processes strictly inside `ctx.sandbox.confine`, cutting Windows sandboxed median latency from **141 ms → 11–13 ms** (~**10.8×** speedup); fixed Electron ASAR workdir handling (#102).
 - **Upgrade-safe edit detection, modularization & OIDC provenance (PR #90 / #105 / #107)**: added `package-checksums.json` + `doctor --backup-local-edits` (#101), modularized `plan-mode-ui` and `fl-bash` around shared `host-auth.js`, added `.github/workflows/release.yml` (`npm publish --provenance`) and `verify-fl-bash-release.mjs`, and pruned obsolete assets/docs.
-- **Round-8 full-repo audit remediation (PR #110)**: closed 7 P0 + 7 P1 `fl-bash` classifier/sandbox/env/UI bypasses (including always-confirm `git -c` in sandbox Route A and read-only memory isolation); hardened `delivery-gate`, `package-integrity`, `row-overrides`, and `plan-mode-ui` locking/state machine; added RFC 8878 multi-frame zstd parser; expanded `npm run verify` to 16 checks and enabled Windows `sandbox.mjs` (547/547) & `plan-mode-ui` (41/41) gates. See [CHANGELOG](../docs/CHANGELOG.md) for details.
+- **Round-8 full-repo audit remediation (PR #110)**: closed 7 P0 + 7 P1 `fl-bash` classifier/sandbox/env/UI bypasses (including always-confirm `git -c` in sandbox Route A and read-only memory isolation); hardened `delivery-gate`, `package-integrity`, `row-overrides`, and `plan-mode-ui` locking/state machine; added RFC 8878 multi-frame zstd parser; expanded `npm run verify` to 16 checks and enabled Windows `sandbox.mjs` (547/547) & `plan-mode-ui` (41/41) gates. See [CHANGELOG](docs/CHANGELOG.md) for details.
 
 ### v0.3.5 (2026-12-05)
 
@@ -383,15 +418,15 @@ Full changelog: [CHANGELOG](../docs/CHANGELOG.md) (Chinese). Compatibility matri
 - **Behavior change: `fl_bash` now runs inside the DSH sandbox by default (#69).** When DSH provides a sandbox (`ctx.sandbox`) and the session is not full-access, every run is wrapped with `ctx.sandbox.confine` into the same file sandbox as the built-in pwsh / bash tools, and per-command approval is turned off: ordinary reads and writes in the workspace, `git commit` / `git push`, `npm test` / `npm run build` and so on no longer prompt. Measured on a full development session (search + edit files + npm + git, 40 commands): **18 → 0** prompts. Writes outside the workspace (e.g. `npm install` of a **new** dependency writes the global cache, `git config --global`) are denied by the sandbox; when the model retries with `sandbox_permissions` you are asked once (that call only, never remembered), so a session that installs new dependencies usually still sees one escalation prompt. Still confirmed every time: writes to paths that run as code outside the sandbox (`.git/`, `package.json`, `.npmrc`, `.env*`, `*.sh`/`*.ps1`, …, **including writes whose target is not visible on the command line**: `sh -c '…'`, `python3 -c` / `node -e` inline code, writes wrapped in `env`/`timeout`/`xargs`, `curl -O`/`wget` downloads named after the URL, `git apply` / `git am` patches, hand-built git objects (`git update-index --cacheinfo`, `read-tree`, …), `git fetch` / `git pull` from a URL on the command line, `git remote add` / `set-url`, `git clone`, `git submodule add`, `git --work-tree` / `GIT_WORK_TREE` / `git -C` / `git worktree add` pointing at `.git/`, `.husky/` and other sensitive directories, package-manager config writes (`yarn config set`, `yarn set version`, `npm config set --location project`), …; `dd of=`, `git mv`, `curl -o`, `ln` and `chmod` are judged by the files on the command line; `../package.json` after a `cd` into a subdirectory, or after the working_directory tool moved into one, is judged against the session's sandbox root as well; on the fallback route, writes after the working_directory tool moved outside the session root are still treated as writes outside the workspace), force-push / remote-branch deletion, and publishing (`npm publish` (including the `npm pub` abbreviation) / `unpublish` / `owner` / `access` / `dist-tag` / `deprecate`, `pnpm -r publish`, `cargo publish`, `twine upload`, `gh release create/upload/delete`, … — on both routes, never released by session memory).
   - New setting `sandbox: auto | off` (default `auto`) and environment variable `DSH_FL_BASH_SANDBOX` (`0` off, `1` on; overrides the setting). **To turn the sandbox off**, set `config: { sandbox: off }` under `- id: fl-bash` in `cordis.patch.yml`, or `DSH_FL_BASH_SANDBOX=0`; then, and whenever DSH has no sandbox or it fails to start, `fl_bash` falls back to per-command approval (the 0.3.4-style classifier; approved command classes are remembered for the session).
 - **fl-bash approvals (round-4 audit)**: git global options that switch repository (`--git-dir` / `--work-tree` / `-C` / `--bare` …), git after `cd`, `git clone` and `fetch` / `ls-remote` / `pull` with a URL or path are confirmed every time; `unzip` counts as listing only when every option is a listing option; `mv` / `cp` / `install` `-t` / `--target-directory` check `DIR/<source name>` against sensitive paths and `cp -rT` always asks; glob bracket expressions follow bash rules; files written by `gunzip` / `unzstd` / `xz -d` … are write targets, and `jar` / `cpio` / `pax` / `expand` … always ask.
-- Includes the sixth-round audit fixes and the fl-bash read-only auto-approval work (#66) merged to `main` after 0.3.4; see [CHANGELOG](../docs/CHANGELOG.md).
+- Includes the sixth-round audit fixes and the fl-bash read-only auto-approval work (#66) merged to `main` after 0.3.4; see [CHANGELOG](docs/CHANGELOG.md).
 
 ### v0.3.4 (2026-11-27)
 
 - **Plugin page 6 → 4 consolidation**: merged `flash-presets-core`, `plan-mode-ui`, `flash-presets-alias`, and `delivery-gate` into one `flash-presets` row with automatic legacy-override translation.
 - **Bundled `fl-bash` (on by default on Windows x64)**: ships the 1.7 MB `flash-sh.exe` (0.1.9 with warm `--standby` pool) and fail-closed approval classifier inside the package.
 - **Stability & CI**: three-state plan detection, `subCallId`-paired PTC in-flight tracking, `#45` clean goal-mode exit after switching plan mode off, and a real DSH `0.2.2-rc.5` dual-OS host-probe matrix in CI.
-- **Round-six full-repo audit remediation & `fl-bash` v1.0.0 alignment on `main` (queued for the next release)**: fixed Issue `#56` multi-turn plan-review bypass, closed all 9 P0 `fl-bash` classifier bypasses + `StandbyPool`/spill hardening, fixed `delivery-gate` / `plan-mode-ui` locking, state machine, and native Windows test pass (34/34), closed script/publish-guard/CI/docs gaps, and aligned the bundled `flash-sh.exe` with the open-sourced [`LarryE135/fl-bash`](https://github.com/LarryE135/fl-bash) `v1.0.0` release (see [CHANGELOG](../docs/CHANGELOG.md)).
+- **Round-six full-repo audit remediation & `fl-bash` v1.0.0 alignment on `main` (queued for the next release)**: fixed Issue `#56` multi-turn plan-review bypass, closed all 9 P0 `fl-bash` classifier bypasses + `StandbyPool`/spill hardening, fixed `delivery-gate` / `plan-mode-ui` locking, state machine, and native Windows test pass (34/34), closed script/publish-guard/CI/docs gaps, and aligned the bundled `flash-sh.exe` with the open-sourced [`LarryE135/fl-bash`](https://github.com/LarryE135/fl-bash) `v1.0.0` release (see [CHANGELOG](docs/CHANGELOG.md)).
 
 ### v0.3.2 (2026-11-17)
 
-- Auto-approve button v1.1 glyph & trigger animation, default context trimming, delivery gate reverted to off by default, `scope` default `auto`, `#29` PTC 10-minute review timeout guard, plus round-three and round-four audit fixes. Earlier releases: [CHANGELOG](../docs/CHANGELOG.md).
+- Auto-approve button v1.1 glyph & trigger animation, default context trimming, delivery gate reverted to off by default, `scope` default `auto`, `#29` PTC 10-minute review timeout guard, plus round-three and round-four audit fixes. Earlier releases: [CHANGELOG](docs/CHANGELOG.md).

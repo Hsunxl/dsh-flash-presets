@@ -1,3 +1,4 @@
+import { approvedReview } from "./helpers/plan-review.mjs";
 // 第六轮审计 Batch 2 回归测试：覆盖 P0-10/11/12、P1-R1..R11 及关键 P2（runtime / plan-mode-ui / delivery-gate / client / alias / concurrency / core / row-overrides）
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -126,6 +127,7 @@ async function bootHost(opts = {}) {
     writeFileSync(sp, JSON.stringify({ version: 1, planned: { "id:other-proc": Date.now() }, bridged: { "id:other-bridge": Date.now() } }));
     h.fire("session/event", h.session, { type: "turn/start", turn: 1 });
     h.fire("session/event", h.session, { type: "assistant/message", turn: 1, message: { content: [{ type: "text", text: "plan" }] } });
+    approvedReview(h);
     h.fire("session/event", h.session, { type: "plan/mode", data: { active: false }, turn: 1 });
     const saved = JSON.parse(readFileSync(sp, "utf8"));
     ok("P0-11: savePlanned 锁内重读合并，保留另一进程的 planned 与 bridged", Boolean(saved.planned["id:other-proc"]) && Boolean(saved.bridged["id:other-bridge"]) && Boolean(saved.planned["id:" + h.session.id]), JSON.stringify(saved));
@@ -146,6 +148,7 @@ async function bootHost(opts = {}) {
     h.fire("session/event", h.session, { type: "assistant/message", turn: 1, message: { content: [{ type: "text", text: "计划如下" }] } });
     h.fire("session/event", h.session, { type: "turn/end", turn: 1 });
     h.setPlanActive(false);
+    approvedReview(h);
     h.fire("session/event", h.session, { type: "plan/mode", data: { active: false }, turn: 1 });
     await flush();
     const stAfter = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);
@@ -213,6 +216,7 @@ async function bootHost(opts = {}) {
     h.fire("session/event", h.session, { type: "turn/start", turn: 1 });
     h.fire("session/event", h.session, { type: "assistant/message", turn: 1, message: { content: [{ type: "text", text: "assess plan" }] } });
     h.setPlanActive(false);
+    approvedReview(h);
     h.fire("session/event", h.session, { type: "plan/mode", data: { active: false }, turn: 1 });
     await flush();
     const st1 = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);
@@ -226,6 +230,7 @@ async function bootHost(opts = {}) {
     h.fire("session/event", h.session, { type: "plan/mode", data: { active: true }, turn: 2 });
     h.fire("session/event", h.session, { type: "assistant/message", turn: 2, message: { content: [{ type: "text", text: "plan 2" }] } });
     h.setPlanActive(false);
+    approvedReview(h);
     h.fire("session/event", h.session, { type: "plan/mode", data: { active: false }, turn: 2 });
     await flush();
     const st2 = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);
@@ -276,9 +281,9 @@ async function bootHost(opts = {}) {
 // ── P1-R10: preset-alias 启动自检不误报 rulesDiffer，首次真实命中才报 ──
 {
   const { installPresetAliases } = await import(pathToFileURL(join(here, "..", "lib", "preset-alias.js")).href);
-  const warns = [];
-  const origWarn = console.warn;
-  console.warn = (...a) => warns.push(a.join(" "));
+  const notices = [];
+  const origInfo = console.info;
+  console.info = (...a) => notices.push(a.join(" "));
   try {
     const svc = {
       resolve(id) {
@@ -291,11 +296,11 @@ async function bootHost(opts = {}) {
     };
     installPresetAliases(null, svc, { canonical: "canon", aliases: { old1: { rulesDiffer: true, note: "13 rules" } } });
     await flush();
-    ok("P1-R10: 启动自检不误打 rulesDiffer 警告", warns.length === 0, JSON.stringify(warns));
+    ok("P1-R10: 启动自检不误打 rulesDiffer 提示", notices.length === 0, JSON.stringify(notices));
     svc.resolve("old1");
-    ok("P1-R10: 首次真实命中 old1 正常打出 rulesDiffer 警告", warns.length === 1 && warns[0].includes("old1"), JSON.stringify(warns));
+    ok("P1-R10: 首次真实命中 old1 正常打出 rulesDiffer 提示", notices.length === 1 && notices[0].includes("old1"), JSON.stringify(notices));
   } finally {
-    console.warn = origWarn;
+    console.info = origInfo;
   }
 }
 
@@ -389,6 +394,7 @@ async function bootHost(opts = {}) {
     h.fire("session/event", h.session, { type: "assistant/message", turn: 1, message: { content: [{ type: "text", text: "Turn 1 计划" }] } });
     h.fire("session/event", h.session, { type: "turn/end", turn: 1 });
     h.setPlanActive(false);
+    approvedReview(h);
     h.fire("session/event", h.session, { type: "plan/mode", data: { active: false }, turn: 2 });
     await flush();
     const st = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);

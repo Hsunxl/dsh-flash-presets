@@ -1,7 +1,7 @@
 # dsh-flash-presets · My Research Fork
 
-> A research fork of [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) `0.4.1`.
-> Current version: 0.4.1 (upstream stable baseline) · `plan-mode v1` (1.0.0) · requires DSH `>=0.2.1-rc.5`.
+> A research fork of [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) (research baseline `0.4.1`, now tracking upstream `0.4.2`).
+> Current version: 0.4.2 (tracks upstream stable; research baseline 0.4.1) · `plan-mode v1` (1.0.0) · requires DSH `>=0.2.1-rc.5`.
 > This branch documents my full optimization experiments on **shell routing and long-horizon task lifecycle on Windows**: what I changed, what I measured, where the data lives.
 >
 > Chinese version: **[`README.md`](README.md)** · Upstream original docs: **[`upstream/README.en.md`](upstream/README.en.md)** · Full research log: **[`research/issue-129/README.md`](research/issue-129/README.md)**
@@ -111,10 +111,10 @@ It also contains the per-test checklist, raw data file index, reproduction comma
 
 ```console
 # From this fork's GitHub tag
-dsh plugin --profile web add github:Hsunxl/dsh-flash-presets#v0.4.1
+dsh plugin --profile web add github:Hsunxl/dsh-flash-presets#v0.4.2
 
 # Or pin the version (once published to npm)
-dsh plugin --profile web add dsh-flash-presets@0.4.1
+dsh plugin --profile web add dsh-flash-presets@0.4.2
 ```
 
 Requires DSH `>=0.2.1-rc.5`; `fl-bash` auto-enables on Windows x64.
@@ -123,7 +123,7 @@ Requires DSH `>=0.2.1-rc.5`; `fl-bash` auto-enables on Windows x64.
 
 ## 5. Upstream original docs
 
-The original `0.4.1` documentation (plugin card layout, all component details, runtime switches, upgrade guide, troubleshooting) is preserved verbatim at:
+The original `0.4.2` documentation (plugin card layout, all component details, runtime switches, upgrade guide, troubleshooting) is preserved verbatim at:
 
 **→ [`upstream/README.en.md`](upstream/README.en.md)** · [`upstream/README.md`](upstream/README.md)
 
