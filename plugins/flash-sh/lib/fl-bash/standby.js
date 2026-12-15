@@ -12,6 +12,8 @@ const rawDefaultBin = path.join(here, "..", "..", "vendor", "win32-x64", "flash-
 export const DEFAULT_BIN = rawDefaultBin.replace(/([\\/])app\.asar(?=[\\/])/i, "$1app.asar.unpacked");
 /** 插件在 exe 自带超时之上的硬杀宽限。 */
 export const GUARD_GRACE_MS = 5000;
+// 根进程退出后等待管道 EOF 的默认宽限；0 表示不设上限（只等 close，可能因孤儿句柄挂起）。
+export const DRAIN_GRACE_MS = 400;
 /** 杀掉之后最多再等这么久 close；还不来（孙进程攥着管道不放）就强行收尾，保证调用一定返回。 */
 export const CLOSE_DEADLINE_MS = 3000;
 
@@ -783,7 +785,8 @@ export function isSpawnFailed(result) {
 }
 
 // 执行一次 flash-sh（非交互 stdin=EOF，可选复用 standbyPool）
-export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env, graceMs = GUARD_GRACE_MS, closeDeadlineMs = CLOSE_DEADLINE_MS, standbyPool = null, standbyChild = null, retryRun = null, wrap = null }) {
+export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env, graceMs = GUARD_GRACE_MS, closeDeadlineMs = CLOSE_DEADLINE_MS, drainGraceMs = DRAIN_GRACE_MS, standbyPool = null, standbyChild = null, retryRun = null, wrap = null }) {
+  drainGraceMs = Number.isInteger(drainGraceMs) && drainGraceMs >= 0 ? drainGraceMs : DRAIN_GRACE_MS;
   if (signal?.aborted) {
     if (standbyChild) {
       try { standbyChild.stdin?.end(); } catch (error) {}
@@ -859,7 +862,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       // 沙箱待命进程传入 retryRun，确保重试也重新走 ctx.sandbox.confine，绝不降级成无沙箱直启
       const next = typeof retryRun === "function"
         ? Promise.resolve().then(() => retryRun())
-        : runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env: effEnv, graceMs, closeDeadlineMs, standbyPool: null });
+        : runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env: effEnv, graceMs, closeDeadlineMs, drainGraceMs, standbyPool: null });
       next.then(resolve, reject);
     };
     if (signal) {
@@ -912,15 +915,16 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
         try { standbyPool.scheduleWarm(); } catch (error) {}
       }
     };
-    // 管道 EOF 挂死兜底：子进程已退出但孙进程/并发继承句柄攥住写端时，给 400ms 排空后主动收尾
+    // 管道 EOF 挂死兜底：子进程已退出但孤儿/并发继承句柄攥住写端时，按配置的 drainGraceMs 排空后主动收尾。
+    // 0 表示不设上限（只等 close）；默认 400ms 保持兼容。
     child.on("exit", (code, sig) => {
-      if (settled || exitDrainTimer !== undefined) return;
+      if (settled || exitDrainTimer !== undefined || drainGraceMs <= 0) return;
       exitDrainTimer = setTimeout(() => {
         if (settled) return;
         try { child.stdout?.destroy(); } catch (error) {}
         try { child.stderr?.destroy(); } catch (error) {}
-        finish(code, sig, "output pipes closed after process exit (descendant or inherited handle kept pipe open)");
-      }, 400);
+        finish(code, sig, "output pipes closed after process exit (descendant or inherited handle kept pipe open; drainGraceMs=" + drainGraceMs + ")");
+      }, drainGraceMs);
       if (typeof exitDrainTimer.unref === "function") exitDrainTimer.unref();
     });
     child.on("close", (code, sig) => finish(code, sig));
