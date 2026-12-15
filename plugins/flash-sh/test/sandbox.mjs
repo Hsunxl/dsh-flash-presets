@@ -124,8 +124,9 @@ console.log("fl-bash 沙箱（路线 A）单元测试");
   ok(h.asked.length === 0, "普通写工作区：0 审批");
   ok(calls().length === 1, "exe 只跑一次");
   ok(h.logs.some((l) => /running inside the DSH sandbox/.test(l)), "首次进沙箱写一条日志");
-  const v = mod.OUTPUT_SCHEMA.properties.sandbox;
-  ok(v && v.additionalProperties === false && Object.keys(r.sandbox).every((k) => k in v.properties), "sandbox 字段在 OUTPUT_SCHEMA 里");
+  const v = mod.FOREGROUND_OUTPUT_SCHEMA.properties.sandbox;
+  ok(mod.OUTPUT_SCHEMA.oneOf.includes(mod.FOREGROUND_OUTPUT_SCHEMA), "FOREGROUND_OUTPUT_SCHEMA 是 OUTPUT_SCHEMA.oneOf 的成员");
+  ok(v && v.additionalProperties === false && Object.keys(r.sandbox).every((k) => k in v.properties), "sandbox 字段在前台 OUTPUT_SCHEMA 里");
 }
 
 // ── 2. 原来要问、沙箱模式下不问的命令 ──
