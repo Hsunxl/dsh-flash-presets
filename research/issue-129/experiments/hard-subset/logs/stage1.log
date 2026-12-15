@@ -1,0 +1,127 @@
+计划 1 组槽（共 1 个臂×遍）× 113 题；全局并发上限 6
+ ✔ 上游健康闸门通过（连续 3 次 2xx）
+已启动 6 个并行槽：A-baseline-scan 重复[0] 片19；A-baseline-scan 重复[0] 片19；A-baseline-scan 重复[0] 片19；A-baseline-scan 重复[0] 片19；A-baseline-scan 重复[0] 片19；A-baseline-scan 重复[0] 片18。Ctrl+C 可中断，重跑同一命令即续跑（slot_shards=6）。
+[A-baseline-scan r0] office-self-region-0                     ·     20s ok
+[A-baseline-scan r0] office-self-units-0                      ·     20s ok
+[A-baseline-scan r0] office-self-organize-0                   ·     25s ok
+[A-baseline-scan r0] office-self-minutes-0                    ·     37s ok
+[A-baseline-scan r0] pipe-batch-logagg-0                      ·     37s ok
+[A-baseline-scan r0] pipe-batch-cfgdiff-0                     ·     42s ok
+[A-baseline-scan r0] office-ssb-105-24                        ·     61s ok
+[A-baseline-scan r0] office-ssb-585-41                        ·     39s ok
+[A-baseline-scan r0] pipe-batch-codeindex-0                   ·     63s ok
+[A-baseline-scan r0] code-poly-python-grade-school            ·     23s ok
+[A-baseline-scan r0] pipe-batch-reconcile-0                   ·     32s ok
+[A-baseline-scan r0] code-poly-python-pov                     ·     51s ok
+[A-baseline-scan r0] code-poly-python-grep                    ·     70s ok
+[A-baseline-scan r0] office-self-dedupe-0                     ·     25s ok
+[A-baseline-scan r0] office-self-budget-0                     ·     43s ok
+[A-baseline-scan r0] office-self-calendar-0                   ·     13s ok
+[A-baseline-scan r0] code-lcb-3708                            ·     17s ok
+[A-baseline-scan r0] code-lcb-3739                            ·     24s ok
+[A-baseline-scan r0] code-lcb-abc397_c                        ·     18s ok
+[A-baseline-scan r0] long-chain-36-101                        ·     28s ok
+[A-baseline-scan r0] code-poly-python-paasio                  ·    117s ok
+[A-baseline-scan r0] code-poly-python-react                   ·    114s ok
+[A-baseline-scan r0] office-self-config-0                     ·     19s ok
+[A-baseline-scan r0] code-lcb-3733                            ·     75s ok
+[A-baseline-scan r0] office-ssb-374-31                        ·     34s ok
+[A-baseline-scan r0] know-mmlupro-7630                        ·      9s ok
+[A-baseline-scan r0] code-lcb-abc398_f                        ·     33s ok
+[A-baseline-scan r0] office-self-invoices-0                   ·     54s ok
+[A-baseline-scan r0] code-lcb-3737                            ·     53s ok
+[A-baseline-scan r0] code-lcb-abc400_a                        ·     10s ok
+[A-baseline-scan r0] long-lb2-66ec1db2821e116aacb1ad69        ·     49s ok
+[A-baseline-scan r0] long-chain-40-102                        ·     56s ok
+[A-baseline-scan r0] code-lcb-3744                            ·     46s ok
+[A-baseline-scan r0] long-chain-44-103                        ·     39s ok
+[A-baseline-scan r0] long-needle-chain-L-0                    ·     39s ok
+[A-baseline-scan r0] code-lcb-arc194_c                        ·    174s ok
+[A-baseline-scan r0] long-lb2-66f7aa19bb02136c067c327e        ·     16s ok
+[A-baseline-scan r0] office-ssb-39432                         ·     60s ok
+[A-baseline-scan r0] long-lb2-66ebc95f5a08c7b9b35df497        ·     53s ok
+[A-baseline-scan r0] office-ssb-50486                         ·     41s ok
+[A-baseline-scan r0] know-mmlupro-9639                        ·     10s ok
+[A-baseline-scan r0] long-lb2-66ece958821e116aacb1df04        ·     47s ok
+[A-baseline-scan r0] office-ssb-37462                         ·    130s ok
+[A-baseline-scan r0] know-mmlupro-8263                        ·     13s ok
+[A-baseline-scan r0] long-needle-chain-S-0                    ·     35s ok
+[A-baseline-scan r0] long-lb2-66ec7ba6821e116aacb1d114        ·     26s ok
+[A-baseline-scan r0] code-poly-javascript-food-chain          ·     38s ok
+[A-baseline-scan r0] long-lb2-671b3cabbb02136c067d5252        ·     26s ok
+[A-baseline-scan r0] long-needle-chain-M-0                    ·     26s ok
+[A-baseline-scan r0] code-lcb-arc195_b                        ·    196s ok
+[A-baseline-scan r0] long-chain-16-3                          ·     22s ok
+[A-baseline-scan r0] office-ssb-41-47                         ·    144s ok
+[A-baseline-scan r0] long-chain-10-0                          ·     27s ok
+[A-baseline-scan r0] long-lb2-671b080abb02136c067d4dde        ·     51s ok
+[A-baseline-scan r0] office-ssb-50971                         ·     70s ok
+[A-baseline-scan r0] code-lcb-3793                            ·     64s ok
+[A-baseline-scan r0] long-lb2-66f55729821e116aacb3358b        ·     48s ok
+[A-baseline-scan r0] long-needle-single-L-0                   ·     22s ok
+[A-baseline-scan r0] office-ssb-50916                         ·     93s ok
+[A-baseline-scan r0] long-needle-aggr-L-0                     ·     38s ok
+[A-baseline-scan r0] code-poly-javascript-resistor-color-trio ·     74s ok
+[A-baseline-scan r0] long-chain-20-5                          ·     42s ok
+[A-baseline-scan r0] office-ssb-53383                         ·     53s ok
+[A-baseline-scan r0] code-poly-python-scale-generator         ·    172s ok
+[A-baseline-scan r0] code-poly-javascript-promises            ·     75s ok
+[A-baseline-scan r0] long-lb2-66ebd9895a08c7b9b35e0c7c        ·    246s ok
+[A-baseline-scan r0] long-chain-18-4                          ·     24s ok
+[A-baseline-scan r0] office-ssb-414-20                        ·     34s ok
+[A-baseline-scan r0] code-poly-javascript-tournament          ·     52s ok
+[A-baseline-scan r0] code-lcb-abc391_f                        ·    806s ok
+[A-baseline-scan r0] long-chain-12-1                          ·     26s ok
+[A-baseline-scan r0] code-repo-query-0                        ·     71s ok
+[A-baseline-scan r0] code-lcb-abc387_c                        ·     50s ok
+[A-baseline-scan r0] long-chain-24-6                          ·     30s ok
+[A-baseline-scan r0] long-lb2-66f599ef821e116aacb34099        ·     25s ok
+[A-baseline-scan r0] code-lcb-abc390_c                        ·     15s ok
+[A-baseline-scan r0] long-needle-single-M-0                   ·     20s ok
+[A-baseline-scan r0] code-poly-python-variable-length-quantity ·     44s ok
+[A-baseline-scan r0] office-ssb-58109                         ·     64s ok
+[A-baseline-scan r0] long-needle-single-S-0                   ·     14s ok
+[A-baseline-scan r0] code-repo-cache-0                        ·     48s ok
+[A-baseline-scan r0] know-mmlupro-11576                       ·     11s ok
+[A-baseline-scan r0] long-needle-aggr-M-0                     ·     45s ok
+[A-baseline-scan r0] code-lcb-abc395_b                        ·     18s ok
+[A-baseline-scan r0] code-repo-scheduler-0                    ·    107s ok
+[A-baseline-scan r0] code-lcb-abc393_e                        ·    165s ok
+[A-baseline-scan r0] office-ssb-55085                         ·     80s ok
+[A-baseline-scan r0] code-lcb-abc394_b                        ·     11s ok
+[A-baseline-scan r0] office-ssb-33722                         ·    106s ok
+[A-baseline-scan r0] code-poly-python-bottle-song             ·     31s ok
+[A-baseline-scan r0] long-chain-28-7                          ·     28s ok
+[A-baseline-scan r0] code-lcb-abc389_e                        ·    379s ok
+[A-baseline-scan r0] code-lcb-abc390_f                        ·     73s ok
+[A-baseline-scan r0] code-poly-javascript-connect             ·    125s ok
+[A-baseline-scan r0] code-repo-acl-0                          ·     62s ok
+[A-baseline-scan r0] know-mmlupro-10359                       ·      8s ok
+[A-baseline-scan r0] code-poly-python-rest-api                ·     50s ok
+[A-baseline-scan r0] long-chain-14-2                          ·     18s ok
+[A-baseline-scan r0] code-repo-ledger-0                       ·    100s ok
+[A-baseline-scan r0] office-self-logs-0                       ·     34s ok
+[A-baseline-scan r0] know-mmlupro-4128                        ·     29s okruns：待评分 113 份（逐题串行，避免并行抢 CPU 让编程题超时）
+  已评 25/113，对 21，用时 112s
+  已评 50/113，对 42，用时 192s
+  已评 75/113，对 64，用时 302s
+  已评 100/113，对 87，用时 410s
+  已评 113/113，对 97，用时 441s
+  注意：1 份判分器报错或答卷归档缺失（detail 里有 grader_error）。修好评分环境或恢复 _logs/<rid>/work 后重跑 grade。
+
+[A-baseline-scan r0] long-lb2-66f78ecfbb02136c067c2f12        ·     21s ok
+[A-baseline-scan r0] long-lb2-66ec09ec821e116aacb19620        ·     26s ok
+[A-baseline-scan r0] code-lcb-abc396_f                        ·     58s ok
+[A-baseline-scan r0] code-lcb-abc394_e                        ·    207s ok
+[A-baseline-scan r0] office-ssb-47766                         ·    119s ok
+[A-baseline-scan r0] code-poly-python-dot-dsl                 ·     58s ok
+[A-baseline-scan r0] long-chain-32-100                        ·     34s ok
+[A-baseline-scan r0] code-lcb-3779                            ·    338s ok
+[A-baseline-scan r0] long-needle-aggr-S-0                     ·     49s ok
+[A-baseline-scan r0] code-repo-migrate-0                      ·     96s ok
+[A-baseline-scan r0] know-mmlupro-4936                        ·     16s ok
+[A-baseline-scan r0] code-lcb-abc396_g                        ·     69s ok
+   （记账代理有 1046 次连接没有正常收尾：DSH 主动断开或上游中途断开；上游断开的那次请求在用量日志里记为 incomplete，按已收到的部分记账）
+
+== 作答阶段结束，开始统一评分（答案此时才逐题临时解出）
+ ✘ 自动评分失败（grade_runs.py 退出码 1）：请检查评分报错后重跑 grade。

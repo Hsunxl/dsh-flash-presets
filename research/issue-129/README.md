@@ -302,3 +302,38 @@ node research/issue-129/analyze_f_vs_a.mjs                     # 复算 A vs F �
 | pwsh-slim 三因子消融（D×C×M） | [`experiments/pwsh-slim-ablation/`](experiments/pwsh-slim-ablation/) | 8 臂 × clean27 27 题 × 3 遍 + office O06/O08 结构校验 = 696 份作答全 `ok`；clean27 计分 646/648（2 份判分器错误）；基线 78/81（96.3%），各干预臂 71–76/80–81；配对差异均为负、多数 CI 跨 0（amp-001 主 CI 不跨 0 但 task-cluster CI 跨 0、McNemar p=0.070）；D 使 POSIX 命令误投 pwsh 从 23/59→0/17，M 静默重定向 13/13+31/31 成功但无正确率收益，**不建议直接上线** |
 
 实验 1 是单模型、29 题、3 遍的探索性实验（`mistral/deepseek-v4-1-flash-1017`，DSH 0.3.0-rc.2）；统计口径、配对 CI、2 份判分器错误与复现命令见 [`experiments/pwsh-slim-ablation/README.md`](experiments/pwsh-slim-ablation/README.md) 与 `summary.json`。其余三项的 `results.json` 只做了标识脱敏（主机名 → `<host>`、Windows 用户目录 → `C:\Users\<user>`）；每项都可按对应 README 的命令用本机 DSH 0.3.0-rc.2 + 公开数据复算。
+
+## 八、能力层主张的关闭（2026-12-16）
+
+§七 里那轮八臂消融只说明「这次没测出正确率收益」。为了确认到底是「没效应」还是「仪器测不出来」，12-16 又补了两步，结论是**后者，且能力层在这套基准上不可测**，因此能力层主张正式关闭，不再追加实验。
+
+### 8.1 full 套基线扫描（A 臂，113 题 × 1 遍）
+
+- 结果：**97/112 = 86.61%**（1 格判分器错误不可判分），33.4 分钟，20,717,976 tokens，¥11.02。
+- 分维度：编程 34/44 · 长注意 29/33 · 办公 27/28 · 知识 7/7。
+- **关键是分布**：逐题 p̂ 只有 **97×1.00** 与 **15×0.00**，中间一题都没有。
+
+### 8.2 为什么「太难子集」这条路走不通
+
+1. **没有中间难度池**：p̂ 二模态意味着 `p̂≤0.75` 选出来的其实是「失败过一次的题」；1 遍测量下 p̂=0 的真实通过率 95% 上界约 0.95，等于按噪声选样。
+2. **这些题没有 D 的作用通道**：[`experiments/hard-subset/failure-audit.md`](experiments/hard-subset/failure-audit.md) 逐题判定 `tool_surface_attributable` **yes=0 / partial=0 / no=15**；15 题合计 `pwsh` 调用 **0 次**、POSIX 落 pwsh **0 次**——D 的两条路径都要先调 `pwsh`，入口不存在。失败点是 10 道算法实现断言、3 道长文本选择题、1 道 REPORT 格式、1 道 xlsx 大小写。
+3. **所以确认实验（810 次 / ≈¥95，或 704 次 / ≈¥82）只会产出「CI 跨 0」**，已驳回不执行。
+
+### 8.3 仪器上限（可复算，写进结论）
+
+| 量 | 值 | 含义 |
+|---|---|---|
+| 最小可检出效应（n=81，α=.05，power=.8） | **≈8.3 pp** | 小于 8.3pp 的差异在这套样本量下结构性不可见 |
+| 96.3% 基线的天花板 | **3.7 pp** | 到 100% 只剩 3.7pp，即使干预完美（81/81 对 78/81，3 对不一致） McNemar 双侧 p≈0.25 |
+| 逐题 p̂ 分布 | **97×1.00 / 15×0.00** | 没有中间池，「选更难的题」不可用 |
+
+三者叠在一起：**这套基准（此模型 × clean27/clean29/full）在能力层上不具备分辨率**。再加臂、加大 r 都是在给噪声付钱。
+
+### 8.4 重开条件
+
+只有两条，且都必须换仪器而不是加样本：
+
+1. 换更弱模型，把基线压到 60–75%，然后重跑一遍基线扫描 + 预注册（预注册模板与两比例样本量表已冻结在 [`experiments/hard-subset/preregistration.md`](experiments/hard-subset/preregistration.md)）；
+2. 自建 churn-heavy 长任务集（每一步 shell 报错会级联），让 D 的作用通道真实存在。
+
+在此之前，issue #129 对外只主张**行为与可靠性**收益，证据见 [`verification/`](verification/README.md)。

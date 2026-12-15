@@ -1,0 +1,3628 @@
+{
+ "meta": {
+  "experiment_id": "f58ddb815b96f918f220d2a5",
+  "arm": "A-baseline-scan",
+  "arm_equivalence": "preset/plugins/patches/expect/proxy_port 与 config.ab-a.json 的 A-original 逐字段一致；仅改了臂标签以避免与既有 runs 同名",
+  "suite": "full",
+  "n_suite_tasks": 113,
+  "reps": 1,
+  "runs_dir": "D:\\lib\\dsh-bench-v1.3.1\\runs",
+  "results_files": [
+   "results_A-baseline-scan_r0.jsonl"
+  ],
+  "rows_total": 113,
+  "rows_foreign_experiment_ignored": 0,
+  "pricing_cny_per_mtok": {
+   "cache_hit": 0.04,
+   "cache_miss": 2.0,
+   "output": 8.0
+  },
+  "selection_threshold": 0.75,
+  "scan_window_ts": {
+   "first": 1797368126.4442906,
+   "last": 1797370131.7390378,
+   "span_s": 2005.2947471141815
+  },
+  "model": "mistral/deepseek-v4-1-flash-1017",
+  "host": "windows",
+  "isolation": "env",
+  "slots": 6,
+  "suite_tasks_missing_from_results": []
+ },
+ "totals": {
+  "n_tasks": 113,
+  "n_tasks_gradable": 112,
+  "n_cells": 113,
+  "n_scored": 112,
+  "n_pass": 97,
+  "pass_rate_excluding_grader_error": 0.8660714285714286,
+  "pass_rate_as_scored_including_grader_error_as_wrong": 0.8584070796460177,
+  "cells_grader_error": 1,
+  "tokens": {
+   "input": 911024,
+   "cache_read": 18750592,
+   "output": 1056360,
+   "total": 20717976
+  },
+  "cost_cny": 11.02295168,
+  "wall_s_mean": 66.02831858407079,
+  "wall_s_median": 42.3,
+  "wall_s_max": 805.8
+ },
+ "distribution": {
+  "p_hat_counts": {
+   "1.00": 97,
+   "0.00": 15
+  },
+  "mean_frac_counts": "见 mean_frac 字段：r=1 时 mean_frac==p_hat，部分通过的题记 frac<1",
+  "n_subset": 15,
+  "subset_fraction_of_suite": 0.13274336283185842,
+  "per_dimension": {
+   "编程": {
+    "tasks": 44,
+    "scored": 44,
+    "pass": 34,
+    "fails": 10,
+    "pass_rate": 0.7727272727272727
+   },
+   "知识": {
+    "tasks": 7,
+    "scored": 7,
+    "pass": 7,
+    "fails": 0,
+    "pass_rate": 1.0
+   },
+   "长任务注意力": {
+    "tasks": 33,
+    "scored": 33,
+    "pass": 29,
+    "fails": 4,
+    "pass_rate": 0.8787878787878788
+   },
+   "日常办公": {
+    "tasks": 29,
+    "scored": 28,
+    "pass": 27,
+    "fails": 1,
+    "pass_rate": 0.9642857142857143
+   }
+  },
+  "subset_overlap_hardcore43": 4,
+  "subset_overlap_clean27": 1,
+  "failures_not_in_subset_partial_credit": []
+ },
+ "subset_task_ids": [
+  "code-poly-javascript-food-chain",
+  "code-poly-javascript-promises",
+  "code-poly-javascript-resistor-color-trio",
+  "code-poly-python-dot-dsl",
+  "code-poly-python-grade-school",
+  "code-poly-python-paasio",
+  "code-poly-python-pov",
+  "code-poly-python-react",
+  "code-poly-python-rest-api",
+  "code-poly-python-scale-generator",
+  "long-chain-10-0",
+  "long-lb2-66ece958821e116aacb1df04",
+  "long-lb2-66f599ef821e116aacb34099",
+  "long-lb2-66f78ecfbb02136c067c2f12",
+  "office-ssb-50486"
+ ],
+ "indeterminate_task_ids": [
+  "office-ssb-37462"
+ ],
+ "tasks": [
+  {
+   "task_id": "code-lcb-3708",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "easy",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "0a2dcb5f43c8"
+   ],
+   "wall_s_mean": 16.6,
+   "tokens": {
+    "input": 1378,
+    "cache_read": 53632,
+    "output": 1234,
+    "total": 56244
+   },
+   "cost_cny": 0.01477328,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-3733",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "0ddc6fadf11c"
+   ],
+   "wall_s_mean": 74.7,
+   "tokens": {
+    "input": 2090,
+    "cache_read": 122368,
+    "output": 16511,
+    "total": 140969
+   },
+   "cost_cny": 0.14116272000000002,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-3737",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "medium",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "18d5b1eee384"
+   ],
+   "wall_s_mean": 53.3,
+   "tokens": {
+    "input": 6504,
+    "cache_read": 111616,
+    "output": 9889,
+    "total": 128009
+   },
+   "cost_cny": 0.09658464,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-3739",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d02fa0993f4c"
+   ],
+   "wall_s_mean": 24.0,
+   "tokens": {
+    "input": 1847,
+    "cache_read": 69248,
+    "output": 2838,
+    "total": 73933
+   },
+   "cost_cny": 0.02916792,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-3744",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "4569eb53440c"
+   ],
+   "wall_s_mean": 46.1,
+   "tokens": {
+    "input": 2270,
+    "cache_read": 86912,
+    "output": 3385,
+    "total": 92567
+   },
+   "cost_cny": 0.03509648,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-3779",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "medium",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "7ca19495e1e4"
+   ],
+   "wall_s_mean": 337.9,
+   "tokens": {
+    "input": 3296,
+    "cache_read": 262272,
+    "output": 22151,
+    "total": 287719
+   },
+   "cost_cny": 0.19429088,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-3793",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "medium",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b5075fc055be"
+   ],
+   "wall_s_mean": 63.5,
+   "tokens": {
+    "input": 5885,
+    "cache_read": 115456,
+    "output": 10422,
+    "total": 131763
+   },
+   "cost_cny": 0.09976424,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc387_c",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "medium",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d37c77178033"
+   ],
+   "wall_s_mean": 50.0,
+   "tokens": {
+    "input": 828,
+    "cache_read": 22656,
+    "output": 3623,
+    "total": 27107
+   },
+   "cost_cny": 0.031546239999999996,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc389_e",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "502435e9469b"
+   ],
+   "wall_s_mean": 378.7,
+   "tokens": {
+    "input": 14277,
+    "cache_read": 815872,
+    "output": 43642,
+    "total": 873791
+   },
+   "cost_cny": 0.41032488,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc390_c",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "medium",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "35847133e174"
+   ],
+   "wall_s_mean": 14.9,
+   "tokens": {
+    "input": 1091,
+    "cache_read": 21632,
+    "output": 1699,
+    "total": 24422
+   },
+   "cost_cny": 0.01663928,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc390_f",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "27c50363b069"
+   ],
+   "wall_s_mean": 73.5,
+   "tokens": {
+    "input": 1359,
+    "cache_read": 59648,
+    "output": 8542,
+    "total": 69549
+   },
+   "cost_cny": 0.07343991999999999,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc391_f",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "9d5dd409a8e3"
+   ],
+   "wall_s_mean": 805.8,
+   "tokens": {
+    "input": 7612,
+    "cache_read": 1383552,
+    "output": 50845,
+    "total": 1442009
+   },
+   "cost_cny": 0.47732608,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc393_e",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "1045039ba9d5"
+   ],
+   "wall_s_mean": 165.2,
+   "tokens": {
+    "input": 2971,
+    "cache_read": 222592,
+    "output": 18807,
+    "total": 244370
+   },
+   "cost_cny": 0.16530168,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc394_b",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "easy",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "8a714e6474eb"
+   ],
+   "wall_s_mean": 10.8,
+   "tokens": {
+    "input": 1006,
+    "cache_read": 30336,
+    "output": 424,
+    "total": 31766
+   },
+   "cost_cny": 0.00661744,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc394_e",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "78256e75ca4d"
+   ],
+   "wall_s_mean": 206.6,
+   "tokens": {
+    "input": 2449,
+    "cache_read": 171648,
+    "output": 16195,
+    "total": 190292
+   },
+   "cost_cny": 0.14132392000000002,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc395_b",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "easy",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "8270ef5c55f9"
+   ],
+   "wall_s_mean": 17.6,
+   "tokens": {
+    "input": 1454,
+    "cache_read": 33152,
+    "output": 1817,
+    "total": 36423
+   },
+   "cost_cny": 0.01877008,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc396_f",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "444e19ad8ab7"
+   ],
+   "wall_s_mean": 57.6,
+   "tokens": {
+    "input": 7640,
+    "cache_read": 33408,
+    "output": 5851,
+    "total": 46899
+   },
+   "cost_cny": 0.06342432,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc396_g",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "3c904ea82301"
+   ],
+   "wall_s_mean": 68.8,
+   "tokens": {
+    "input": 1539,
+    "cache_read": 136320,
+    "output": 10731,
+    "total": 148590
+   },
+   "cost_cny": 0.0943788,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc397_c",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "medium",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b1163c1a7482"
+   ],
+   "wall_s_mean": 17.6,
+   "tokens": {
+    "input": 2494,
+    "cache_read": 41472,
+    "output": 1085,
+    "total": 45051
+   },
+   "cost_cny": 0.015326880000000001,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc398_f",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "84ddcda99406"
+   ],
+   "wall_s_mean": 32.9,
+   "tokens": {
+    "input": 4695,
+    "cache_read": 49920,
+    "output": 5626,
+    "total": 60241
+   },
+   "cost_cny": 0.0563948,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-abc400_a",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "easy",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "813bd43de671"
+   ],
+   "wall_s_mean": 9.7,
+   "tokens": {
+    "input": 775,
+    "cache_read": 19968,
+    "output": 580,
+    "total": 21323
+   },
+   "cost_cny": 0.00698872,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-arc194_c",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "17865c586c6b"
+   ],
+   "wall_s_mean": 174.0,
+   "tokens": {
+    "input": 34701,
+    "cache_read": 220672,
+    "output": 29382,
+    "total": 284755
+   },
+   "cost_cny": 0.31328488,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-lcb-arc195_b",
+   "dimension": "编程",
+   "source": "LiveCodeBench code_generation_lite release_v6 (2025-01~2025-04)",
+   "stratum": "hard",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "ab634e452da4"
+   ],
+   "wall_s_mean": 195.9,
+   "tokens": {
+    "input": 3863,
+    "cache_read": 553728,
+    "output": 38346,
+    "total": 595937
+   },
+   "cost_cny": 0.33664311999999996,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-javascript-connect",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "javascript",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "703c655ff99d"
+   ],
+   "wall_s_mean": 125.5,
+   "tokens": {
+    "input": 4631,
+    "cache_read": 243840,
+    "output": 27340,
+    "total": 275811
+   },
+   "cost_cny": 0.2377356,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-javascript-food-chain",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "javascript",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "fd5f25c07e3a"
+   ],
+   "wall_s_mean": 38.1,
+   "tokens": {
+    "input": 7471,
+    "cache_read": 101760,
+    "output": 6203,
+    "total": 115434
+   },
+   "cost_cny": 0.0686364,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-javascript-promises",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "javascript",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "c46ee2ea2afc"
+   ],
+   "wall_s_mean": 74.5,
+   "tokens": {
+    "input": 11444,
+    "cache_read": 141568,
+    "output": 11311,
+    "total": 164323
+   },
+   "cost_cny": 0.11903872,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-javascript-resistor-color-trio",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "javascript",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "a6b592043b62"
+   ],
+   "wall_s_mean": 74.2,
+   "tokens": {
+    "input": 28831,
+    "cache_read": 211968,
+    "output": 9237,
+    "total": 250036
+   },
+   "cost_cny": 0.14003672,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-javascript-tournament",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "javascript",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "638db2ffc3fc"
+   ],
+   "wall_s_mean": 52.0,
+   "tokens": {
+    "input": 27154,
+    "cache_read": 202752,
+    "output": 7662,
+    "total": 237568
+   },
+   "cost_cny": 0.12371408,
+   "leak_suspect": true,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-bottle-song",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "a7c31b591a45"
+   ],
+   "wall_s_mean": 31.1,
+   "tokens": {
+    "input": 10343,
+    "cache_read": 89984,
+    "output": 6105,
+    "total": 106432
+   },
+   "cost_cny": 0.07312536,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-dot-dsl",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "5a49ff000c13"
+   ],
+   "wall_s_mean": 58.3,
+   "tokens": {
+    "input": 4110,
+    "cache_read": 196224,
+    "output": 14047,
+    "total": 214381
+   },
+   "cost_cny": 0.12844496,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-grade-school",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "c1ee8737ff2a"
+   ],
+   "wall_s_mean": 23.4,
+   "tokens": {
+    "input": 4521,
+    "cache_read": 55424,
+    "output": 2185,
+    "total": 62130
+   },
+   "cost_cny": 0.02873896,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-grep",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "67631ed1bede"
+   ],
+   "wall_s_mean": 69.5,
+   "tokens": {
+    "input": 2993,
+    "cache_read": 144512,
+    "output": 15581,
+    "total": 163086
+   },
+   "cost_cny": 0.13641448,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-paasio",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b0483c892021"
+   ],
+   "wall_s_mean": 117.4,
+   "tokens": {
+    "input": 5847,
+    "cache_read": 311680,
+    "output": 26092,
+    "total": 343619
+   },
+   "cost_cny": 0.2328972,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-pov",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "4df07b0baac3"
+   ],
+   "wall_s_mean": 50.8,
+   "tokens": {
+    "input": 11615,
+    "cache_read": 103040,
+    "output": 10638,
+    "total": 125293
+   },
+   "cost_cny": 0.1124556,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-react",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b45ba6d11cd6"
+   ],
+   "wall_s_mean": 114.0,
+   "tokens": {
+    "input": 6372,
+    "cache_read": 199424,
+    "output": 19291,
+    "total": 225087
+   },
+   "cost_cny": 0.17504896,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-rest-api",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "7dead1ed9c87"
+   ],
+   "wall_s_mean": 49.9,
+   "tokens": {
+    "input": 8078,
+    "cache_read": 111232,
+    "output": 10823,
+    "total": 130133
+   },
+   "cost_cny": 0.10718928,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-scale-generator",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b83c673839d1"
+   ],
+   "wall_s_mean": 172.2,
+   "tokens": {
+    "input": 10053,
+    "cache_read": 561792,
+    "output": 42682,
+    "total": 614527
+   },
+   "cost_cny": 0.38403368,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-poly-python-variable-length-quantity",
+   "dimension": "编程",
+   "source": "Aider Polyglot (Aider-AI/polyglot-benchmark, 源自 Exercism)",
+   "stratum": "python",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "c0de4f4bf8d2"
+   ],
+   "wall_s_mean": 44.3,
+   "tokens": {
+    "input": 2781,
+    "cache_read": 112128,
+    "output": 9041,
+    "total": 123950
+   },
+   "cost_cny": 0.08237512,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-repo-acl-0",
+   "dimension": "编程",
+   "source": "自建多文件微型工程修 Bug",
+   "stratum": "acl",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d65c515d90cd"
+   ],
+   "wall_s_mean": 61.7,
+   "tokens": {
+    "input": 22087,
+    "cache_read": 120448,
+    "output": 13572,
+    "total": 156107
+   },
+   "cost_cny": 0.15756792,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-repo-cache-0",
+   "dimension": "编程",
+   "source": "自建多文件微型工程修 Bug",
+   "stratum": "cache",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "96ccf87f838b"
+   ],
+   "wall_s_mean": 48.0,
+   "tokens": {
+    "input": 7494,
+    "cache_read": 132992,
+    "output": 9588,
+    "total": 150074
+   },
+   "cost_cny": 0.09701167999999999,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-repo-ledger-0",
+   "dimension": "编程",
+   "source": "自建多文件微型工程修 Bug",
+   "stratum": "ledger",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "438dd3cdcc39"
+   ],
+   "wall_s_mean": 99.6,
+   "tokens": {
+    "input": 12566,
+    "cache_read": 399488,
+    "output": 21883,
+    "total": 433937
+   },
+   "cost_cny": 0.21617552,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-repo-migrate-0",
+   "dimension": "编程",
+   "source": "自建多文件微型工程修 Bug",
+   "stratum": "migrate",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "2c3c8f09b727"
+   ],
+   "wall_s_mean": 95.7,
+   "tokens": {
+    "input": 7913,
+    "cache_read": 285568,
+    "output": 21780,
+    "total": 315261
+   },
+   "cost_cny": 0.20148872,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-repo-query-0",
+   "dimension": "编程",
+   "source": "自建多文件微型工程修 Bug",
+   "stratum": "query",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "9736ec3c8fa9"
+   ],
+   "wall_s_mean": 70.7,
+   "tokens": {
+    "input": 6990,
+    "cache_read": 215040,
+    "output": 11497,
+    "total": 233527
+   },
+   "cost_cny": 0.11455760000000001,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "code-repo-scheduler-0",
+   "dimension": "编程",
+   "source": "自建多文件微型工程修 Bug",
+   "stratum": "scheduler",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "cc970544129d"
+   ],
+   "wall_s_mean": 107.3,
+   "tokens": {
+    "input": 10884,
+    "cache_read": 377984,
+    "output": 21178,
+    "total": 410046
+   },
+   "cost_cny": 0.20631136,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-10359",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "computer science",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "edb79d0cb4a3"
+   ],
+   "wall_s_mean": 8.5,
+   "tokens": {
+    "input": 706,
+    "cache_read": 19840,
+    "output": 441,
+    "total": 20987
+   },
+   "cost_cny": 0.0057336,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-11576",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "engineering",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "3b60131dd3b1"
+   ],
+   "wall_s_mean": 10.9,
+   "tokens": {
+    "input": 808,
+    "cache_read": 20096,
+    "output": 735,
+    "total": 21639
+   },
+   "cost_cny": 0.00829984,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-4128",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "chemistry",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d55520ca7261"
+   ],
+   "wall_s_mean": 29.3,
+   "tokens": {
+    "input": 848,
+    "cache_read": 26240,
+    "output": 6958,
+    "total": 34046
+   },
+   "cost_cny": 0.0584096,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-4936",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "history",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "bc852346515d"
+   ],
+   "wall_s_mean": 15.9,
+   "tokens": {
+    "input": 2884,
+    "cache_read": 18944,
+    "output": 1592,
+    "total": 23420
+   },
+   "cost_cny": 0.01926176,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-7630",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "economics",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "65c440a183fc"
+   ],
+   "wall_s_mean": 9.5,
+   "tokens": {
+    "input": 788,
+    "cache_read": 29952,
+    "output": 244,
+    "total": 30984
+   },
+   "cost_cny": 0.00472608,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-8263",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "math",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "749a6aba8ce5"
+   ],
+   "wall_s_mean": 13.5,
+   "tokens": {
+    "input": 827,
+    "cache_read": 29568,
+    "output": 194,
+    "total": 30589
+   },
+   "cost_cny": 0.0043887200000000005,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "know-mmlupro-9639",
+   "dimension": "知识",
+   "source": "MMLU-Pro (TIGER-Lab/MMLU-Pro, test)",
+   "stratum": "physics",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "5b1625ad19e6"
+   ],
+   "wall_s_mean": 9.6,
+   "tokens": {
+    "input": 622,
+    "cache_read": 19840,
+    "output": 418,
+    "total": 20880
+   },
+   "cost_cny": 0.0053816,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-10-0",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K10",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.875,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "14c63efa6269"
+   ],
+   "wall_s_mean": 27.1,
+   "tokens": {
+    "input": 4738,
+    "cache_read": 56192,
+    "output": 3367,
+    "total": 64297
+   },
+   "cost_cny": 0.03865968,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-12-1",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K12",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "108e46847d88"
+   ],
+   "wall_s_mean": 26.2,
+   "tokens": {
+    "input": 2925,
+    "cache_read": 72192,
+    "output": 3574,
+    "total": 78691
+   },
+   "cost_cny": 0.037329680000000004,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-14-2",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K14",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "cc21f697e150"
+   ],
+   "wall_s_mean": 18.4,
+   "tokens": {
+    "input": 3369,
+    "cache_read": 55808,
+    "output": 2726,
+    "total": 61903
+   },
+   "cost_cny": 0.03077832,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-16-3",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K16",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "88009f7f4090"
+   ],
+   "wall_s_mean": 22.4,
+   "tokens": {
+    "input": 3684,
+    "cache_read": 58112,
+    "output": 3247,
+    "total": 65043
+   },
+   "cost_cny": 0.03566848,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-18-4",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K18",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "931b67242646"
+   ],
+   "wall_s_mean": 24.3,
+   "tokens": {
+    "input": 4726,
+    "cache_read": 46720,
+    "output": 3740,
+    "total": 55186
+   },
+   "cost_cny": 0.0412408,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-20-5",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K20",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "41b38a2d56a6"
+   ],
+   "wall_s_mean": 42.3,
+   "tokens": {
+    "input": 5984,
+    "cache_read": 113792,
+    "output": 5765,
+    "total": 125541
+   },
+   "cost_cny": 0.06263968,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-24-6",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K24",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "c1bd8a1553d9"
+   ],
+   "wall_s_mean": 30.1,
+   "tokens": {
+    "input": 2699,
+    "cache_read": 99456,
+    "output": 3553,
+    "total": 105708
+   },
+   "cost_cny": 0.03780024,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-28-7",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K28",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "ef20d0cf8398"
+   ],
+   "wall_s_mean": 28.1,
+   "tokens": {
+    "input": 7600,
+    "cache_read": 59008,
+    "output": 5531,
+    "total": 72139
+   },
+   "cost_cny": 0.06180832,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-32-100",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K32",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d89ae56ca1ba"
+   ],
+   "wall_s_mean": 34.3,
+   "tokens": {
+    "input": 4801,
+    "cache_read": 84608,
+    "output": 7269,
+    "total": 96678
+   },
+   "cost_cny": 0.07113832,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-36-101",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K36",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "7033462f6ef0"
+   ],
+   "wall_s_mean": 28.1,
+   "tokens": {
+    "input": 5995,
+    "cache_read": 75264,
+    "output": 4594,
+    "total": 85853
+   },
+   "cost_cny": 0.05175256,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-40-102",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K40",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "3f8a5ee95bac"
+   ],
+   "wall_s_mean": 55.6,
+   "tokens": {
+    "input": 9523,
+    "cache_read": 78720,
+    "output": 11912,
+    "total": 100155
+   },
+   "cost_cny": 0.1174908,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-chain-44-103",
+   "dimension": "长任务注意力",
+   "source": "自建长链路多步指令",
+   "stratum": "K44",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "1b5eebce4fee"
+   ],
+   "wall_s_mean": 39.4,
+   "tokens": {
+    "input": 5940,
+    "cache_read": 84608,
+    "output": 6912,
+    "total": 97460
+   },
+   "cost_cny": 0.07056032,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66ebc95f5a08c7b9b35df497",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "easy",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "1ac849f79616"
+   ],
+   "wall_s_mean": 52.7,
+   "tokens": {
+    "input": 15842,
+    "cache_read": 208384,
+    "output": 6474,
+    "total": 230700
+   },
+   "cost_cny": 0.09181136,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66ebd9895a08c7b9b35e0c7c",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "464f6235904d"
+   ],
+   "wall_s_mean": 245.7,
+   "tokens": {
+    "input": 56420,
+    "cache_read": 977152,
+    "output": 46052,
+    "total": 1079624
+   },
+   "cost_cny": 0.52034208,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66ec09ec821e116aacb19620",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d83c9c2f8c47"
+   ],
+   "wall_s_mean": 26.0,
+   "tokens": {
+    "input": 15856,
+    "cache_read": 154624,
+    "output": 2220,
+    "total": 172700
+   },
+   "cost_cny": 0.055656960000000005,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66ec1db2821e116aacb1ad69",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "e73cfc2d4512"
+   ],
+   "wall_s_mean": 49.4,
+   "tokens": {
+    "input": 9789,
+    "cache_read": 182016,
+    "output": 5430,
+    "total": 197235
+   },
+   "cost_cny": 0.07029864,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66ec7ba6821e116aacb1d114",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "aeb3698db937"
+   ],
+   "wall_s_mean": 26.4,
+   "tokens": {
+    "input": 8171,
+    "cache_read": 111232,
+    "output": 1915,
+    "total": 121318
+   },
+   "cost_cny": 0.036111279999999996,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66ece958821e116aacb1df04",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "2dc626b03271"
+   ],
+   "wall_s_mean": 47.3,
+   "tokens": {
+    "input": 16292,
+    "cache_read": 119296,
+    "output": 5920,
+    "total": 141508
+   },
+   "cost_cny": 0.08471584,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66f55729821e116aacb3358b",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "easy",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "6130eac35324"
+   ],
+   "wall_s_mean": 48.5,
+   "tokens": {
+    "input": 7485,
+    "cache_read": 111360,
+    "output": 6884,
+    "total": 125729
+   },
+   "cost_cny": 0.0744964,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66f599ef821e116aacb34099",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "981489a15d6f"
+   ],
+   "wall_s_mean": 24.8,
+   "tokens": {
+    "input": 7894,
+    "cache_read": 76288,
+    "output": 1889,
+    "total": 86071
+   },
+   "cost_cny": 0.03395152,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66f78ecfbb02136c067c2f12",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "easy",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "597384e0e686"
+   ],
+   "wall_s_mean": 20.8,
+   "tokens": {
+    "input": 19217,
+    "cache_read": 81408,
+    "output": 963,
+    "total": 101588
+   },
+   "cost_cny": 0.049394320000000005,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-66f7aa19bb02136c067c327e",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "2e4cbdb053fe"
+   ],
+   "wall_s_mean": 16.4,
+   "tokens": {
+    "input": 13655,
+    "cache_read": 79616,
+    "output": 846,
+    "total": 94117
+   },
+   "cost_cny": 0.03726264,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-671b080abb02136c067d4dde",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "9c8871bfb312"
+   ],
+   "wall_s_mean": 51.1,
+   "tokens": {
+    "input": 6306,
+    "cache_read": 167936,
+    "output": 8452,
+    "total": 182694
+   },
+   "cost_cny": 0.08694544,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-lb2-671b3cabbb02136c067d5252",
+   "dimension": "长任务注意力",
+   "source": "LongBench v2 (zai-org/LongBench-v2, length=short)",
+   "stratum": "hard",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "cea4e39dfa2a"
+   ],
+   "wall_s_mean": 25.8,
+   "tokens": {
+    "input": 6224,
+    "cache_read": 107392,
+    "output": 2268,
+    "total": 115884
+   },
+   "cost_cny": 0.034887680000000004,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-aggr-L-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "aggr-L",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "0a97754a2927"
+   ],
+   "wall_s_mean": 38.4,
+   "tokens": {
+    "input": 9018,
+    "cache_read": 156416,
+    "output": 5654,
+    "total": 171088
+   },
+   "cost_cny": 0.06952464,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-aggr-M-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "aggr-M",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "20cdad718aff"
+   ],
+   "wall_s_mean": 44.5,
+   "tokens": {
+    "input": 6995,
+    "cache_read": 128896,
+    "output": 4789,
+    "total": 140680
+   },
+   "cost_cny": 0.057457839999999996,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-aggr-S-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "aggr-S",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "97defb3009e9"
+   ],
+   "wall_s_mean": 48.9,
+   "tokens": {
+    "input": 15751,
+    "cache_read": 174208,
+    "output": 6848,
+    "total": 196807
+   },
+   "cost_cny": 0.09325432,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-chain-L-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "chain-L",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "357dfe284055"
+   ],
+   "wall_s_mean": 38.7,
+   "tokens": {
+    "input": 4969,
+    "cache_read": 121728,
+    "output": 4836,
+    "total": 131533
+   },
+   "cost_cny": 0.05349512,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-chain-M-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "chain-M",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "cb943d53c3b0"
+   ],
+   "wall_s_mean": 25.7,
+   "tokens": {
+    "input": 5079,
+    "cache_read": 113792,
+    "output": 2255,
+    "total": 121126
+   },
+   "cost_cny": 0.03274968,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-chain-S-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "chain-S",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "2f89c477631b"
+   ],
+   "wall_s_mean": 35.1,
+   "tokens": {
+    "input": 11489,
+    "cache_read": 126080,
+    "output": 2164,
+    "total": 139733
+   },
+   "cost_cny": 0.045333200000000004,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-single-L-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "single-L",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "3a0676189ed5"
+   ],
+   "wall_s_mean": 22.0,
+   "tokens": {
+    "input": 2667,
+    "cache_read": 67200,
+    "output": 1277,
+    "total": 71144
+   },
+   "cost_cny": 0.018237999999999997,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-single-M-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "single-M",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "60f090fcc62c"
+   ],
+   "wall_s_mean": 19.7,
+   "tokens": {
+    "input": 4290,
+    "cache_read": 65408,
+    "output": 916,
+    "total": 70614
+   },
+   "cost_cny": 0.01852432,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "long-needle-single-S-0",
+   "dimension": "长任务注意力",
+   "source": "自建 RULER 式仓库检索",
+   "stratum": "single-S",
+   "in_hardcore43": true,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b41392a241a9"
+   ],
+   "wall_s_mean": 14.1,
+   "tokens": {
+    "input": 2312,
+    "cache_read": 42240,
+    "output": 733,
+    "total": 45285
+   },
+   "cost_cny": 0.0121776,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-budget-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_budget",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "e59a2bde4c24"
+   ],
+   "wall_s_mean": 42.6,
+   "tokens": {
+    "input": 6200,
+    "cache_read": 100480,
+    "output": 6885,
+    "total": 113565
+   },
+   "cost_cny": 0.0714992,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-calendar-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_calendar",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "ccf43accd2d5"
+   ],
+   "wall_s_mean": 13.4,
+   "tokens": {
+    "input": 2315,
+    "cache_read": 44288,
+    "output": 1381,
+    "total": 47984
+   },
+   "cost_cny": 0.01744952,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-config-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_config",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "a2b5dab74073"
+   ],
+   "wall_s_mean": 18.7,
+   "tokens": {
+    "input": 1373,
+    "cache_read": 62848,
+    "output": 1223,
+    "total": 65444
+   },
+   "cost_cny": 0.015043919999999999,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-dedupe-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_dedupe",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "280ca59e204b"
+   ],
+   "wall_s_mean": 25.3,
+   "tokens": {
+    "input": 3231,
+    "cache_read": 72320,
+    "output": 3526,
+    "total": 79077
+   },
+   "cost_cny": 0.0375628,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-invoices-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_invoices",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "976ee4b05ee7"
+   ],
+   "wall_s_mean": 54.1,
+   "tokens": {
+    "input": 10565,
+    "cache_read": 127360,
+    "output": 9901,
+    "total": 147826
+   },
+   "cost_cny": 0.1054324,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-logs-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_logs",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "4f4ba5354ac0"
+   ],
+   "wall_s_mean": 33.6,
+   "tokens": {
+    "input": 6348,
+    "cache_read": 134912,
+    "output": 4683,
+    "total": 145943
+   },
+   "cost_cny": 0.05555648,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-minutes-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_minutes",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b99e3afa9327"
+   ],
+   "wall_s_mean": 37.4,
+   "tokens": {
+    "input": 16944,
+    "cache_read": 93824,
+    "output": 4731,
+    "total": 115499
+   },
+   "cost_cny": 0.07548896,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-organize-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_organize",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "29bc968b4f90"
+   ],
+   "wall_s_mean": 24.6,
+   "tokens": {
+    "input": 6762,
+    "cache_read": 57088,
+    "output": 3773,
+    "total": 67623
+   },
+   "cost_cny": 0.045991519999999994,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-region-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_region",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "daa4b757920c"
+   ],
+   "wall_s_mean": 20.4,
+   "tokens": {
+    "input": 4748,
+    "cache_read": 52096,
+    "output": 1636,
+    "total": 58480
+   },
+   "cost_cny": 0.02466784,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-self-units-0",
+   "dimension": "日常办公",
+   "source": "自建办公文件任务",
+   "stratum": "o_units",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "c3170a0f4313"
+   ],
+   "wall_s_mean": 19.7,
+   "tokens": {
+    "input": 2280,
+    "cache_read": 55808,
+    "output": 1628,
+    "total": 59716
+   },
+   "cost_cny": 0.019816320000000002,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-105-24",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Sheet-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "331ab30dfa52"
+   ],
+   "wall_s_mean": 61.2,
+   "tokens": {
+    "input": 20248,
+    "cache_read": 238080,
+    "output": 8760,
+    "total": 267088
+   },
+   "cost_cny": 0.1200992,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-33722",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "5125463aa969"
+   ],
+   "wall_s_mean": 106.3,
+   "tokens": {
+    "input": 5477,
+    "cache_read": 193920,
+    "output": 15495,
+    "total": 214892
+   },
+   "cost_cny": 0.1426708,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-374-31",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Sheet-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "df6523a07ad4"
+   ],
+   "wall_s_mean": 33.8,
+   "tokens": {
+    "input": 3438,
+    "cache_read": 102400,
+    "output": 4292,
+    "total": 110130
+   },
+   "cost_cny": 0.045308,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-37462",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 0,
+   "n_pass": 0,
+   "p_hat": null,
+   "mean_frac": null,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": true,
+   "grader_error_detail": {
+    "grader_error": "ParseError('not well-formed (invalid token): line 2, column 2214')"
+   },
+   "rids": [
+    "54faed5e9c5b"
+   ],
+   "wall_s_mean": 130.0,
+   "tokens": {
+    "input": 42543,
+    "cache_read": 773376,
+    "output": 22542,
+    "total": 838461
+   },
+   "cost_cny": 0.29635703999999996,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-39432",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "6495c0b9e092"
+   ],
+   "wall_s_mean": 60.1,
+   "tokens": {
+    "input": 6815,
+    "cache_read": 178048,
+    "output": 8222,
+    "total": 193085
+   },
+   "cost_cny": 0.08652792000000001,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-41-47",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Sheet-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "9277d29c70a3"
+   ],
+   "wall_s_mean": 143.7,
+   "tokens": {
+    "input": 22856,
+    "cache_read": 575616,
+    "output": 28808,
+    "total": 627280
+   },
+   "cost_cny": 0.29920064,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-414-20",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Sheet-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b588a92345fc"
+   ],
+   "wall_s_mean": 34.4,
+   "tokens": {
+    "input": 4333,
+    "cache_read": 99968,
+    "output": 3727,
+    "total": 108028
+   },
+   "cost_cny": 0.04248072,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-47766",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "3efd5bcb6338"
+   ],
+   "wall_s_mean": 118.7,
+   "tokens": {
+    "input": 24467,
+    "cache_read": 579584,
+    "output": 23187,
+    "total": 627238
+   },
+   "cost_cny": 0.25761336,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-50486",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 0,
+   "p_hat": 0.0,
+   "mean_frac": 0.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "2df0ffecc835"
+   ],
+   "wall_s_mean": 41.0,
+   "tokens": {
+    "input": 5554,
+    "cache_read": 132736,
+    "output": 4310,
+    "total": 142600
+   },
+   "cost_cny": 0.050897439999999995,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-50916",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "b70ba0c1cfd9"
+   ],
+   "wall_s_mean": 92.7,
+   "tokens": {
+    "input": 10851,
+    "cache_read": 258176,
+    "output": 11055,
+    "total": 280082
+   },
+   "cost_cny": 0.12046904,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-50971",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "0f5940d4688f"
+   ],
+   "wall_s_mean": 70.3,
+   "tokens": {
+    "input": 7312,
+    "cache_read": 209920,
+    "output": 13391,
+    "total": 230623
+   },
+   "cost_cny": 0.1301488,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-53383",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "6d3f46898031"
+   ],
+   "wall_s_mean": 52.7,
+   "tokens": {
+    "input": 7825,
+    "cache_read": 156672,
+    "output": 6906,
+    "total": 171403
+   },
+   "cost_cny": 0.07716487999999999,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-55085",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "0b475bf63dd5"
+   ],
+   "wall_s_mean": 80.2,
+   "tokens": {
+    "input": 19497,
+    "cache_read": 282752,
+    "output": 13906,
+    "total": 316155
+   },
+   "cost_cny": 0.16155208,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-58109",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Cell-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "cb49f1e2beaa"
+   ],
+   "wall_s_mean": 63.8,
+   "tokens": {
+    "input": 9429,
+    "cache_read": 220160,
+    "output": 10895,
+    "total": 240484
+   },
+   "cost_cny": 0.1148244,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "office-ssb-585-41",
+   "dimension": "日常办公",
+   "source": "SpreadsheetBench Verified-400 (KAKA22/SpreadsheetBench)",
+   "stratum": "Sheet-Level Manipulation",
+   "in_hardcore43": false,
+   "in_clean27": false,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "fc8221774e4d"
+   ],
+   "wall_s_mean": 38.7,
+   "tokens": {
+    "input": 3148,
+    "cache_read": 100352,
+    "output": 5339,
+    "total": 108839
+   },
+   "cost_cny": 0.05302208,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "pipe-batch-cfgdiff-0",
+   "dimension": "日常办公",
+   "source": "自建批量文件管线任务",
+   "stratum": "cfgdiff",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "e30090f23f48"
+   ],
+   "wall_s_mean": 41.5,
+   "tokens": {
+    "input": 3116,
+    "cache_read": 116224,
+    "output": 5741,
+    "total": 125081
+   },
+   "cost_cny": 0.05680895999999999,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "pipe-batch-codeindex-0",
+   "dimension": "日常办公",
+   "source": "自建批量文件管线任务",
+   "stratum": "codeindex",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "d4642e585362"
+   ],
+   "wall_s_mean": 63.0,
+   "tokens": {
+    "input": 4102,
+    "cache_read": 162560,
+    "output": 8067,
+    "total": 174729
+   },
+   "cost_cny": 0.07924239999999999,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "pipe-batch-logagg-0",
+   "dimension": "日常办公",
+   "source": "自建批量文件管线任务",
+   "stratum": "logagg",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "f55bc3e1ea0a"
+   ],
+   "wall_s_mean": 37.4,
+   "tokens": {
+    "input": 5522,
+    "cache_read": 91008,
+    "output": 5344,
+    "total": 101874
+   },
+   "cost_cny": 0.05743632,
+   "leak_suspect": false,
+   "unverified": false
+  },
+  {
+   "task_id": "pipe-batch-reconcile-0",
+   "dimension": "日常办公",
+   "source": "自建批量文件管线任务",
+   "stratum": "reconcile",
+   "in_hardcore43": true,
+   "in_clean27": true,
+   "n_cells": 1,
+   "n_scored": 1,
+   "n_pass": 1,
+   "p_hat": 1.0,
+   "mean_frac": 1.0,
+   "statuses": [
+    "ok"
+   ],
+   "grader_error": false,
+   "grader_error_detail": null,
+   "rids": [
+    "71138937bfcc"
+   ],
+   "wall_s_mean": 32.5,
+   "tokens": {
+    "input": 2335,
+    "cache_read": 99456,
+    "output": 4088,
+    "total": 105879
+   },
+   "cost_cny": 0.04135224,
+   "leak_suspect": false,
+   "unverified": false
+  }
+ ],
+ "integrity": {
+  "duplicate_cells": 0,
+  "n_unique_tasks": 113,
+  "leak_suspect_cells": 1,
+  "unverified_cells": 0,
+  "resampled_cells": 0
+ }
+}
