@@ -5,7 +5,7 @@
     "lib/acceptance.js": "54185c9d275aeffa62602418fee0c54415b0d120cf9d1f15e663e57ffefeb1ea",
     "lib/alias-plugin.js": "82ee57d5db82410eb3ef8e7072b5a1861a69c74ac5e3fa5515a537ec62676ce7",
     "lib/bg-job-guard.js": "aa81c16046e48636ccccb3bf890b26193366aea3ef315a8a78ea152232e44add",
-    "lib/bundle.js": "6e097efb4926b077776c881e5ea820ee6fbc842d1c564e04b08de5839d23410b",
+    "lib/bundle.js": "64eebbaa09617891410f482a574091c19e50a3a7cdd3e9a1ff0bd3e85c151688",
     "lib/client.js": "ba37074501ce99bd9280413bcbdf2d75e3dd64eff0dc1cf7f792bdfe95758bdc",
     "lib/compaction-config.js": "d707c7d0472e0329aa7d356dbbd31ca512144b433f714507b7d22346afcae36d",
     "lib/composition-check.js": "f1d00415ac6216a7bf1f83dc94fde45202a01ea4841c6e79b656d33ca6253553",
