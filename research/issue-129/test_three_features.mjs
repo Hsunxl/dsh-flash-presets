@@ -46,10 +46,11 @@ await test("slims pwsh description & description-param when fl_bash is present, 
   };
   const res = pwshSlimMod.installPwshSlim(ctx, { platform: "win32" });
   assert.equal(res.installed, true);
-  assert.equal(pwshDef.description, pwshSlimMod.SLIM_PWSH_DESCRIPTION);
-  assert.equal(pwshDef.parameters.properties.description.description, pwshSlimMod.SLIM_PWSH_DESC_PARAM);
-  assert.ok(!pwshDef.parameters.properties.description.description.includes('"ls"'));
-  assert.ok(!pwshDef.parameters.properties.description.description.includes('"git status"'));
+  assert.equal(pwshDef.description, pwshSlimMod.PWSH_ROUTING_NOTE + "\n\n" + origDesc);
+  assert.ok(pwshDef.description.includes(origDesc), "宿主原文（含安全/沙箱契约）必须原样保留");
+  assert.equal(pwshDef.parameters.properties.description.description, origParam, "参数 schema 不改动");
+  assert.ok(pwshSlimMod.PWSH_ROUTING_NOTE.includes("fl_bash"), "路由声明点名 fl_bash");
+  assert.ok(pwshSlimMod.PWSH_ROUTING_NOTE.includes("WMI/CIM") && pwshSlimMod.PWSH_ROUTING_NOTE.includes("ConstrainedLanguage"), "按沙箱实况校正能力边界");
   for (const d of disposes) d();
   assert.equal(pwshDef.description, origDesc);
   assert.equal(pwshDef.parameters.properties.description.description, origParam);

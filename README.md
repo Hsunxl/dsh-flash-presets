@@ -24,7 +24,7 @@
 | 文件 | 改动 | 做了什么 |
 |---|---|---|
 | `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 | `run_in_background` 对接 `ctx.jobs`、5 分钟前台红线、环形输出缓冲、400ms 管道排空兜底 |
-| `lib/pwsh-slim.js` | 新增 9.8KB | 检测到 `fl_bash` 共存时运行期收窄 `pwsh.description`，移除 `ls`/`git status` 示例，卸载自动还原 |
+| `lib/pwsh-slim.js` | 新增 | 检测到 `fl_bash` 共存时在 `pwsh.description` 前**追加**路由声明（宿主原文与全部安全/沙箱契约保持不动，按 ACL 沙箱实况标注 WMI/CIM 与只读模式 COM/.NET 的边界），卸载自动还原 |
 | `lib/bg-job-guard.js` | 新增 12.2KB | `agent/pre-step` 缓存友好尾部提醒 + `agent/turn-stopping` 熔断门禁（maxRounds 2） |
 | `lib/core.js` · `lib/bundle.js` | +9 / +28 | 挂载上述两个模块 |
 | `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | 待命池后台支持 |

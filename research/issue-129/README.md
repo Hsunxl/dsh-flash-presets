@@ -52,7 +52,7 @@
 |---|---|---|
 | `lib/fl-bash.js` | +311 | `run_in_background` 参数、5 分钟前台红线、`startBackgroundFlashSh`、环形输出缓冲、400ms 管道排空兜底 |
 | `plugins/flash-sh/lib/index.js` | +311 | 同上（与 `fl-bash.js` 同步副本） |
-| `lib/pwsh-slim.js` | 新增 9.8KB | 检测到 `fl_bash` 共存时运行期收窄 `pwsh.description`，移除 `ls`/`git status` 示例；卸载自动还原 |
+| `lib/pwsh-slim.js` | 新增 | 检测到 `fl_bash` 共存时在 `pwsh.description` 前追加路由声明（2026-12-15 修订：原为整段替换描述并移除示例，现改为增量声明、保留宿主安全契约、按沙箱实况标注能力边界）；卸载自动还原 |
 | `lib/bg-job-guard.js` | 新增 12.2KB | `agent/pre-step` 缓存友好尾部提醒 + `agent/turn-stopping` 熔断门禁（maxRounds 2） |
 | `lib/core.js` | +9 | 挂载 `installPwshSlim` |
 | `lib/bundle.js` | +28 | 挂载 `bg-job-guard` |
@@ -93,7 +93,7 @@ node research/issue-129/test_three_features.mjs
 
 | 组 | 测试项 | 本分支 | 完整快照 |
 |---|---|---|---|
-| 1. `pwsh-slim` | 共存时收窄描述与参数示例，dispose 还原 | ✅ | ✅ |
+| 1. `pwsh-slim` | 共存时前置路由声明（不改宿主原文），dispose 还原 | ✅ | ✅ |
 | | 无 `fl_bash` 时不动 `pwsh` | ✅ | ✅ |
 | | 尊重 `DSH_FLASH_PRESETS_PWSH_SLIM=0` | ✅ | ✅ |
 | 2. `fl_bash` 后台 | 真实 `flash-sh.exe` 完成并流式输出 stdout/stderr、渲染 jobId | ✅ | ✅ |

@@ -25,7 +25,7 @@ The problem is not in the prompt — it's in the **tool surface and lifecycle**.
 | File | Change | What it does |
 |---|---|---|
 | `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 | `run_in_background` wired to `ctx.jobs`, 5-minute foreground red line, ring output buffer, 400 ms pipe-drain fallback |
-| `lib/pwsh-slim.js` | new, 9.8 KB | Narrows `pwsh.description` at runtime when `fl_bash` coexists; removes `ls`/`git status` examples; restores on dispose |
+| `lib/pwsh-slim.js` | new | **Prepends** a routing note to `pwsh.description` when `fl_bash` coexists (host text and every safety/sandbox contract kept intact; WMI/CIM and read-only COM/.NET limits stated per the ACL sandbox facts); restores on dispose |
 | `lib/bg-job-guard.js` | new, 12.2 KB | Cache-friendly tail reminder on `agent/pre-step` + circuit-breaker gate on `agent/turn-stopping` (maxRounds 2) |
 | `lib/core.js` · `lib/bundle.js` | +9 / +28 | Mount the two modules above |
 | `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | Standby-pool background support |
