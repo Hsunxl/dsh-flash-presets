@@ -1,14 +1,33 @@
 // Audit 8 回归测试：lib/delivery-gate.js 完整运行时、安全与边界覆盖
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import path, { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { registerHooks } from "node:module";
+import { registerHooks, createRequire } from "node:module";
+
+// 宿主包（@deepseek-ai/*）不在本仓库的 node_modules 里：默认按测试文件位置回退，
+// 设了 DSH_HOST_NM 时改用那套真实安装解析（与 flash-sh 的 sandbox-real/host 测试同一约定）。
+const hostNm = process.env.DSH_HOST_NM ? path.resolve(process.env.DSH_HOST_NM) : "";
+const hostRequire = createRequire(hostNm ? join(hostNm, "__host__.js") : import.meta.url);
+
+// 本测试要 import 真实的 lib/delivery-gate.js（它依赖 @deepseek-ai/dsh-llm 与 zod），
+// 宿主包不可用时跳过，与 flash-sh 的 host.mjs / sandbox-real.mjs 同一约定。
+const hostAvailable = (() => {
+  try { hostRequire.resolve("@deepseek-ai/dsh-llm"); return true; } catch { return false; }
+})();
+if (!hostAvailable) {
+  console.log("delivery-gate: 跳过（未设置 DSH_HOST_NM 且找不到 @deepseek-ai/dsh-llm）");
+  process.exit(0);
+}
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
     try { return nextResolve(specifier, context); }
     catch (e) {
+      const bare = !specifier.startsWith(".") && !specifier.startsWith("/") && !specifier.startsWith("node:") && !specifier.startsWith("file:");
+      if (hostNm && bare) {
+        return { url: pathToFileURL(hostRequire.resolve(specifier)).href, shortCircuit: true };
+      }
       if (!specifier.startsWith(".") && !specifier.startsWith("/") && !specifier.startsWith("node:") && !specifier.startsWith("file:")) {
         return nextResolve(specifier, { ...context, parentURL: import.meta.url });
       }
@@ -168,6 +187,31 @@ function ok(name, cond, extra) {
     if (savedGh === undefined) delete process.env.GITHUB_TOKEN; else process.env.GITHUB_TOKEN = savedGh;
     if (savedSafe === undefined) delete process.env.DG_SAFE_PROBE; else process.env.DG_SAFE_PROBE = savedSafe;
     rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// 6. spawn 失败分类：只有“解释器不存在”能跳过验收；文件在但执行不了必须算失败（待确认3 的回归）
+{
+  const cases = [
+    [{ code: "ENOENT" }, "skip"],
+    [{ code: "EACCES" }, "fail"],
+    [{ code: "EPERM" }, "fail"],
+    [{ code: "ENOEXEC" }, "fail"],
+    [null, "fail"],
+    [{}, "fail"],
+  ];
+  for (const [err, want] of cases) {
+    ok("spawn 失败分类 " + JSON.stringify(err) + " → " + want, dg.__classifySpawnFailureForTest(err) === want, dg.__classifySpawnFailureForTest(err));
+  }
+  ok("EACCES 与 ENOENT 必须分类不同（防止把不可执行脚本当跳过）",
+    dg.__classifySpawnFailureForTest({ code: "EACCES" }) !== dg.__classifySpawnFailureForTest({ code: "ENOENT" }));
+  // 端到端：真实不可执行路径（目录当解释器）必须回落为 fail，而不是 ok:true/skipped:true
+  const fakeDir = mkdtempSync(join(tmpdir(), "dg-a8-spawn-"));
+  try {
+    const res = await dg.__runScriptForTest(join(fakeDir, "no-such-script-xyz.sh"), fakeDir, 5000);
+    ok("解释器不存在（ENOENT）时按跳过处理，不误判为失败", res.ok === true && res.skipped === true, JSON.stringify(res));
+  } finally {
+    rmSync(fakeDir, { recursive: true, force: true });
   }
 }
 

@@ -19,6 +19,8 @@
 - `host.mjs`：**全部通过**（含 F-001 修好的 oneOf 断言）。
 - `real-dsh.sh`：**14/14 通过**（真实 DSH 安装：tgz add、dump-config、dump-config-schema、探针启动、`ctx.tools.execute` 执行 probe-42）。
 - `sandbox-real.mjs`：**53/53 通过**；启动延迟：沙箱待命中位 27 ms / p90 29 ms，直启沙箱 362 ms / p90 382 ms，不沙箱直启 78 ms（15 次采样）。
+- `delivery-gate` spawn 失败分类：**27 项通过**（ENOENT→跳过验收，EACCES/EPERM/ENOEXEC→失败）。
+- `tool-concurrency`：**17/17 通过**，且已随本轮改动接入 `npm run verify`（此前不在任何闸门里）。
 
 ## 待补的一次性证据
 

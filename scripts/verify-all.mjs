@@ -26,7 +26,7 @@ const run = (label, cmd, args, env) => {
   return ok;
 };
 
-// 1) 权威闸门（20 个检查串联：兼容闸门 / sync-lib / sync-fl-bash / compose-bundle-patch / verify-fl-bash-release --offline / 核心行 / 会话兼容 / YAML / 结构 / 文本审计 / 基准防泄漏 / 版本 / 基准表 / bash3.2 / ps1 / checksums / fl-bash 对抗 / 沙箱 / 沙箱待命池 / 单元测试）
+// 1) 权威闸门（22 个检查串联：兼容闸门 / sync-lib / sync-fl-bash / compose-bundle-patch / verify-fl-bash-release --offline / 核心行 / 会话兼容 / YAML / 结构 / 文本审计 / 基准防泄漏 / 版本 / 基准表 / bash3.2 / ps1 / checksums / fl-bash 对抗 / 沙箱 / 沙箱待命池 / plan-mode 并发标记 / 交付门 / 单元测试）
 run("npm run verify", NPM_BIN, ["run", "verify"]);
 
 // 1b) fl-bash 单元测试、安全对抗与沙箱回归：verify 链已含；这里单独再跑，便于 verify 早退时定位
