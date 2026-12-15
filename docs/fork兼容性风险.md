@@ -10,8 +10,8 @@
 - **上游不设宿主上限**：`package.json:26-30` 只写 `engines.dsh: ">=0.2.1-rc.5"`；宿主 `dsh-app-boot/lib/index.js:1426-1440` 在存在 `engines.dsh` 时只检查它（忽略对等依赖下限），`:1423-1450` 的 prerelease 规则也放行。新 DSH 不会在安装期被拦下，兼容风险表现为运行期行为变化。
 - **本 fork 的改动面**（相对 `cd0f698`，排除 `research/`、`docs/`、`README*`、`upstream/`）：
   - 新增：`lib/pwsh-slim.js`（185 行）、`lib/bg-job-guard.js`（282 行）
-  - 修改：`lib/core.js`、`lib/bundle.js`、`lib/fl-bash.js` 与 `plugins/flash-sh/lib/index.js`（各 4151 行，互为生成副本）、`lib/fl-bash/standby.js` 与 `plugins/flash-sh/lib/fl-bash/standby.js`（各 948 行，互为生成副本）、`cordis.patch.yml`、`presets/flash-lean-ptc-v3.patch.yml`、`presets/flash-lean-ptc-v3-balance.patch.yml`、`scripts/verify-presets.mjs`（仅忽略扩展名加 `miora`）、`package-checksums.json`、`.gitignore`（加 `.workbuddy/`）
-  - 未列入声明改动面：仓库根新增的二进制 `澄清补跑与重跑问题.miora`（diff 中 601 字节；见 D 类）
+  - 修改：`lib/core.js`、`lib/bundle.js`、`lib/fl-bash.js` 与 `plugins/flash-sh/lib/index.js`（各 4151 行，互为生成副本）、`lib/fl-bash/standby.js` 与 `plugins/flash-sh/lib/fl-bash/standby.js`（各 948 行，互为生成副本）、`cordis.patch.yml`、`presets/flash-lean-ptc-v3.patch.yml`、`presets/flash-lean-ptc-v3-balance.patch.yml`、`package-checksums.json`、`.gitignore`（加 `.workbuddy/`）
+  - 仓库根误入的二进制 `澄清补跑与重跑问题.miora`（601 字节）已移出仓库；`scripts/verify-presets.mjs` 的忽略扩展名不再含 `miora`，`research/issue-129/charts/*.miora` 改由 `.gitattributes` 的 `*.miora -text` 声明为二进制
 - **证据等级**：
   - **源码核对**：直接读到宿主 0.3.0-rc.2 对应符号/行，或本 fork 的实现行；只证明「当前是这样写的」。
   - **静态推断**：由源码形状推演出的失效模式、时序或兼容性后果；未在真实宿主上运行验证。
@@ -93,7 +93,7 @@ node "$HOST_PKG/lib/bin.js" --version   # 实际运行的宿主；本机为 0.3.
 2. **仓库自检**：`npm run verify`（或按需单跑 `node scripts/verify-core.mjs`、`node scripts/lint-presets.mjs`、`node scripts/verify-yaml.mjs`、`node scripts/verify-presets.mjs --repo-only`、`node scripts/guard-bench-leak.mjs`）。2026-12-15 补跑整链 EXIT=0；注意它不触真实 DSH 宿主契约。
 3. **宿主侧核对**：`node scripts/verify-runtime.mjs`（需要 PATH 上为目标 `dsh`；按脚本约定退出码 2 表示跳过）；`dsh --profile <p> --dump-config` 后 `grep -c "id: preset-"` 期望 7（0.3.0-rc.x 内置 5 + 本包 2；更老宿主内置 4 时为 6）；`grep -c "^- id: flash-presets$"` 与 `grep -c "^- id: fl-bash$"` 各 1（见 `docs/版本与兼容性.md:62`）；再核对 26 个宿主包（27 个插件名，其中一个是 `@deepseek-ai/dsh-plugin-manager/tools` 子路径导出）都在宿主 `node_modules/@deepseek-ai` 下。
 4. **预设加载失败时**：检查宿主 Config 是否收紧（`dsh-tool-fs-search` 的 `sampleOverCapGlobResults` 必填布尔、`dsh-compaction-basic` 的 `thresholdRatio` / `retainTokens` / `auto`、`dsh-compaction-tool-result-pruner` 的三个键、`dsh-tool-skill.catalogDescriptionMaxLength`、`dsh-tool-subagent` 已移除旧键）；再看 `cordis.patch.yml:344-347` 的 `!!js` 依赖的 loader 内部 store（`loader.store.include.subtree.store`）是否还在。表达式静默回默认时，核对生效的 compaction 阈值日志行 `compaction=...(auto=...,ratio=...,retain=...,src=...)`。
-5. **发布 / 升级前卫生**：`git status --short` 确认只带入目标文件（`.workbuddy/` 已忽略；根 `澄清补跑与重跑问题.miora` 是 diff 里非声明改动面的二进制，被 `scripts/verify-presets.mjs:164` 的忽略扩展名跳过）；手改过安装目录时用 `node scripts/doctor.mjs --backup-local-edits` 备份；`node scripts/verify-presets.mjs --repo-only` 查 EOL。
+5. **发布 / 升级前卫生**：`git status --short` 确认只带入目标文件（`.workbuddy/` 已忽略）；手改过安装目录时用 `node scripts/doctor.mjs --backup-local-edits` 备份；`node scripts/verify-presets.mjs --repo-only` 查 EOL。
 
 ### E. 宿主已声明的弃用 / 迁移痕迹
 
@@ -128,7 +128,7 @@ E 类 5 步：
 7. **plan 模式时序**：`planMode.loggedActive` 只读已提交状态，不含 pending intent（`dsh-plan-mode/lib/index.js:377-379`）；「刚提交计划、投影尚未提交」的窗口是否会误触发 Stop 门禁未验证（静态推断）。
 8. **PTC 下的可见性**：`agents.list()` 在预设/子 agent 作用域的实际返回、`tools.get(name, undefined)` 在 PTC 根下的返回值（`selectRoot(undefined)` 行为）未实测；若都取不到 `pwsh`，pwsh-slim 会完全不生效且无日志。
 9. **宿主重注册时序**：`dsh-tool-pwsh:764-777` 在 jobs 到达时重新 `register` 新定义对象；`agent/created` / `tools/change` 与重注册谁先谁后、首轮是否会缺精简描述未实测。
-10. **根目录 `.miora` 二进制**（`澄清补跑与重跑问题.miora`，601 字节）在 diff 中但不在声明改动面；`scripts/verify-presets.mjs` 已忽略其后缀。是否保留由主分支/上游决定，本文不处理。
+10. **根目录 `.miora` 二进制**（`澄清补跑与重跑问题.miora`，601 字节）已移出仓库，`scripts/verify-presets.mjs` 的忽略扩展名同步回退；`research/issue-129/charts/*.miora` 是图表源文件，保留并在 `.gitattributes` 标为 `-text`。
 11. **`tools/change` 的覆盖限制**：宿主只在注册贡献时同步 emit，included registry 之后的增删不会触发（`catalog:7184-7189`）；若我们改回只靠事件、去掉轮询，会漏掉后续变化。
 
 ## 4. 附录：本次只读核对记录（2026-12-15）
