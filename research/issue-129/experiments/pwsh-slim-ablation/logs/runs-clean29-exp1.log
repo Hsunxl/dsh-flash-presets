@@ -1,0 +1,413 @@
+[2026-12-16 01:12:47] ===== 实验 1：clean27 (27题×3遍×8臂 = 648 次, 6 并发槽) =====
+计划 24 组槽（共 24 个臂×遍）× 27 题；全局并发上限 6
+ ✔ 上游健康闸门通过（连续 3 次 2xx）
+[amp-000 r0] long-chain-32-100                        ·     33s ok
+[amp-000 r2] pipe-batch-cfgdiff-0                     ·     27s ok
+[amp-000 r1] pipe-batch-cfgdiff-0                     ·     36s ok
+[amp-000 r1] code-repo-query-0                        ·     45s ok
+[amp-000 r2] pipe-batch-codeindex-0                   ·     43s ok
+[amp-000 r0] code-repo-cache-0                        ·     79s ok
+已启动 48 个并行槽：amp-000 重复[0] 片14；amp-000 重复[0] 片13；amp-000 重复[1] 片14；amp-000 重复[1] 片13；amp-000 重复[2] 片14；amp-000 重复[2] 片13；amp-100 重复[0] 片14；amp-100 重复[0] 片13；amp-100 重复[1] 片14；amp-100 重复[1] 片13；amp-100 重复[2] 片14；amp-100 重复[2] 片13；amp-010 重复[0] 片14；amp-010 重复[0] 片13；amp-010 重复[1] 片14；amp-010 重复[1] 片13；amp-010 重复[2] 片14；amp-010 重复[2] 片13；amp-001 重复[0] 片14；amp-001 重复[0] 片13；amp-001 重复[1] 片14；amp-001 重复[1] 片13；amp-001 重复[2] 片14；amp-001 重复[2] 片13；amp-110 重复[0] 片14；amp-110 重复[0] 片13；amp-110 重复[1] 片14；amp-110 重复[1] 片13；amp-110 重复[2] 片14；amp-110 重复[2] 片13；amp-101 重复[0] 片14；amp-101 重复[0] 片13；amp-101 重复[1] 片14；amp-101 重复[1] 片13；amp-101 重复[2] 片14；amp-101 重复[2] 片13；amp-011 重复[0] 片14；amp-011 重复[0] 片13；amp-011 重复[1] 片14；amp-011 重复[1] 片13；amp-011 重复[2] 片14；amp-011 重复[2] 片13；amp-111 重复[0] 片14；amp-111 重复[0] 片13；amp-111 重复[1] 片14；amp-111 重复[1] 片13；amp-111 重复[2] 片14；amp-111 重复[2] 片13。Ctrl+C 可中断，重跑同一命令即续跑（slot_shards=2）。
+[amp-100 r1] code-poly-python-bottle-song             ·     49s ok
+[amp-001 r0] code-lcb-abc389_e                        ·     78s ok
+[amp-100 r0] code-lcb-abc389_e                        ·     90s ok
+[amp-000 r1] office-self-invoices-0                   ·     80s ok
+[amp-000 r0] code-repo-ledger-0                       ·    106s ok
+[amp-001 r0] office-self-invoices-0                   ·     33s ok
+[amp-000 r1] long-chain-32-100                        ·     34s ok
+[amp-010 r1] code-repo-acl-0                          ·     52s ok
+[amp-010 r0] code-lcb-abc389_e                        ·     98s ok
+[amp-000 r2] code-lcb-abc389_e                        ·    125s ok
+[amp-100 r2] code-poly-javascript-connect             ·     87s ok
+[amp-000 r0] long-needle-chain-M-0                    ·     41s ok
+[amp-000 r1] pipe-batch-codeindex-0                   ·     47s ok
+[amp-001 r0] pipe-batch-reconcile-0                   ·     38s ok
+[amp-101 r0] pipe-batch-cfgdiff-0                     ·     29s ok
+[amp-010 r0] office-self-invoices-0                   ·     35s ok
+[amp-110 r1] pipe-batch-codeindex-0                   ·     58s ok
+[amp-010 r0] pipe-batch-reconcile-0                   ·     26s ok
+[amp-001 r2] office-ssb-33722                         ·    148s ok
+[amp-000 r2] code-repo-ledger-0                       ·     62s ok
+[amp-001 r2] office-ssb-37462                         ·    123s ok
+[amp-001 r0] code-repo-query-0                        ·     55s ok
+[amp-001 r2] know-mmlupro-11576                       ·     11s ok
+[amp-101 r1] know-mmlupro-10359                       ·     10s ok
+[amp-110 r1] long-needle-chain-M-0                    ·     32s ok
+[amp-011 r2] code-poly-python-dot-dsl                 ·     63s ok
+[amp-010 r1] code-repo-query-0                        ·     60s ok
+[amp-000 r1] long-needle-chain-M-0                    ·     46s ok
+[amp-001 r2] know-mmlupro-10359                       ·     12s ok
+[amp-000 r0] code-poly-javascript-connect             ·    138s ok
+[amp-011 r2] code-lcb-3737                            ·     27s ok
+[amp-100 r0] office-self-invoices-0                   ·     69s ok
+[amp-101 r0] code-repo-cache-0                        ·     73s ok
+[amp-001 r2] code-repo-scheduler-0                    ·     75s ok
+[amp-010 r1] office-self-invoices-0                   ·     30s ok
+[amp-011 r2] long-needle-aggr-L-0                     ·     71s ok
+[amp-110 r0] code-repo-ledger-0                       ·     97s ok
+[amp-010 r0] office-ssb-33722                         ·     69s ok
+[amp-100 r2] code-repo-migrate-0                      ·     48s ok
+[amp-000 r0] code-lcb-3708                            ·     20s ok
+[amp-011 r2] pipe-batch-logagg-0                      ·     33s ok
+[amp-001 r0] long-lb2-66ebd9895a08c7b9b35e0c7c        ·    234s ok
+[amp-111 r1] code-repo-migrate-0                      ·     68s ok
+[amp-000 r0] pipe-batch-codeindex-0                   ·     45s ok
+[amp-011 r2] office-ssb-37462                         ·    129s ok
+[amp-000 r1] code-poly-javascript-connect             ·    129s ok
+[amp-010 r0] long-lb2-66ebc95f5a08c7b9b35df497        ·     58s ok
+[amp-011 r2] office-ssb-33722                         ·     63s ok
+[amp-110 r0] long-needle-chain-M-0                    ·     27s ok
+[amp-001 r2] code-repo-query-0                        ·     57s ok
+[amp-101 r1] code-repo-ledger-0                       ·    286s ok
+[amp-011 r2] know-mmlupro-11576                       ·     12s ok
+[amp-111 r1] long-lb2-66ebd9895a08c7b9b35e0c7c        ·     76s ok
+[amp-011 r2] know-mmlupro-10359                       ·      7s ok
+[amp-001 r1] long-lb2-66ebc95f5a08c7b9b35df497        ·     30s ok
+[amp-000 r0] code-repo-acl-0                          ·     52s ok
+[amp-110 r0] code-lcb-3708                            ·     20s ok
+[amp-101 r0] pipe-batch-codeindex-0                   ·     61s ok
+[amp-101 r0] code-poly-javascript-connect             ·    112s ok
+[amp-111 r2] code-repo-scheduler-0                    ·     77s ok
+[amp-001 r1] office-self-budget-0                     ·     51s ok
+[amp-100 r1] code-repo-scheduler-0                    ·     97s ok
+[amp-011 r1] pipe-batch-cfgdiff-0                     ·     27s ok
+[amp-111 r1] code-lcb-3737                            ·     45s ok
+[amp-010 r0] code-repo-query-0                        ·     58s ok
+[amp-010 r1] long-chain-32-100                        ·     42s ok
+[amp-111 r1] office-ssb-37462                         ·    103s ok
+[amp-000 r0] code-lcb-abc389_e                        ·     89s ok
+[amp-001 r2] pipe-batch-cfgdiff-0                     ·     37s ok
+[amp-011 r0] code-repo-scheduler-0                    ·     89s ok
+[amp-011 r0] code-repo-ledger-0                       ·    106s ok
+[amp-110 r0] pipe-batch-codeindex-0                   ·     43s ok
+[amp-011 r1] code-repo-ledger-0                       ·     91s ok
+[amp-011 r1] code-poly-javascript-connect             ·    120s ok
+[amp-011 r0] long-needle-aggr-L-0                     ·     43s ok
+[amp-110 r1] code-poly-python-bottle-song             ·     39s ok
+[amp-111 r1] code-lcb-abc389_e                        ·    101s ok
+[amp-111 r0] know-mmlupro-11576                       ·     15s ok
+[amp-011 r0] long-needle-chain-M-0                    ·     37s ok
+[amp-101 r2] code-repo-migrate-0                      ·     55s ok
+[amp-011 r1] code-repo-cache-0                        ·     63s ok
+[amp-000 r1] code-repo-cache-0                        ·     67s ok
+[amp-001 r1] code-poly-python-dot-dsl                 ·     57s ok
+[amp-010 r1] office-ssb-33722                         ·    133s ok
+[amp-101 r1] long-needle-aggr-L-0                     ·     58s ok
+[amp-111 r0] know-mmlupro-10359                       ·      8s ok
+[amp-110 r1] pipe-batch-reconcile-0                   ·     31s ok
+[amp-111 r1] code-repo-acl-0                          ·     53s ok
+[amp-111 r0] code-poly-python-dot-dsl                 ·     67s ok
+[amp-000 r1] code-repo-scheduler-0                    ·     55s ok
+[amp-010 r0] code-repo-migrate-0                      ·     56s ok
+[amp-101 r2] long-lb2-66ebc95f5a08c7b9b35df497        ·     86s ok
+[amp-110 r2] long-chain-32-100                        ·     38s ok
+[amp-001 r1] pipe-batch-logagg-0                      ·     41s ok
+[amp-111 r0] code-poly-python-bottle-song             ·     46s ok
+[amp-010 r1] pipe-batch-codeindex-0                   ·     49s ok
+[amp-010 r0] code-lcb-3737                            ·     35s ok
+[amp-011 r1] code-lcb-3708                            ·     16s ok
+[amp-010 r1] long-needle-chain-M-0                    ·     24s ok
+[amp-110 r0] code-repo-cache-0                        ·     49s ok
+[amp-100 r1] office-ssb-33722                         ·    132s ok
+[amp-001 r0] code-repo-cache-0                        ·     56s ok
+[amp-100 r2] pipe-batch-reconcile-0                   ·     35s ok
+[amp-011 r1] long-lb2-66ebd9895a08c7b9b35e0c7c        ·     55s ok
+[amp-101 r1] code-lcb-3708                            ·     13s ok
+[amp-111 r0] office-ssb-33722                         ·    108s ok
+[amp-101 r1] pipe-batch-cfgdiff-0                     ·     26s ok
+[amp-001 r1] know-mmlupro-11576                       ·     11s ok
+[amp-111 r1] code-repo-query-0                        ·     83s ok
+[amp-001 r1] long-needle-chain-M-0                    ·     39s ok
+[amp-110 r0] code-poly-javascript-connect             ·    109s ok
+[amp-010 r1] code-poly-python-bottle-song             ·     34s ok
+[amp-101 r2] code-repo-cache-0                        ·     73s ok
+[amp-100 r2] code-lcb-3708                            ·     17s ok
+[amp-001 r1] code-poly-python-bottle-song             ·     35s ok
+[amp-000 r1] office-ssb-33722                         ·    224s ok
+[amp-001 r1] code-repo-migrate-0                      ·    113s ok
+[amp-100 r1] long-lb2-66ebc95f5a08c7b9b35df497        ·     46s ok
+[amp-010 r0] pipe-batch-cfgdiff-0                     ·     34s ok
+[amp-001 r0] code-poly-javascript-connect             ·    136s ok
+[amp-101 r2] long-chain-32-100                        ·     27s ok
+[amp-101 r2] office-self-budget-0                     ·     47s ok
+[amp-010 r2] pipe-batch-reconcile-0                   ·     32s ok
+[amp-001 r0] know-mmlupro-10359                       ·      8s ok
+[amp-001 r1] pipe-batch-reconcile-0                   ·     23s ok
+[amp-110 r0] office-self-budget-0                     ·     56s ok
+[amp-111 r0] long-lb2-66ebc95f5a08c7b9b35df497        ·     49s ok
+[amp-001 r0] office-self-budget-0                     ·     44s ok
+[amp-010 r1] pipe-batch-reconcile-0                   ·     29s ok
+[amp-111 r0] office-ssb-37462                         ·    157s ok
+[amp-011 r0] know-mmlupro-11576                       ·     13s ok
+[amp-101 r1] code-poly-javascript-connect             ·    103s ok
+[amp-001 r1] know-mmlupro-10359                       ·      8s ok
+[amp-100 r2] long-lb2-66ebc95f5a08c7b9b35df497        ·     34s ok
+[amp-101 r2] code-poly-python-dot-dsl                 ·     61s ok
+[amp-111 r1] office-self-invoices-0                   ·     56s ok
+[amp-000 r1] long-lb2-66ebc95f5a08c7b9b35df497        ·     42s ok
+[amp-111 r0] code-repo-migrate-0                      ·     98s ok
+[amp-110 r1] code-poly-python-dot-dsl                 ·     74s ok
+[amp-001 r2] pipe-batch-codeindex-0                   ·     46s ok
+[amp-111 r1] long-chain-32-100                        ·     23s ok
+[amp-101 r0] code-repo-acl-0                          ·     45s ok
+[amp-010 r1] know-mmlupro-10359                       ·      8s ok
+[amp-101 r2] code-lcb-3737                            ·     23s ok
+[amp-100 r2] office-ssb-37462                         ·    167s ok
+[amp-111 r0] code-lcb-3737                            ·     28s ok
+[amp-010 r0] code-repo-cache-0                        ·     59s ok
+[amp-000 r1] office-self-budget-0                     ·     54s ok
+[amp-111 r0] long-chain-32-100                        ·     36s ok
+[amp-100 r1] office-self-budget-0                     ·     34s ok
+[amp-011 r1] office-ssb-37462                         ·    192s ok
+[amp-111 r1] long-needle-aggr-L-0                     ·     44s ok
+[amp-001 r0] pipe-batch-logagg-0                      ·     38s ok
+[amp-101 r0] office-self-budget-0                     ·     41s ok
+[amp-001 r1] code-repo-ledger-0                       ·     96s ok
+[amp-110 r0] pipe-batch-logagg-0                      ·     37s ok
+[amp-111 r0] pipe-batch-cfgdiff-0                     ·     35s ok
+[amp-110 r2] code-poly-python-bottle-song             ·     71s ok
+[amp-001 r2] code-lcb-abc389_e                        ·     74s ok
+[amp-101 r2] code-poly-python-bottle-song             ·     24s ok
+[amp-001 r0] code-repo-scheduler-0                    ·     64s ok
+[amp-101 r0] pipe-batch-logagg-0                      ·     31s ok
+[amp-100 r1] code-poly-python-dot-dsl                 ·     67s ok
+[amp-111 r1] pipe-batch-cfgdiff-0                     ·     37s ok
+[amp-110 r0] code-repo-acl-0                          ·     35s ok
+[amp-101 r2] long-needle-aggr-L-0                     ·     41s ok
+[amp-110 r0] code-repo-scheduler-0                    ·     65s ok
+[amp-001 r0] long-needle-aggr-L-0                     ·     53s ok
+[amp-110 r2] pipe-batch-reconcile-0                   ·     35s ok
+[amp-000 r2] code-poly-javascript-connect             ·    109s ok
+[amp-010 r0] code-poly-javascript-connect             ·    150s ok
+[amp-011 r1] code-lcb-abc389_e                        ·    236s ok
+[amp-011 r0] code-poly-python-dot-dsl                 ·     50s ok
+[amp-111 r2] pipe-batch-cfgdiff-0                     ·     36s ok
+[amp-101 r2] pipe-batch-logagg-0                      ·     19s ok
+[amp-101 r0] code-lcb-abc389_e                        ·    194s ok
+[amp-110 r0] long-needle-aggr-L-0                     ·     46s ok
+[amp-011 r1] code-repo-acl-0                          ·     37s ok
+[amp-101 r2] pipe-batch-reconcile-0                   ·     26s ok
+[amp-000 r2] code-repo-migrate-0                      ·     76s ok
+[amp-001 r2] code-repo-ledger-0                       ·     97s ok
+[amp-110 r1] know-mmlupro-10359                       ·     12s ok
+[amp-101 r2] code-lcb-3708                            ·     15s ok
+[amp-001 r2] code-poly-javascript-connect             ·    134s ok
+[amp-101 r0] code-repo-scheduler-0                    ·    105s ok
+[amp-101 r2] office-ssb-33722                         ·     69s ok
+[amp-001 r2] long-needle-chain-M-0                    ·     37s ok
+[amp-111 r1] code-poly-javascript-connect             ·    125s ok
+[amp-111 r2] long-needle-chain-M-0                    ·     48s ok
+[amp-101 r1] long-lb2-66ebd9895a08c7b9b35e0c7c        ·     95s ok
+[amp-010 r2] pipe-batch-logagg-0                      ·     31s ok
+[amp-101 r0] office-self-invoices-0                   ·     24s ok
+[amp-010 r0] office-self-budget-0                     ·     46s ok
+[amp-010 r1] long-lb2-66ebc95f5a08c7b9b35df497        ·     31s ok
+[amp-110 r1] code-repo-ledger-0                       ·    131s ok
+[amp-011 r0] office-ssb-33722                         ·     85s ok
+[amp-001 r2] code-repo-migrate-0                      ·     74s ok
+[amp-010 r2] code-lcb-3708                            ·     14s ok
+[amp-110 r0] know-mmlupro-11576                       ·     14s ok
+[amp-110 r1] code-lcb-3708                            ·     20s ok
+[amp-001 r2] office-self-invoices-0                   ·     42s ok
+[amp-111 r0] code-repo-ledger-0                       ·     82s ok
+[amp-110 r1] pipe-batch-logagg-0                      ·     39s ok
+[amp-011 r0] long-lb2-66ebc95f5a08c7b9b35df497        ·     36s ok
+[amp-101 r0] long-needle-aggr-L-0                     ·     61s ok
+[amp-001 r2] long-lb2-66ebc95f5a08c7b9b35df497        ·     56s ok
+[amp-111 r1] code-repo-cache-0                        ·     66s ok
+[amp-011 r1] code-repo-query-0                        ·     52s ok
+[amp-110 r0] code-poly-python-dot-dsl                 ·     78s ok
+[amp-101 r0] know-mmlupro-11576                       ·     10s ok
+[amp-001 r1] code-lcb-3708                            ·     16s ok
+[amp-100 r2] know-mmlupro-10359                       ·      9s ok
+[amp-101 r1] office-ssb-37462                         ·    194s ok
+[amp-111 r2] office-self-invoices-0                   ·     34s ok
+[amp-010 r2] office-ssb-33722                         ·    117s ok
+[amp-010 r2] office-ssb-37462                         ·    190s ok
+[amp-001 r2] code-repo-acl-0                          ·     42s ok
+[amp-011 r0] code-repo-migrate-0                      ·    113s ok
+[amp-111 r0] long-needle-chain-M-0                    ·     26s ok
+[amp-110 r1] know-mmlupro-11576                       ·     11s ok
+[amp-100 r2] code-repo-query-0                        ·     65s ok
+[amp-010 r2] know-mmlupro-11576                       ·     25s ok
+[amp-010 r2] know-mmlupro-10359                       ·     10s ok
+[amp-101 r0] pipe-batch-reconcile-0                   ·     32s ok
+[amp-010 r0] pipe-batch-logagg-0                      ·     46s ok
+[amp-110 r1] long-lb2-66ebd9895a08c7b9b35e0c7c        ·     85s ok
+[amp-111 r1] code-repo-scheduler-0                    ·     62s ok
+[amp-001 r2] code-repo-cache-0                        ·     59s ok
+[amp-101 r0] code-poly-python-dot-dsl                 ·    122s ok
+[amp-101 r0] code-repo-query-0                        ·     56s ok
+[amp-010 r0] code-repo-scheduler-0                    ·    101s ok
+[amp-110 r1] code-repo-migrate-0                      ·     73s ok
+[amp-010 r2] code-repo-scheduler-0                    ·     72s ok
+[amp-111 r0] code-lcb-3708                            ·     18s ok
+[amp-101 r0] office-ssb-33722                         ·     81s ok
+[amp-010 r1] office-self-budget-0                     ·     48s ok
+[amp-111 r2] code-repo-acl-0                          ·     48s ok
+[amp-010 r2] code-repo-query-0                        ·     73s ok
+[amp-010 r2] pipe-batch-cfgdiff-0                     ·     30s ok
+[amp-100 r2] pipe-batch-codeindex-0                   ·     50s ok
+[amp-101 r0] long-lb2-66ebc95f5a08c7b9b35df497        ·     52s ok
+[amp-001 r2] office-self-budget-0                     ·     39s ok
+[amp-001 r2] long-lb2-66ebd9895a08c7b9b35e0c7c        ·    107s ok
+[amp-110 r1] office-ssb-37462                         ·     98s ok
+[amp-110 r0] code-lcb-abc389_e                        ·    839s ok
+[amp-010 r2] pipe-batch-codeindex-0                   ·     46s ok
+[amp-101 r0] long-lb2-66ebd9895a08c7b9b35e0c7c        ·    123s ok
+[amp-111 r1] office-ssb-33722                         ·     91s ok
+[amp-111 r2] long-lb2-66ebd9895a08c7b9b35e0c7c        ·     51s ok
+[amp-110 r0] office-self-invoices-0                   ·     52s ok
+[amp-001 r2] code-poly-python-dot-dsl                 ·     53s ok
+[amp-101 r0] know-mmlupro-10359                       ·     10s ok
+[amp-110 r1] code-lcb-3737                            ·     38s ok
+[amp-010 r1] code-poly-python-dot-dsl                 ·     83s ok
+[amp-001 r2] long-chain-32-100                        ·     26s ok
+[amp-111 r0] pipe-batch-codeindex-0                   ·     37s ok
+[amp-101 r1] code-lcb-abc389_e                        ·    529s ok
+[amp-111 r2] long-chain-32-100                        ·     40s ok
+[amp-110 r0] pipe-batch-reconcile-0                   ·     29s ok
+[amp-010 r1] pipe-batch-logagg-0                      ·     36s ok
+[amp-111 r2] code-poly-python-bottle-song             ·     32s ok
+[amp-010 r1] know-mmlupro-11576                       ·     10s ok
+[amp-110 r1] long-needle-aggr-L-0                     ·     54s ok
+[amp-111 r2] pipe-batch-reconcile-0                   ·     29s ok
+[amp-010 r2] code-poly-javascript-connect             ·     79s ok
+[amp-110 r0] code-repo-query-0                        ·     43s ok
+[amp-111 r2] code-lcb-3708                            ·     17s ok
+[amp-010 r2] code-repo-migrate-0                      ·     40s ok
+[amp-101 r0] code-poly-python-bottle-song             ·    161s ok
+[amp-010 r2] long-lb2-66ebc95f5a08c7b9b35df497        ·     44s ok
+[amp-010 r2] code-repo-cache-0                        ·     50s ok
+[amp-110 r0] long-lb2-66ebd9895a08c7b9b35e0c7c        ·    148s ok
+[amp-111 r2] office-ssb-37462                         ·    155s ok
+[amp-110 r0] know-mmlupro-10359                       ·     11s ok
+[amp-111 r2] know-mmlupro-10359                       ·     10s ok
+[amp-010 r2] office-self-budget-0                     ·     46s ok
+[amp-101 r0] office-ssb-37462                         ·    123s ok
+[amp-110 r0] code-poly-python-bottle-song             ·     39s ok
+[amp-100 r2] code-lcb-abc389_e                        ·    574s ok
+[amp-111 r2] code-repo-query-0                        ·     61s ok
+[amp-101 r0] long-chain-32-100                        ·     43s ok
+[amp-010 r2] code-lcb-abc389_e                        ·    439s ok
+[amp-111 r2] pipe-batch-codeindex-0                   ·     49s ok
+[amp-110 r0] office-ssb-37462                         ·     97s ok
+[amp-100 r2] code-repo-ledger-0                       ·    100s ok
+[amp-010 r2] code-repo-ledger-0                       ·     67s ok
+[amp-100 r2] long-needle-chain-M-0                    ·     30s ok
+[amp-010 r2] long-needle-chain-M-0                    ·     27s ok
+[amp-010 r2] office-self-invoices-0                   ·     63s ok
+[amp-010 r2] code-repo-acl-0                          ·     38s ok
+   （记账代理有 3223 次连接没有正常收尾：DSH 主动断开或上游中途断开；上游断开的那次请求在用量日志里记为 incomplete，按已收到的部分记账）
+
+== 作答阶段结束，开始统一评分（答案此时才逐题临时解出）
+runs：待评分 648 份（逐题串行，避免并行抢 CPU 让编程题超时）
+  已评 25/648，对 24，用时 38s
+  已评 50/648，对 48，用时 143s
+  已评 75/648，对 72，用时 179s
+  已评 100/648，对 94，用时 242s
+  已评 125/648，对 118，用时 329s
+  已评 150/648，对 139，用时 400s
+  已评 175/648，对 162，用时 465s
+  已评 200/648，对 183，用时 537s
+  已评 225/648，对 207，用时 602s
+  已评 250/648，对 231，用时 695s
+  已评 275/648，对 253，用时 762s
+  已评 300/648，对 277，用时 849s
+  已评 325/648，对 300，用时 924s
+  已评 350/648，对 324，用时 1009s
+  已评 375/648，对 348，用时 1100s
+  已评 400/648，对 368，用时 1139s
+  已评 425/648，对 392，用时 1263s
+  已评 450/648，对 416，用时 1291s
+  已评 475/648，对 439，用时 1404s
+  已评 500/648，对 460，用时 1506s
+  已评 525/648，对 483，用时 1614s
+  已评 550/648，对 505，用时 1721s
+  已评 575/648，对 528，用时 1793s
+  已评 600/648，对 550，用时 1870s
+  已评 625/648，对 574，用时 1966s
+  已评 648/648，对 596，用时 2062s
+  注意：2 份判分器报错或答卷归档缺失（detail 里有 grader_error）。修好评分环境或恢复 _logs/<rid>/work 后重跑 grade。
+ ✘ 自动评分失败（grade_runs.py 退出码 1）：请检查评分报错后重跑 grade。
+[2026-12-16 02:47:46] clean27 非零退出（容错继续）
+[2026-12-16 02:47:47] ===== 实验 1：office O06 + O08 (2题×3遍×8臂 = 48 次, 6 并发槽) =====
+计划 24 组槽（共 24 个臂×遍）× 2 题；全局并发上限 6（外部套件：<presets-src>/benchmarks/office/base-v1）
+ ✔ 上游健康闸门通过（连续 3 次 2xx）
+[amp-000 r0] O06                                      ·     44s ok
+[amp-000 r2] O06                                      ·     47s ok
+[amp-000 r1] O06                                      ·     76s ok
+已启动 48 个并行槽：amp-000 重复[0] 片1；amp-000 重复[0] 片1；amp-000 重复[1] 片1；amp-000 重复[1] 片1；amp-000 重复[2] 片1；amp-000 重复[2] 片1；amp-100 重复[0] 片1；amp-100 重复[0] 片1；amp-100 重复[1] 片1；amp-100 重复[1] 片1；amp-100 重复[2] 片1；amp-100 重复[2] 片1；amp-010 重复[0] 片1；amp-010 重复[0] 片1；amp-010 重复[1] 片1；amp-010 重复[1] 片1；amp-010 重复[2] 片1；amp-010 重复[2] 片1；amp-001 重复[0] 片1；amp-001 重复[0] 片1；amp-001 重复[1] 片1；amp-001 重复[1] 片1；amp-001 重复[2] 片1；amp-001 重复[2] 片1；amp-110 重复[0] 片1；amp-110 重复[0] 片1；amp-110 重复[1] 片1；amp-110 重复[1] 片1；amp-110 重复[2] 片1；amp-110 重复[2] 片1；amp-101 重复[0] 片1；amp-101 重复[0] 片1；amp-101 重复[1] 片1；amp-101 重复[1] 片1；amp-101 重复[2] 片1；amp-101 重复[2] 片1；amp-011 重复[0] 片1；amp-011 重复[0] 片1；amp-011 重复[1] 片1；amp-011 重复[1] 片1；amp-011 重复[2] 片1；amp-011 重复[2] 片1；amp-111 重复[0] 片1；amp-111 重复[0] 片1；amp-111 重复[1] 片1；amp-111 重复[1] 片1；amp-111 重复[2] 片1；amp-111 重复[2] 片1。Ctrl+C 可中断，重跑同一命令即续跑（slot_shards=2）。
+[amp-001 r1] O06                                      ·     59s ok
+[amp-110 r1] O06                                      ·     57s ok
+[amp-101 r1] O06                                      ·     42s ok
+[amp-111 r2] O06                                      ·     58s ok
+[amp-111 r1] O06                                      ·     62s ok
+[amp-111 r0] O06                                      ·     52s ok
+[amp-011 r0] O06                                      ·     68s ok
+[amp-000 r0] O08                                      ·    508s ok
+[amp-111 r2] O08                                      ·    420s ok
+[amp-010 r1] O08                                      ·    431s ok
+[amp-100 r2] O06                                      ·     54s ok
+[amp-000 r2] O08                                      ·    599s ok
+[amp-110 r2] O06                                      ·     48s ok
+[amp-001 r0] O06                                      ·     55s ok
+[amp-000 r1] O08                                      ·    746s ok
+[amp-111 r1] O08                                      ·    467s ok
+[amp-100 r1] O06                                      ·     53s ok
+[amp-011 r2] O08                                      ·    290s ok
+[amp-010 r2] O08                                      ·    375s ok
+[amp-011 r1] O06                                      ·     52s ok
+[amp-100 r0] O08                                      ·    477s ok
+[amp-010 r1] O06                                      ·     62s ok
+[amp-100 r0] O06                                      ·     79s ok
+[amp-011 r2] O06                                      ·     41s ok
+[amp-011 r0] O08                                      ·    242s ok
+[amp-101 r2] O06                                      ·     64s ok
+[amp-101 r0] O06                                      ·     53s ok
+[amp-010 r2] O06                                      ·     50s ok
+[amp-001 r0] O08                                      ·    506s ok
+[amp-001 r2] O06                                      ·     62s ok
+[amp-011 r1] O08                                      ·    515s ok
+[amp-001 r2] O08                                      ·    435s ok
+[amp-010 r0] O06                                      ·     54s ok
+[amp-100 r1] O08                                      ·    250s ok
+[amp-100 r2] O08                                      ·    244s ok
+[amp-110 r2] O08                                      ·    215s ok
+[amp-110 r0] O06                                      ·     57s ok
+[amp-101 r0] O08                                      ·    273s ok
+[amp-010 r0] O08                                      ·    189s ok
+[amp-101 r1] O08                                      ·    276s ok
+[amp-110 r1] O08                                      ·    230s ok
+[amp-101 r2] O08                                      ·    437s ok
+[amp-111 r0] O08                                      ·    327s ok
+[amp-110 r0] O08                                      ·    320s ok
+[amp-001 r1] O08                                      ·    347s ok
+   （记账代理有 1265 次连接没有正常收尾：DSH 主动断开或上游中途断开；上游断开的那次请求在用量日志里记为 incomplete，按已收到的部分记账）
+
+== 作答阶段结束，开始统一评分（答案此时才逐题临时解出）
+runs：待评分 48 份（逐题串行，避免并行抢 CPU 让编程题超时）
+  已评 25/48，对 0，用时 9s
+  已评 48/48，对 0，用时 17s
+  注意：48 份只做了公开结构校验（office_structural，没判数值真值），记为未评分、不进正确率。接上真值判分器（external_grader_cmd / --grader-cmd）后用 --regrade 重评。
+（筛选运行：只跑 2 题，对账按这个数算）
+
+== 本轮对账（供应商错误不算答案；timeout/exitN 是有效失败样本，算完成）
+ ✔ amp-000   完成 6/6（ok 6）
+ ✔ amp-001   完成 6/6（ok 6）
+ ✔ amp-010   完成 6/6（ok 6）
+ ✔ amp-011   完成 6/6（ok 6）
+ ✔ amp-100   完成 6/6（ok 6）
+ ✔ amp-101   完成 6/6（ok 6）
+ ✔ amp-110   完成 6/6（ok 6）
+ ✔ amp-111   完成 6/6（ok 6）
+   上游（本轮）：1268 次请求，非 2xx 0 次（0.0%）；200×1268
+   上游（目录累计，不计入本轮门槛）：14866 次请求，非 2xx 1 次（0.0%）；200×14865，incomplete×1
+   熔断：close 13
+[2026-12-16 03:19:10] ===== 统一补判分（若有未评记录） =====
+runs_smoke：没有待评分的答卷。
+runs：待评分 2 份（逐题串行，避免并行抢 CPU 让编程题超时）
+  已评 2/2，对 0，用时 1s
+  注意：2 份判分器报错或答卷归档缺失（detail 里有 grader_error）。修好评分环境或恢复 _logs/<rid>/work 后重跑 grade。
+[2026-12-16 03:19:17] grade 非零退出
+[2026-12-16 03:19:17] ===== run-clean29-exp1.sh 全部完成 =====

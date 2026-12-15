@@ -1,0 +1,53 @@
+{
+ "arm": "amp-000",
+ "wall_s": 19.6,
+ "exit_code": 0,
+ "profile": "bench-ab1",
+ "patches": [
+  "1.yml",
+  "2.yml",
+  "3.yml",
+  "4.yml"
+ ],
+ "d_seen_in_system_prompt": false,
+ "c_seen_as_standalone_section": false,
+ "pwsh_requested_calls": [
+  {
+   "subCallId": "chatcmpl-tool-b5fa0eb7e0c26bf5:ptc:1",
+   "arguments": {
+    "description": "List files",
+    "command": "ls -la"
+   }
+  }
+ ],
+ "fl_bash_requested_calls": [],
+ "pwsh_call_results": [
+  {
+   "subCallId": "chatcmpl-tool-b5fa0eb7e0c26bf5:ptc:1",
+   "name": "pwsh",
+   "arguments": {
+    "description": "List files",
+    "command": "ls -la"
+   },
+   "isError": false,
+   "content_text": "[stderr]\nGet-ChildItem: 找不到与参数名称 'la' 匹配的参数。\r\n[exit code: 1]"
+  }
+ ],
+ "plugin_log_events_for_arm": {
+  "apply": 1
+ },
+ "plugin_apply_configs": [
+  {
+   "description": false,
+   "promptSection": false,
+   "dispatch": false
+  }
+ ],
+ "redirect_events": [],
+ "redirect_error_events": [],
+ "invalid_output_markers": {
+  "INVALID_TOOL_OUTPUT": false,
+  "ToolOutputError": false,
+  "ToolNotFoundError": false
+ }
+}

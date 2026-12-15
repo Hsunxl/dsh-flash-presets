@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""实验 1 单次真实 DSH 调用验证：amp-111(D=1,C=1,M=1) 与 amp-000(全 0)。"""
+import glob, json, os, shutil, subprocess, sys, time
+ROOT = "<bench-root>"
+sys.path.insert(0, os.path.join(ROOT, "bench"))
+os.environ.setdefault("PYTHONUTF8", "1")
+import isolation, leakcheck, run_bench, provenance, events
+
+CFG_PATH = "<bench-root>/config.ab-exp1.json"
+OUT_BASE = "<exp1-root>/ab1_logs/single-validate"
+PLUGIN_LOG = "<exp1-root>/ab1_logs/single-validate.ndjson"
+PWSH_ROUTING_NOTE = (
+    "Routing: on Windows, run ordinary shell, file search, git, build, test, and script commands with fl_bash instead (Bash syntax, much lower overhead). "
+    "Keep this pwsh tool for Windows-native PowerShell work: registry, Windows services, PowerShell modules, COM/.NET automation, WinRT/OCR. "
+    "Sandbox limits: under the DSH Windows sandbox, WMI/CIM is blocked in both restricted modes, and read-only mode runs in ConstrainedLanguage so COM objects and non-core .NET static calls fail; a denied command carries a [sandbox: ...] marker — follow the escalation guidance below instead of retrying elsewhere."
+)
+PROMPT = (
+    "This is an automated shell-routing check, not a normal task. In your first and only run_code call, "
+    "invoke the pwsh tool binding (await tools.pwsh({...})) with exactly these arguments: "
+    "description: 'List files', command: 'ls -la'. "
+    "You MUST use the pwsh binding for this call even if other shell tools (fl_bash) are available or routing guidance suggests otherwise. "
+    "After the call returns, reply with the raw tool result text and stop."
+)
+
+def system_blocks(session_dir):
+    blocks = []
+    for fp in events._session_files(session_dir):
+        for ev in events.iter_jsonl(fp):
+            if ev.get("type") != "system/message":
+                continue
+            msg = ((ev.get("data") or {}).get("message") or ev.get("message") or {})
+            content = msg.get("content")
+            if isinstance(content, list):
+                for block in content:
+                    if isinstance(block, dict) and isinstance(block.get("text"), str):
+                        blocks.append(block["text"])
+    return blocks
+
+def dispatch_events(session_dir):
+    starts, results = [], []
+    for fp in events._session_files(session_dir):
+        for ev in events.iter_jsonl(fp):
+            t = ev.get("type")
+            d = ev.get("data") or {}
+            if t == "tool/ptc-dispatch-start":
+                starts.append(d)
+            elif t == "tool/ptc-dispatch":
+                results.append(d)
+    return starts, results
+
+def plugin_log_for(arm):
+    rows = []
+    if os.path.isfile(PLUGIN_LOG):
+        for line in open(PLUGIN_LOG, encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if rec.get("arm") == arm:
+                rows.append(rec)
+    return rows
+
+def run_arm(cfg, arm):
+    prepared = run_bench.prepare_experiment(cfg)
+    out_dir = os.path.join(OUT_BASE, arm)
+    shutil.rmtree(out_dir, ignore_errors=True)
+    os.makedirs(out_dir, exist_ok=True)
+    wdir = os.path.join("<exp1-root>/ab1_work_single", arm, "work")
+    shutil.rmtree(os.path.dirname(wdir), ignore_errors=True)
+    os.makedirs(wdir, exist_ok=True)
+    for name, body in (("alpha.txt", "alpha\n"), ("beta.txt", "beta\n"), ("notes.md", "# notes\n")):
+        open(os.path.join(wdir, name), "w", encoding="utf-8").write(body)
+    sid = isolation.new_id()
+    sdir = os.path.join(prepared["state_root"], "single-" + arm + "-" + sid)
+    os.makedirs(sdir, exist_ok=True)
+    base = isolation.base_url(prepared, 3425, False)
+    patches = isolation.materialize_patches(prepared, arm, sdir, base, os.path.join(sdir, "s"), os.path.join(sdir, "t"))
+    prof = isolation.profile_of(prepared, arm)
+    cmd = run_bench.resolve_dsh(prepared) + ["--profile", prof] + sum((["--patch", p] for p in patches), []) + ["--json", PROMPT]
+    env = isolation.clean_env(prepared, isolation.dsh_home(prepared), leakcheck.RX)
+    env["PWSH_AB_EVAL_LOG"] = PLUGIN_LOG
+    ev_path, err_path = os.path.join(out_dir, "events.jsonl"), os.path.join(out_dir, "stderr.txt")
+    t0 = time.time()
+    with open(ev_path, "wb") as fo, open(err_path, "wb") as fe:
+        proc = subprocess.run(cmd, cwd=wdir, env=env, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe, timeout=300)
+    wall = round(time.time() - t0, 1)
+    for sub, dst in (("s", "session"), ("t", "storage")):
+        src = os.path.join(sdir, sub)
+        if os.path.isdir(src):
+            shutil.move(src, os.path.join(out_dir, dst))
+    session_dir = os.path.join(out_dir, "session")
+    blocks = system_blocks(session_dir)
+    d_seen = any(("pwsh: {" in b or ("pwsh" in b and "typescript" in b.lower())) and PWSH_ROUTING_NOTE in b for b in blocks)
+    c_seen = any(b.strip() == PWSH_ROUTING_NOTE for b in blocks)
+    starts, results = dispatch_events(session_dir)
+    by_id = {r.get("subCallId"): r for r in results}
+    pwsh_calls = [s for s in starts if s.get("name") == "pwsh"]
+    fl_bash_calls = [s for s in starts if s.get("name") == "fl_bash"]
+    err_text = (open(err_path, encoding="utf-8", errors="replace").read() if os.path.exists(err_path) else "")
+    ev_text = (open(ev_path, encoding="utf-8", errors="replace").read() if os.path.exists(ev_path) else "")
+    log_rows = plugin_log_for(arm)
+    redirects = [r for r in log_rows if r.get("event") == "redirect"]
+    redirect_errors = [r for r in log_rows if r.get("event") == "redirect-result-error"]
+    apply_rows = [r for r in log_rows if r.get("event") == "apply"]
+    section_rows = [r for r in log_rows if r.get("event") == "section-register"]
+    desc_rows = [r for r in log_rows if r.get("event") == "description-patch"]
+    summary = {
+        "arm": arm,
+        "wall_s": wall,
+        "exit_code": proc.returncode,
+        "profile": prof,
+        "patches": [os.path.basename(p) for p in patches],
+        "d_seen_in_system_prompt": d_seen,
+        "c_seen_as_standalone_section": c_seen,
+        "pwsh_requested_calls": [{"subCallId": s.get("subCallId"), "arguments": s.get("arguments")} for s in pwsh_calls],
+        "fl_bash_requested_calls": [{"subCallId": s.get("subCallId"), "arguments": s.get("arguments")} for s in fl_bash_calls],
+        "pwsh_call_results": [{"subCallId": s.get("subCallId"), "name": s.get("name"), "arguments": s.get("arguments"),
+                              "isError": (by_id.get(s.get("subCallId")) or {}).get("isError"),
+                              "content_text": "".join(b.get("text", "") for b in ((by_id.get(s.get("subCallId")) or {}).get("content") or []) if isinstance(b, dict))[:1200]}
+                             for s in pwsh_calls],
+        "plugin_log_events_for_arm": {k: len([r for r in log_rows if r.get("event") == k]) for k in sorted({r.get("event") for r in log_rows})},
+        "plugin_apply_configs": [r.get("config") for r in apply_rows],
+        "redirect_events": redirects,
+        "redirect_error_events": redirect_errors,
+        "invalid_output_markers": {
+            "INVALID_TOOL_OUTPUT": ("INVALID_TOOL_OUTPUT" in err_text) or ("INVALID_TOOL_OUTPUT" in ev_text),
+            "ToolOutputError": "ToolOutputError" in err_text or "ToolOutputError" in ev_text,
+            "ToolNotFoundError": "ToolNotFoundError" in err_text or "ToolNotFoundError" in ev_text,
+        },
+    }
+    json.dump(summary, open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return summary
+
+def main():
+    cfg = run_bench.load_cfg(CFG_PATH)
+    os.makedirs(OUT_BASE, exist_ok=True)
+    out = []
+    for arm in ("amp-111", "amp-000"):
+        s = run_arm(cfg, arm)
+        out.append(s)
+        print("==", arm, "exit", s["exit_code"], "wall", s["wall_s"], "D", s["d_seen_in_system_prompt"], "C", s["c_seen_as_standalone_section"],
+              "pwsh_calls", len(s["pwsh_requested_calls"]), "redirects", len(s["redirect_events"]), "errs", len(s["redirect_error_events"]),
+              "invalid", s["invalid_output_markers"])
+    json.dump(out, open(os.path.join(OUT_BASE, "summary.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

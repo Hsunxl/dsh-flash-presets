@@ -1,0 +1,436 @@
+{
+ "isolation": "env",
+ "profiles": {
+  "bench-ab1": {
+   "name": "dsh-profile-bench-ab1",
+   "private": true,
+   "dependencies": {
+    "fl-bash": "link:<presets-repo>/plugins/flash-sh",
+    "pwsh-ab-eval": "link:<exp1-root>/pkgs/pwsh-ab-eval"
+   },
+   "dsh": {
+    "profile": {
+     "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-headless",
+      "fl-bash"
+     ]
+    }
+   }
+  }
+ },
+ "arms": {
+  "amp-000": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: false\n    promptSection: false\n    dispatch: false」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8711"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-100": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: true\n    promptSection: false\n    dispatch: false」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8712"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-010": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: false\n    promptSection: true\n    dispatch: false」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8713"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-001": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: false\n    promptSection: false\n    dispatch: true」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8714"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-110": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: true\n    promptSection: true\n    dispatch: false」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8715"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-101": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: true\n    promptSection: false\n    dispatch: true」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8716"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-011": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: false\n    promptSection: true\n    dispatch: true」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8717"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ],
+  "amp-111": [
+   [
+    true,
+    "规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）"
+   ],
+   [
+    true,
+    "工具面是 PTC（关原生执行器、开 PTC 执行器）"
+   ],
+   [
+    true,
+    "compaction-basic 应有「return 0.25」"
+   ],
+   [
+    true,
+    "tool-result-pruner 应有「thresholdChars: 8192」"
+   ],
+   [
+    true,
+    "tool-subagent 应有「modelSelection: true」"
+   ],
+   [
+    true,
+    "tool-workflow 应有「disabled: true」"
+   ],
+   [
+    true,
+    "fl-bash-standalone 应有「enabled: true」"
+   ],
+   [
+    true,
+    "pwsh-ab-eval 应有「description: true\n    promptSection: true\n    dispatch: true」"
+   ],
+   [
+    true,
+    "模型请求指向记账代理 :8718"
+   ],
+   [
+    true,
+    "保真检查（preset flash-lean-ptc-v3）：与合成配置一致"
+   ],
+   [
+    true,
+    "启动探针：启动到模型调用前正常（配置合法）"
+   ]
+  ]
+ },
+ "dsh_version": "0.3.0-rc.2",
+ "fidelity": {
+  "amp-000": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-000.txt"
+  },
+  "amp-100": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-100.txt"
+  },
+  "amp-010": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-010.txt"
+  },
+  "amp-001": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-001.txt"
+  },
+  "amp-110": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-110.txt"
+  },
+  "amp-101": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-101.txt"
+  },
+  "amp-011": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-011.txt"
+  },
+  "amp-111": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-111.txt"
+  }
+ },
+ "verified": "runs\\_setup\\verified_123e23d6d57e1f5a3c584994.json"
+}

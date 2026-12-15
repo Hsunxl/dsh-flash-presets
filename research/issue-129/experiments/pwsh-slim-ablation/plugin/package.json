@@ -1,0 +1,11 @@
+{
+  "name": "pwsh-ab-eval",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "description": "pwsh-slim three-factor ablation eval plugin (D description / C promptSection / M dispatch) for DSH-Bench experiment 1",
+  "scripts": {
+    "test": "node --test test/unit.test.mjs"
+  }
+}

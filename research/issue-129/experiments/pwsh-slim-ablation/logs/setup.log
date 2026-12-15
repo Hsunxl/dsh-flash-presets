@@ -1,0 +1,119 @@
+隔离模式：env；专用 DSH_HOME：<exp1-root>/dsh_home_ab1
+DSH 0.3.0-rc.2
+== profile bench-ab1：从 headless 模板新建，安装 <presets-repo>/plugins/flash-sh, <exp1-root>/pkgs/pwsh-ab-eval
+ ✔ 安装 <presets-repo>/plugins/flash-sh
+ ✔ 安装 <exp1-root>/pkgs/pwsh-ab-eval
+== 预装 JS 测试工具（断网跑题时给模型自测用，判分也用它）
+ ✔ 已就位：C:\Users\<user>\.cache\nodekit
+== 合成配置金丝雀
+ ✔ amp-000: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-000: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-000: compaction-basic 应有「return 0.25」
+ ✔ amp-000: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-000: tool-subagent 应有「modelSelection: true」
+ ✔ amp-000: tool-workflow 应有「disabled: true」
+ ✔ amp-000: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-000: pwsh-ab-eval 应有「description: false
+    promptSection: false
+    dispatch: false」
+ ✔ amp-000: 模型请求指向记账代理 :8711
+ ✔ amp-000: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-000: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-100: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-100: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-100: compaction-basic 应有「return 0.25」
+ ✔ amp-100: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-100: tool-subagent 应有「modelSelection: true」
+ ✔ amp-100: tool-workflow 应有「disabled: true」
+ ✔ amp-100: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-100: pwsh-ab-eval 应有「description: true
+    promptSection: false
+    dispatch: false」
+ ✔ amp-100: 模型请求指向记账代理 :8712
+ ✔ amp-100: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-100: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-010: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-010: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-010: compaction-basic 应有「return 0.25」
+ ✔ amp-010: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-010: tool-subagent 应有「modelSelection: true」
+ ✔ amp-010: tool-workflow 应有「disabled: true」
+ ✔ amp-010: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-010: pwsh-ab-eval 应有「description: false
+    promptSection: true
+    dispatch: false」
+ ✔ amp-010: 模型请求指向记账代理 :8713
+ ✔ amp-010: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-010: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-001: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-001: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-001: compaction-basic 应有「return 0.25」
+ ✔ amp-001: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-001: tool-subagent 应有「modelSelection: true」
+ ✔ amp-001: tool-workflow 应有「disabled: true」
+ ✔ amp-001: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-001: pwsh-ab-eval 应有「description: false
+    promptSection: false
+    dispatch: true」
+ ✔ amp-001: 模型请求指向记账代理 :8714
+ ✔ amp-001: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-001: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-110: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-110: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-110: compaction-basic 应有「return 0.25」
+ ✔ amp-110: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-110: tool-subagent 应有「modelSelection: true」
+ ✔ amp-110: tool-workflow 应有「disabled: true」
+ ✔ amp-110: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-110: pwsh-ab-eval 应有「description: true
+    promptSection: true
+    dispatch: false」
+ ✔ amp-110: 模型请求指向记账代理 :8715
+ ✔ amp-110: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-110: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-101: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-101: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-101: compaction-basic 应有「return 0.25」
+ ✔ amp-101: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-101: tool-subagent 应有「modelSelection: true」
+ ✔ amp-101: tool-workflow 应有「disabled: true」
+ ✔ amp-101: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-101: pwsh-ab-eval 应有「description: true
+    promptSection: false
+    dispatch: true」
+ ✔ amp-101: 模型请求指向记账代理 :8716
+ ✔ amp-101: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-101: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-011: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-011: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-011: compaction-basic 应有「return 0.25」
+ ✔ amp-011: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-011: tool-subagent 应有「modelSelection: true」
+ ✔ amp-011: tool-workflow 应有「disabled: true」
+ ✔ amp-011: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-011: pwsh-ab-eval 应有「description: false
+    promptSection: true
+    dispatch: true」
+ ✔ amp-011: 模型请求指向记账代理 :8717
+ ✔ amp-011: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-011: 启动探针：启动到模型调用前正常（配置合法）
+ ✔ amp-111: 规则「FLASH OPERATING RULES」应有 13 条（实际 13 条，命中）
+ ✔ amp-111: 工具面是 PTC（关原生执行器、开 PTC 执行器）
+ ✔ amp-111: compaction-basic 应有「return 0.25」
+ ✔ amp-111: tool-result-pruner 应有「thresholdChars: 8192」
+ ✔ amp-111: tool-subagent 应有「modelSelection: true」
+ ✔ amp-111: tool-workflow 应有「disabled: true」
+ ✔ amp-111: fl-bash-standalone 应有「enabled: true」
+ ✔ amp-111: pwsh-ab-eval 应有「description: true
+    promptSection: true
+    dispatch: true」
+ ✔ amp-111: 模型请求指向记账代理 :8718
+ ✔ amp-111: 保真检查（preset flash-lean-ptc-v3）：与合成配置一致
+ ✔ amp-111: 启动探针：启动到模型调用前正常（配置合法）
+== 泄漏自检（全部题目的任务文本与工作目录）
+
+扫描完成：没有发现测试元信息。
+ ✔ 已记录 setup 通行证：runs\_setup\verified_123e23d6d57e1f5a3c584994.json（之后改覆盖层/插件/DSH 版本需重跑 setup）
+
+设置完成。下一步：python bench/bench.py smoke
+EXIT=0

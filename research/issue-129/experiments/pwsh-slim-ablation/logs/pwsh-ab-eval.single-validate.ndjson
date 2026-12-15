@@ -1,0 +1,7 @@
+{"ts":1797347946758,"iso":"2026-12-15T15:19:06.758Z","pid":44816,"arm":"amp-111","config":{"description":true,"promptSection":true,"dispatch":true},"rawConfigType":"object","event":"apply"}
+{"ts":1797347946761,"iso":"2026-12-15T15:19:06.761Z","pid":44816,"arm":"amp-111","config":{"description":true,"promptSection":true,"dispatch":true},"name":"pwsh-ab-eval:shell-routing","order":1010,"textLength":594,"event":"section-register"}
+{"ts":1797347946763,"iso":"2026-12-15T15:19:06.763Z","pid":44816,"arm":"amp-111","config":{"description":true,"promptSection":true,"dispatch":true},"target":"tools/execute","event":"dispatch-hook-register"}
+{"ts":1797347947004,"iso":"2026-12-15T15:19:07.004Z","pid":44816,"arm":"amp-111","config":{"description":true,"promptSection":true,"dispatch":true},"patched":1,"noteLength":594,"event":"description-patch"}
+{"ts":1797347951924,"iso":"2026-12-15T15:19:11.924Z","pid":44816,"arm":"amp-111","config":{"description":true,"promptSection":true,"dispatch":true},"from":"pwsh","to":"fl_bash","firstToken":"ls","callId":"chatcmpl-tool-aad7efd10e966821:ptc:1","commandPreview":"ls …","event":"redirect"}
+{"ts":1797347956388,"iso":"2026-12-15T15:19:16.388Z","pid":44816,"arm":"amp-111","config":{"description":true,"promptSection":true,"dispatch":true},"restored":1,"patchedTotal":1,"event":"description-restore"}
+{"ts":1797347964257,"iso":"2026-12-15T15:19:24.257Z","pid":7668,"arm":"amp-000","config":{"description":false,"promptSection":false,"dispatch":false},"rawConfigType":"object","event":"apply"}

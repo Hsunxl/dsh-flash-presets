@@ -277,12 +277,13 @@ node research/issue-129/analyze_f_vs_a.mjs                     # 复算 A vs F �
 
 ## 七、补做的实验（2026-12-15，回应更正评论第三节）
 
-三项承诺实验已完成，原始脚本、可复跑命令与结果在 [`experiments/`](experiments/)：
+三项承诺实验与新增的 pwsh-slim 三因子消融均已完成，原始脚本、可复跑命令与结果在 [`experiments/`](experiments/)：
 
 | 实验 | 目录 | 关键结论（详见各目录 README 与 results.json） |
 |---|---|---|
 | 沙箱模式 × PowerShell 语言模式矩阵 | [`experiments/sandbox-matrix/`](experiments/sandbox-matrix/) | 12 探针 × 3 模式，0.3.0-rc.2 复跑一致：read-only 退 ConstrainedLanguage；WMI/CIM 在 read-only 与 workspace-write 都被拒；workspace-write 需宿主 runner 同步 TEMP 才 FullLanguage；**写注册表（HKCU）在两种受限模式也 Access denied**；默认为 pipe 的 `spawnSync` 在受限模式 EPERM |
 | 400ms 管道排空宽限分布 | [`experiments/drain-grace/`](experiments/drain-grace/) | 真 `flash-sh.exe` 路径 66 次 `pipeForced=false`/`tailCaptured=false`（根退出即杀树关管，400ms 计时器未触发）；机制层实测尾输出 lag ≈ delay+80~90ms，grace 400 覆盖到 delay≈300ms，delay≥350ms 截断并带 `[output pipes closed after process exit: descendant or inherited handle kept pipe open]` |
 | 缓存与压缩混杂控制 | [`experiments/cache-compaction/`](experiments/cache-compaction/) | 四批 693 条 `compaction_events` 全为 0；固定 96.05% 缓存命中率后费用差 A→F1 由 −5.00% 变 −4.22%，B 臂由 +0.74% 变 +5.91%；Token 变化几乎全由 O08 单题贡献（28 题合计反向） |
+| pwsh-slim 三因子消融（D×C×M） | [`experiments/pwsh-slim-ablation/`](experiments/pwsh-slim-ablation/) | 8 臂 × clean27 27 题 × 3 遍 + office O06/O08 结构校验 = 696 份作答全 `ok`；clean27 计分 646/648（2 份判分器错误）；基线 78/81（96.3%），各干预臂 71–76/80–81；配对差异均为负、多数 CI 跨 0（amp-001 主 CI 不跨 0 但 task-cluster CI 跨 0、McNemar p=0.070）；D 使 POSIX 命令误投 pwsh 从 23/59→0/17，M 静默重定向 13/13+31/31 成功但无正确率收益，**不建议直接上线** |
 
-每项都可按 README 的命令用本机 DSH 0.3.0-rc.2 + 公开数据复算；`results.json` 只做了标识脱敏（主机名 → `<host>`、Windows 用户目录 → `C:\Users\<user>`）。
+实验 1 是单模型、29 题、3 遍的探索性实验（`mistral/deepseek-v4-1-flash-1017`，DSH 0.3.0-rc.2）；统计口径、配对 CI、2 份判分器错误与复现命令见 [`experiments/pwsh-slim-ablation/README.md`](experiments/pwsh-slim-ablation/README.md) 与 `summary.json`。其余三项的 `results.json` 只做了标识脱敏（主机名 → `<host>`、Windows 用户目录 → `C:\Users\<user>`）；每项都可按对应 README 的命令用本机 DSH 0.3.0-rc.2 + 公开数据复算。

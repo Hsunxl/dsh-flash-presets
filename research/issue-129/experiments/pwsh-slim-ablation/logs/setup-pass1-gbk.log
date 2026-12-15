@@ -1,0 +1,103 @@
+����ģʽ��env��ר�� DSH_HOME��<exp1-root>/dsh_home_ab1
+DSH 0.3.0-rc.2
+== profile bench-ab1���� headless ģ���½�����װ <presets-repo>/plugins/flash-sh, <exp1-root>/pkgs/pwsh-ab-eval
+ ? ��װ <presets-repo>/plugins/flash-sh
+ ? ��װ <exp1-root>/pkgs/pwsh-ab-eval
+== Ԥװ JS ���Թ��ߣ���������ʱ��ģ���Բ��ã��з�Ҳ������
+ ? �Ѿ�λ��C:\Users\<user>\.cache\nodekit
+== �ϳ����ý�˿ȸ
+ ? amp-000: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-000: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-000: compaction-basic Ӧ�С�return 0.25��
+ ? amp-000: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-000: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-000: tool-workflow Ӧ�С�disabled: true��
+ ? amp-000: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-000: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-000: ģ������ָ����˴��� :8711
+ ? amp-000: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-000: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-100: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-100: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-100: compaction-basic Ӧ�С�return 0.25��
+ ? amp-100: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-100: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-100: tool-workflow Ӧ�С�disabled: true��
+ ? amp-100: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-100: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-100: ģ������ָ����˴��� :8712
+ ? amp-100: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-100: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-010: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-010: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-010: compaction-basic Ӧ�С�return 0.25��
+ ? amp-010: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-010: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-010: tool-workflow Ӧ�С�disabled: true��
+ ? amp-010: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-010: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-010: ģ������ָ����˴��� :8713
+ ? amp-010: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-010: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-001: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-001: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-001: compaction-basic Ӧ�С�return 0.25��
+ ? amp-001: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-001: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-001: tool-workflow Ӧ�С�disabled: true��
+ ? amp-001: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-001: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-001: ģ������ָ����˴��� :8714
+ ? amp-001: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-001: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-110: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-110: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-110: compaction-basic Ӧ�С�return 0.25��
+ ? amp-110: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-110: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-110: tool-workflow Ӧ�С�disabled: true��
+ ? amp-110: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-110: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-110: ģ������ָ����˴��� :8715
+ ? amp-110: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-110: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-101: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-101: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-101: compaction-basic Ӧ�С�return 0.25��
+ ? amp-101: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-101: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-101: tool-workflow Ӧ�С�disabled: true��
+ ? amp-101: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-101: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-101: ģ������ָ����˴��� :8716
+ ? amp-101: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-101: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-011: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-011: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-011: compaction-basic Ӧ�С�return 0.25��
+ ? amp-011: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-011: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-011: tool-workflow Ӧ�С�disabled: true��
+ ? amp-011: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-011: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-011: ģ������ָ����˴��� :8717
+ ? amp-011: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-011: ����̽�룺������ģ�͵���ǰ���������úϷ���
+ ? amp-111: ����FLASH OPERATING RULES��Ӧ�� 13 ����ʵ�� 13 �������У�
+ ? amp-111: �������� PTC����ԭ��ִ�������� PTC ִ������
+ ? amp-111: compaction-basic Ӧ�С�return 0.25��
+ ? amp-111: tool-result-pruner Ӧ�С�thresholdChars: 8192��
+ ? amp-111: tool-subagent Ӧ�С�modelSelection: true��
+ ? amp-111: tool-workflow Ӧ�С�disabled: true��
+ ? amp-111: fl-bash-standalone Ӧ�С�enabled: true��
+ ? amp-111: pwsh-ab-eval Ӧ�С�pwsh-ab-eval��
+ ? amp-111: ģ������ָ����˴��� :8718
+ ? amp-111: �����飨preset flash-lean-ptc-v3������ϳ�����һ��
+ ? amp-111: ����̽�룺������ģ�͵���ǰ���������úϷ���
+== й©�Լ죨ȫ����Ŀ�������ı��빤��Ŀ¼��
+
+扫描完成：没有发现测试元信息。
+ ? �Ѽ�¼ setup ͨ��֤��runs\_setup\verified_123e23d6d57e1f5a3c584994.json��֮��ĸ��ǲ�/���/DSH �汾������ setup��
+
+������ɡ���һ����python bench/bench.py smoke
+EXIT=0

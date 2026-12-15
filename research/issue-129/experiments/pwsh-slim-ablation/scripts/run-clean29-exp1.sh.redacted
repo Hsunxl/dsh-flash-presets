@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# 实验 1：pwsh-slim 三因子消融（2x2x2=8 臂）× clean29（clean27 27 题 + office O06/O08 2 题）× 3 遍 = 696 次生成
+# 模型 mistral/deepseek-v4-1-flash-1017（reasoning_effort=max），宿主 DSH 0.3.0-rc.2（<node-root>/dsh.cmd 入口 JS），网关 http://127.0.0.1:3425
+# 与 run-clean29-ab.sh 同序：--suite clean27 → --suite-dir office/base-v1 --only O06 O08 → grade
+set -uo pipefail
+cd <bench-root>
+PY="$PWD/.venv/Scripts/python.exe"
+OFFICE_BASE="<presets-src>/benchmarks/office/base-v1"
+export DSHBENCH_SKIP_JS_CACHE=1
+export PYTHONUTF8=1
+log() { echo "[$(date '+%F %T')] $*"; }
+
+{
+  log "===== 实验 1：clean27 (27题×3遍×8臂 = 648 次, 6 并发槽) ====="
+  "$PY" bench/bench.py --config config.ab-exp1.json stage1 --suite clean27 || log "clean27 非零退出（容错继续）"
+
+  log "===== 实验 1：office O06 + O08 (2题×3遍×8臂 = 48 次, 6 并发槽) ====="
+  "$PY" bench/bench.py --config config.ab-exp1.json stage1 --suite-dir "$OFFICE_BASE" --only O06 O08 || log "O06/O08 非零退出（容错继续）"
+
+  log "===== 统一补判分（若有未评记录） ====="
+  "$PY" bench/bench.py --config config.ab-exp1.json grade || log "grade 非零退出"
+
+  log "===== run-clean29-exp1.sh 全部完成 ====="
+} 2>&1 | tee runs-clean29-exp1.log

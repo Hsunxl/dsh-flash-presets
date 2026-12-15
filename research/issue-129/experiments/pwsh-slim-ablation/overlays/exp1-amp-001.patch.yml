@@ -1,0 +1,11 @@
+# 实验 1（pwsh-slim 三因子消融）臂 amp-001：D(description)=false C(promptSection)=false M(dispatch)=true
+- id: fl-bash-standalone
+  config:
+    enabled: true
+- insert:
+    - id: pwsh-ab-eval
+      name: pwsh-ab-eval
+      config:
+        description: false
+        promptSection: false
+        dispatch: true

@@ -1,0 +1,76 @@
+{
+ "arm": "amp-111",
+ "wall_s": 17.8,
+ "exit_code": 0,
+ "profile": "bench-ab1",
+ "patches": [
+  "1.yml",
+  "2.yml",
+  "3.yml",
+  "4.yml"
+ ],
+ "d_seen_in_system_prompt": true,
+ "c_seen_as_standalone_section": true,
+ "pwsh_requested_calls": [
+  {
+   "subCallId": "chatcmpl-tool-aad7efd10e966821:ptc:1",
+   "arguments": {
+    "description": "List files",
+    "command": "ls -la"
+   }
+  }
+ ],
+ "fl_bash_requested_calls": [],
+ "pwsh_call_results": [
+  {
+   "subCallId": "chatcmpl-tool-aad7efd10e966821:ptc:1",
+   "name": "pwsh",
+   "arguments": {
+    "description": "List files",
+    "command": "ls -la"
+   },
+   "isError": false,
+   "content_text": "total 3\ndrwxr-xr-x 1 user user        0 Dec 15 23:18 .\ndrwxr-xr-x 1 user user        0 Dec 15 23:18 ..\n-rw-r--r-- 1 user user        7 Dec 15 23:18 alpha.txt\n-rw-r--r-- 1 user user        6 Dec 15 23:18 beta.txt\n-rw-r--r-- 1 user user        9 Dec 15 23:18 notes.md\n"
+  }
+ ],
+ "plugin_log_events_for_arm": {
+  "apply": 1,
+  "description-patch": 1,
+  "description-restore": 1,
+  "dispatch-hook-register": 1,
+  "redirect": 1,
+  "section-register": 1
+ },
+ "plugin_apply_configs": [
+  {
+   "description": true,
+   "promptSection": true,
+   "dispatch": true
+  }
+ ],
+ "redirect_events": [
+  {
+   "ts": 1797347951924,
+   "iso": "2026-12-15T15:19:11.924Z",
+   "pid": 44816,
+   "arm": "amp-111",
+   "config": {
+    "description": true,
+    "promptSection": true,
+    "dispatch": true
+   },
+   "from": "pwsh",
+   "to": "fl_bash",
+   "firstToken": "ls",
+   "callId": "chatcmpl-tool-aad7efd10e966821:ptc:1",
+   "commandPreview": "ls -la",
+   "event": "redirect"
+  }
+ ],
+ "redirect_error_events": [],
+ "invalid_output_markers": {
+  "INVALID_TOOL_OUTPUT": false,
+  "ToolOutputError": false,
+  "ToolNotFoundError": false
+ }
+}

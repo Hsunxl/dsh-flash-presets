@@ -1,0 +1,57 @@
+{
+ "experiment_id": "123e23d6d57e1f5a3c584994",
+ "ts": 1797347925.3358216,
+ "dsh_version": "0.3.0-rc.2",
+ "dump_sha256": {
+  "amp-000": "a45154ab925c8d71b87a7788417f8749bf3dc50a5ad3d81ea15c6bfbad1a92d6",
+  "amp-100": "a646a5ed21df9ceae39d3e19d3f45acb7ea1c1ea6fc514e322e976b885723a94",
+  "amp-010": "9bfc145288211c66024e5800ed9b6aada46c7545947ccb80a6e67da9a3659b27",
+  "amp-001": "2253cf1a9401cf6124825f24817664aac385bf1f5191d0a5cdd2180836882ba9",
+  "amp-110": "71dca24107dd8ef4dda565d10aa6540f90ad4500c1f9ac2153abbba351b0b9d4",
+  "amp-101": "0f2389c51578bbd36b33e4e405fed8bbaaa006795b06da213f49c2510455f88d",
+  "amp-011": "1b7468401125cc4ea9cd5fa5cb5fa8cac0cf1676e47e2ed6d1e7e9b86a136460",
+  "amp-111": "57a3e5c8793612812bd484f65ace9451e35f6c3e142131fff0491a61ea36d94e"
+ },
+ "fidelity": {
+  "amp-000": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-000.txt"
+  },
+  "amp-100": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-100.txt"
+  },
+  "amp-010": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-010.txt"
+  },
+  "amp-001": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-001.txt"
+  },
+  "amp-110": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-110.txt"
+  },
+  "amp-101": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-101.txt"
+  },
+  "amp-011": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-011.txt"
+  },
+  "amp-111": {
+   "preset": "flash-lean-ptc-v3",
+   "rc": 0,
+   "file": "runs\\_setup\\fidelity_amp-111.txt"
+  }
+ }
+}
