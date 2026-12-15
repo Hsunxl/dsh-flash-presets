@@ -1,5 +1,7 @@
 # dsh-flash-presets 问题修复报告（M1–L6 + 待确认 1–5）
 
+> **历史说明（2026-12-16）**：本报告是 2026-12-15 修复工作的原始记录，其中 M3 / L3 / L6 与 `lib/pwsh-slim.js` 有关。该模块（P1）已于 2026-12-16 因 D×C×M 八臂消融未测出正确率收益而退役并从当前代码删除，文中相关行号、开关与验证记录**仅作历史存档**；实现与恢复步骤见 [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md)。
+
 - 仓库：`/workspace/dsh-flash-presets-zsn8s3nx`
 - 分支：`fix/high-risk-config-priority`（基于 `main` 的 `c812136`）
 - 起点提交：`c8293ac`（H1 已完成，本报告不重复）

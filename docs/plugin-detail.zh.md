@@ -11,7 +11,7 @@
 
 ### 运行时组件（组件列表里的「Flash 精简预设」一行）
 
-这一行下面挂着七个功能，各自按需要的宿主服务启动，缺哪个服务只影响对应功能：
+这一行下面挂着六个功能（另有一个已退役的 P1 条目保留历史说明），各自按需要的宿主服务启动，缺哪个服务只影响对应功能：
 
 - **run_code 优化**：`glob` / `grep` 只读并发（关闭：`DSH_FLASH_PRESETS_CONCURRENCY=0`）；PTC 执行模式沿用宿主与用户配置，组合包不强制常驻。
 - **计划模式**：输入框左侧的计划按钮与面板，设置在「设置 → 计划模式」。桌面端没有 web 服务时不启动。
@@ -19,9 +19,11 @@
 - **旧会话兼容**：早期版本用过的 5 个历史预设 id 映射到 `flash-lean-ptc-v3`，旧会话照常打开。纯内存，不改会话文件。
 - **交付门**（默认关）：工作区里有 `verify.sh` / `verify.ps1` 时，回合收尾自动验收，不通过就把失败清单交回模型。
 - **后台作业守卫**（默认开）：有后台作业仍在运行/停止中时，只在回合开始与作业集合变化时追加极简尾部提醒；模型想结束回合但没点名移交这些作业时最多拦 2 次（`maxRounds`），提醒它等待、清理或明确移交。关闭：`config.bgJobGuard.enabled=false` 或 `DSH_BG_JOB_GUARD=0`。
-- **pwsh 描述收窄**（默认开，仅 Windows 且同时装有 fl-bash 时生效）：在原生 `pwsh` 工具描述前追加一段路由声明，引导普通命令走 fl_bash、保留 Windows 原生能力，宿主原文与安全契约不改，卸载时自动还原。关闭：`config.pwshSlim.enabled=false` 或 `DSH_FLASH_PRESETS_PWSH_SLIM=0`。
+- ~~**pwsh 描述收窄**~~ **已退役（P1，2026-12-16 从代码删除）**：历史功能是在原生 `pwsh` 工具描述前追加一段路由声明（仅 Windows 且装有 fl-bash 时生效，宿主原文与安全契约不改，卸载时自动还原）。D×C×M 八臂消融未测出正确率收益，因此不再提供；历史开关 `config.pwshSlim.enabled=false` / `DSH_FLASH_PRESETS_PWSH_SLIM=0` 现在**被忽略**。实现、接线与恢复步骤见[归档目录](../research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md)。
 
-单独开关某个功能：在 profile 补丁里给 `id: flash-presets` 写 `config.planMode` / `toolConcurrency` / `promptCache` / `compaction` / `alias` / `deliveryGate` / `bgJobGuard` / `pwshSlim`（不要直接改 `node_modules/` 下的包内文件，否则升级会覆盖）。0.3.2 及以前按旧组件 id（`flash-presets-core` / `plan-mode-ui` / `flash-presets-alias` / `delivery-gate`）写的覆盖升级后仍然生效。关掉整行会连旧会话兼容一起关掉。
+单独开关某个功能：在 profile 补丁里给 `id: flash-presets` 写 `config.planMode` / `toolConcurrency` / `promptCache` / `compaction` / `alias` / `deliveryGate` / `bgJobGuard`（不要直接改 `node_modules/` 下的包内文件，否则升级会覆盖）。0.3.2 及以前按旧组件 id（`flash-presets-core` / `plan-mode-ui` / `flash-presets-alias` / `delivery-gate`）写的覆盖升级后仍然生效。关掉整行会连旧会话兼容一起关掉。
+
+> 注（2026-12-16）：上面的开关列表里 **`pwshSlim` 已随 P1 退役**，只在 0.4.2 及更早版本存在；新版本写入该项不会生效也不会报错，建议从 profile 补丁里删掉。
 
 Windows 上的 Bash 工具 **fl-bash** 是插件页上单独的组件（**默认开启**，随本包发行，装好即用；exe 约 1.7 MB，只在 Windows x64 上注册工具，其他平台这一行只写一行说明）。不想要就在插件页关掉这一行，或给 `id: fl-bash` 写 `config.enabled: false`（环境变量 `DSH_FL_BASH=0` 也行）。有 DSH 沙箱时它和原生 pwsh 一样在沙箱里运行，只在升级沙箱权限、写 `.git/`、`package.json` 这类会被当代码执行的文件、强推或发布时问你；沙箱不可用时退回按命令审批：纯只读命令（ls、cat、grep 等，命令行上的文件都在工作区内）免问，其余命令按命令名记忆、一个会话只问一次，危险命令每次都问。
 
