@@ -1,0 +1,262 @@
+{
+ "generatedAt": "2026-12-15T13:58:59.653Z",
+ "formula": {
+  "P_MISS": 2,
+  "P_HIT": 0.04,
+  "P_OUT": 8,
+  "H0": 0.9605496424102774,
+  "note": "cost = (miss*2 + hit*0.04 + out*8)/1e6；cost_norm 把每条记录的输入总 token 按固定命中率 H0 重新计价"
+ },
+ "invariant": {
+  "checked": 693,
+  "mismatches": 0
+ },
+ "arms": {
+  "A": {
+   "n": 87,
+   "tasks": 29,
+   "ev_input": 1062195,
+   "ev_cache_read": 25862656,
+   "ev_output": 1129919,
+   "ev_total": 28054770,
+   "cache_hit_rate": 0.9605496424102774,
+   "cost_cny": 12.198248240000002,
+   "cost_norm_fixed_hit_cny": 12.198248239999998,
+   "mean_tokens": 322468.6206896552,
+   "mean_cost_cny": 0.1402097498850575,
+   "compaction_events": 0,
+   "compaction_records": 0,
+   "compaction_dur_s": 0
+  },
+  "B": {
+   "n": 87,
+   "tasks": 29,
+   "ev_input": 871617,
+   "ev_cache_read": 29380992,
+   "ev_output": 1171237,
+   "ev_total": 31423846,
+   "cache_hit_rate": 0.9711886997911486,
+   "cost_cny": 12.288369679999997,
+   "cost_norm_fixed_hit_cny": 12.919213796421237,
+   "mean_tokens": 361193.632183908,
+   "mean_cost_cny": 0.1412456285057471,
+   "compaction_events": 0,
+   "compaction_records": 0,
+   "compaction_dur_s": 0
+  },
+  "F1": {
+   "n": 87,
+   "tasks": 29,
+   "ev_input": 973756,
+   "ev_cache_read": 24944512,
+   "ev_output": 1080386,
+   "ev_total": 26998654,
+   "cache_hit_rate": 0.9624297426047141,
+   "cost_cny": 11.58838048,
+   "cost_norm_fixed_hit_cny": 11.683889203784274,
+   "mean_tokens": 310329.3563218391,
+   "mean_cost_cny": 0.1331997756321839,
+   "compaction_events": 0,
+   "compaction_records": 0,
+   "compaction_dur_s": 0
+  },
+  "S": {
+   "n": 345,
+   "tasks": 115,
+   "ev_input": 2856047,
+   "ev_cache_read": 57461632,
+   "ev_output": 3217672,
+   "ev_total": 63535351,
+   "cache_hit_rate": 0.9526499187742287,
+   "cost_cny": 33.75193527999996,
+   "cost_norm_fixed_hit_cny": 32.81800901084293,
+   "mean_tokens": 184160.4376811594,
+   "mean_cost_cny": 0.097831696463768,
+   "compaction_events": 0,
+   "compaction_records": 0,
+   "compaction_dur_s": 0
+  },
+  "F2": {
+   "n": 87,
+   "tasks": 29,
+   "ev_input": 984855,
+   "ev_cache_read": 21554304,
+   "ev_output": 1029910,
+   "ev_total": 23569069,
+   "cache_hit_rate": 0.9563047139425211,
+   "cost_cny": 11.071162159999998,
+   "cost_norm_fixed_hit_cny": 10.883635009350364,
+   "mean_tokens": 270908.8390804598,
+   "mean_cost_cny": 0.12725473747126434,
+   "compaction_events": 0,
+   "compaction_records": 0,
+   "compaction_dur_s": 0
+  }
+ },
+ "pairs": {
+  "A_vs_F1": {
+   "pairs": 87,
+   "mean_per_pair": {
+    "dTotal": -12139.264367816091,
+    "dInput": -1016.5402298850574,
+    "dHit": -10553.379310344828,
+    "dOut": -569.3448275862069,
+    "dCost": -0.007009974252873568,
+    "dCostNorm": -0.0059121728300657725,
+    "dHitRate": 0.006402578824691255,
+    "dCompaction": 0
+   },
+   "sum": {
+    "dTotal": -1056116,
+    "dInput": -88439,
+    "dHit": -918144,
+    "dOut": -49533,
+    "dCost": -0.6098677600000004,
+    "dCostNorm": -0.5143590362157222,
+    "dHitRate": 0.5570243577481392,
+    "dCompaction": 0
+   },
+   "pct": {
+    "dTotal": -3.7644792668056093,
+    "dInput": -0.3152369454463537,
+    "dHit": -3.2726841104026163,
+    "dOut": -0.17655821095663946,
+    "dCost": -4.999633947439656,
+    "dCostNorm": -4.216663131424534
+   },
+   "nonzero_total_pairs": 87,
+   "median_dTotal": 4406,
+   "ci95_mean_dTotal": [
+    -85146.01149425287,
+    48630.29885057471
+   ],
+   "ci95_mean_dCostNorm": [
+    -0.025590084740877272,
+    0.012526074936296231
+   ]
+  },
+  "A_vs_F2": {
+   "pairs": 87,
+   "mean_per_pair": {
+    "dTotal": -51559.7816091954,
+    "dInput": -888.9655172413793,
+    "dHit": -49521.28735632184,
+    "dOut": -1149.528735632184,
+    "dCost": -0.01295501241379311,
+    "dCostNorm": -0.015110496904018798,
+    "dHitRate": 0.002149181637420448,
+    "dCompaction": 0
+   },
+   "sum": {
+    "dTotal": -4485701,
+    "dInput": -77340,
+    "dHit": -4308352,
+    "dOut": -100009,
+    "dCost": -1.1270860800000004,
+    "dCostNorm": -1.3146132306496354,
+    "dHitRate": 0.18697880245557896,
+    "dCompaction": 0
+   },
+   "pct": {
+    "dTotal": -15.989084922100592,
+    "dInput": -0.275675045633951,
+    "dHit": -15.356932172318647,
+    "dOut": -0.35647770414799335,
+    "dCost": -9.239737196887873,
+    "dCostNorm": -10.777065729313566
+   },
+   "nonzero_total_pairs": 87,
+   "median_dTotal": -11841,
+   "ci95_mean_dTotal": [
+    -152854.06896551725,
+    29243.41379310345
+   ],
+   "ci95_mean_dCostNorm": [
+    -0.043328666795342585,
+    0.008561576043387753
+   ]
+  },
+  "F1_vs_F2": {
+   "pairs": 87,
+   "mean_per_pair": {
+    "dTotal": -39420.51724137931,
+    "dInput": 127.57471264367815,
+    "dHit": -38967.90804597701,
+    "dOut": -580.183908045977,
+    "dCost": -0.00594503816091954,
+    "dCostNorm": -0.009198324073953034,
+    "dHitRate": -0.004253397187270807,
+    "dCompaction": 0
+   },
+   "sum": {
+    "dTotal": -3429585,
+    "dInput": 11099,
+    "dHit": -3390208,
+    "dOut": -50476,
+    "dCost": -0.51721832,
+    "dCostNorm": -0.800254194433914,
+    "dHitRate": -0.3700455552925602,
+    "dCompaction": 0
+   },
+   "pct": {
+    "dTotal": -12.70279992476662,
+    "dInput": 0.04110945678995701,
+    "dHit": -12.556951913232414,
+    "dOut": -0.18695746832416163,
+    "dCost": -4.463249380641669,
+    "dCostNorm": -6.905660336360599
+   },
+   "nonzero_total_pairs": 87,
+   "median_dTotal": -981,
+   "ci95_mean_dTotal": [
+    -136918.66666666666,
+    40948.793103448275
+   ],
+   "ci95_mean_dCostNorm": [
+    -0.037415797071310736,
+    0.01342515940900171
+   ]
+  },
+  "B_vs_A": {
+   "pairs": 87,
+   "mean_per_pair": {
+    "dTotal": 38725.011494252874,
+    "dInput": -2190.551724137931,
+    "dHit": 40440.64367816092,
+    "dOut": 474.91954022988506,
+    "dCost": 0.0010358786206896532,
+    "dCostNorm": 0.008286960418634913,
+    "dHitRate": 0.015103598370617586,
+    "dCompaction": 0
+   },
+   "sum": {
+    "dTotal": 3369076,
+    "dInput": -190578,
+    "dHit": 3518336,
+    "dOut": 41318,
+    "dCost": 0.09012143999999983,
+    "dCostNorm": 0.7209655564212374,
+    "dHitRate": 1.31401305824373,
+    "dCompaction": 0
+   },
+   "pct": {
+    "dTotal": 12.00892397264351,
+    "dInput": -0.679306941386438,
+    "dHit": 12.540954711088345,
+    "dOut": 0.14727620294160315,
+    "dCost": 0.7388064107801746,
+    "dCostNorm": 5.910402397428479
+   },
+   "nonzero_total_pairs": 87,
+   "median_dTotal": 27921,
+   "ci95_mean_dTotal": [
+    -39523.724137931036,
+    113574.8275862069
+   ],
+   "ci95_mean_dCostNorm": [
+    -0.013059609077713618,
+    0.028963554367131474
+   ]
+  }
+ }
+}

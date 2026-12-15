@@ -1,0 +1,232 @@
+{
+ "generatedAt": "2026-12-15T14:40:10.159Z",
+ "host": "<host>",
+ "dsh": "0.3.0-rc.2",
+ "pwsh": "pwsh",
+ "acl": "D:/lib/nodejs/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-sandbox-windows-acl/lib/index.js",
+ "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\dsh-sbx-xxWlpr\\ws",
+ "modes": {
+  "read-only": {
+   "ps_version_language_mode": {
+    "exitCode": 0,
+    "stdout": "7.6.11 | ConstrainedLanguage",
+    "stderr": "",
+    "ms": 624
+   },
+   "get_service": {
+    "exitCode": 0,
+    "stdout": "AarSvc_c272e",
+    "stderr": "",
+    "ms": 1946
+   },
+   "get_ciminstance": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mGet-CimInstance: \u001b[31;1m拒绝访问 \u001b[0m",
+    "ms": 1955
+   },
+   "add_type": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mAdd-Type: \u001b[31;1m无法添加类型。此语言模式不支持新类型的定义。\u001b[0m",
+    "ms": 1884
+   },
+   "com_new_object": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mNew-Object: \u001b[31;1m无法创建类型。此语言模式仅支持核心类型。\u001b[0m",
+    "ms": 1828
+   },
+   "registry_read_hklm": {
+    "exitCode": 0,
+    "stdout": "Windows 10 Home",
+    "stderr": "",
+    "ms": 1746
+   },
+   "registry_write_hkcu": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mNew-Item: \u001b[31;1mAccess to the registry key 'HKEY_CURRENT_USER\\Software\\DshSbxProbe' is denied.\u001b[0m",
+    "ms": 1931
+   },
+   "start_process": {
+    "exitCode": 0,
+    "stdout": "3",
+    "stderr": "",
+    "ms": 2034
+   },
+   "write_workspace_file": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mSet-Content: \u001b[31;1mAccess to the path 'C:\\Users\\<user>\\AppData\\Local\\Temp\\dsh-sbx-xxWlpr\\ws\\probe.txt' is denied.\u001b[0m",
+    "ms": 1881
+   },
+   "write_outside_file": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mSet-Content: \u001b[31;1mAccess to the path 'C:\\Users\\<user>\\AppData\\Local\\Temp\\dsh-sbx-xxWlpr\\outside\\probe.txt' is denied.\u001b[0m",
+    "ms": 1915
+   },
+   "read_outside_file": {
+    "exitCode": 0,
+    "stdout": "; for 16-bit app support",
+    "stderr": "",
+    "ms": 1734
+   },
+   "node_spawn_pipe": {
+    "exitCode": 0,
+    "stdout": "status=null error=EPERM out=\"\" err=\"\"",
+    "stderr": "",
+    "ms": 803
+   }
+  },
+  "workspace-write": {
+   "ps_version_language_mode": {
+    "exitCode": 0,
+    "stdout": "7.6.11 | FullLanguage",
+    "stderr": "",
+    "ms": 592
+   },
+   "get_service": {
+    "exitCode": 0,
+    "stdout": "AarSvc_c272e",
+    "stderr": "",
+    "ms": 1169
+   },
+   "get_ciminstance": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mGet-CimInstance: \u001b[31;1m拒绝访问 \u001b[0m",
+    "ms": 1363
+   },
+   "add_type": {
+    "exitCode": 0,
+    "stdout": "7",
+    "stderr": "",
+    "ms": 1912
+   },
+   "com_new_object": {
+    "exitCode": 0,
+    "stdout": "C:\\Users\\<user>\\OneDrive\\Desktop",
+    "stderr": "",
+    "ms": 1670
+   },
+   "registry_read_hklm": {
+    "exitCode": 0,
+    "stdout": "Windows 10 Home",
+    "stderr": "",
+    "ms": 1075
+   },
+   "registry_write_hkcu": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mNew-Item: \u001b[31;1mAccess to the registry key 'HKEY_CURRENT_USER\\Software\\DshSbxProbe' is denied.\u001b[0m",
+    "ms": 1305
+   },
+   "start_process": {
+    "exitCode": 0,
+    "stdout": "3",
+    "stderr": "",
+    "ms": 1472
+   },
+   "write_workspace_file": {
+    "exitCode": 0,
+    "stdout": "ok",
+    "stderr": "",
+    "ms": 1164
+   },
+   "write_outside_file": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "\u001b[31;1mSet-Content: \u001b[31;1mAccess to the path 'C:\\Users\\<user>\\AppData\\Local\\Temp\\dsh-sbx-xxWlpr\\outside\\probe.txt' is denied.\u001b[0m",
+    "ms": 1357
+   },
+   "read_outside_file": {
+    "exitCode": 0,
+    "stdout": "; for 16-bit app support",
+    "stderr": "",
+    "ms": 1086
+   },
+   "node_spawn_pipe": {
+    "exitCode": 0,
+    "stdout": "status=null error=EPERM out=\"\" err=\"\"",
+    "stderr": "",
+    "ms": 982
+   }
+  },
+  "danger-full-access": {
+   "ps_version_language_mode": {
+    "exitCode": 0,
+    "stdout": "7.6.11 | FullLanguage",
+    "stderr": "",
+    "ms": 973
+   },
+   "get_service": {
+    "exitCode": 0,
+    "stdout": "AarSvc_c272e",
+    "stderr": "",
+    "ms": 1696
+   },
+   "get_ciminstance": {
+    "exitCode": 0,
+    "stdout": "Microsoft Windows 11 家庭版",
+    "stderr": "",
+    "ms": 1960
+   },
+   "add_type": {
+    "exitCode": 0,
+    "stdout": "7",
+    "stderr": "",
+    "ms": 2488
+   },
+   "com_new_object": {
+    "exitCode": 0,
+    "stdout": "C:\\Users\\<user>\\OneDrive\\Desktop",
+    "stderr": "",
+    "ms": 1903
+   },
+   "registry_read_hklm": {
+    "exitCode": 0,
+    "stdout": "Windows 10 Home",
+    "stderr": "",
+    "ms": 1300
+   },
+   "registry_write_hkcu": {
+    "exitCode": 0,
+    "stdout": "ok",
+    "stderr": "",
+    "ms": 1347
+   },
+   "start_process": {
+    "exitCode": 0,
+    "stdout": "3",
+    "stderr": "",
+    "ms": 1482
+   },
+   "write_workspace_file": {
+    "exitCode": 0,
+    "stdout": "ok",
+    "stderr": "",
+    "ms": 1335
+   },
+   "write_outside_file": {
+    "exitCode": 0,
+    "stdout": "written",
+    "stderr": "",
+    "ms": 1306
+   },
+   "read_outside_file": {
+    "exitCode": 0,
+    "stdout": "; for 16-bit app support",
+    "stderr": "",
+    "ms": 1493
+   },
+   "node_spawn_pipe": {
+    "exitCode": 0,
+    "stdout": "status=0 error=none out=\"hi\" err=\"\"",
+    "stderr": "",
+    "ms": 1250
+   }
+  }
+ }
+}

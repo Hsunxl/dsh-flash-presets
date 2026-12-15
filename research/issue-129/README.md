@@ -272,3 +272,17 @@ node research/issue-129/analyze_f_vs_a.mjs                     # 复算 A vs F �
 ## 六、脱敏
 
 公开分支已剔除全部本机网关、代理、渠道路由标识与本地端口；无硬凭据（`sk-*` / `ghp_*` / `gho_*` / `AKIA*`）。
+
+---
+
+## 七、补做的实验（2026-12-15，回应更正评论第三节）
+
+三项承诺实验已完成，原始脚本、可复跑命令与结果在 [`experiments/`](experiments/)：
+
+| 实验 | 目录 | 关键结论（详见各目录 README 与 results.json） |
+|---|---|---|
+| 沙箱模式 × PowerShell 语言模式矩阵 | [`experiments/sandbox-matrix/`](experiments/sandbox-matrix/) | 12 探针 × 3 模式，0.3.0-rc.2 复跑一致：read-only 退 ConstrainedLanguage；WMI/CIM 在 read-only 与 workspace-write 都被拒；workspace-write 需宿主 runner 同步 TEMP 才 FullLanguage；**写注册表（HKCU）在两种受限模式也 Access denied**；默认为 pipe 的 `spawnSync` 在受限模式 EPERM |
+| 400ms 管道排空宽限分布 | [`experiments/drain-grace/`](experiments/drain-grace/) | 真 `flash-sh.exe` 路径 66 次 `pipeForced=false`/`tailCaptured=false`（根退出即杀树关管，400ms 计时器未触发）；机制层实测尾输出 lag ≈ delay+80~90ms，grace 400 覆盖到 delay≈300ms，delay≥350ms 截断并带 `[output pipes closed after process exit: descendant or inherited handle kept pipe open]` |
+| 缓存与压缩混杂控制 | [`experiments/cache-compaction/`](experiments/cache-compaction/) | 四批 693 条 `compaction_events` 全为 0；固定 96.05% 缓存命中率后费用差 A→F1 由 −5.00% 变 −4.22%，B 臂由 +0.74% 变 +5.91%；Token 变化几乎全由 O08 单题贡献（28 题合计反向） |
+
+每项都可按 README 的命令用本机 DSH 0.3.0-rc.2 + 公开数据复算；`results.json` 只做了标识脱敏（主机名 → `<host>`、Windows 用户目录 → `C:\Users\<user>`）。
