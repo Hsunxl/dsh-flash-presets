@@ -127,7 +127,7 @@ node research/issue-129/test_three_features.mjs
 | 实验臂 | 正确率（frac≥1.0） | 总 Token | 总费用 | 净耗时 | 单答均值/中位 | 缓存命中率 | 工具报错 | `fl_bash` 调用 | `pwsh` 调用 |
 |---|---:|---:|---:|---:|---|---:|---:|---:|---:|
 | A 原版 | 83/87（95.4%） | 28,054,770 | ¥12.20 | 9,445 s | 108.6 s / 72.0 s | 96.05% | 20 | 543 | 47（7.97%） |
-| F 机制层（本次改动） | 82/87（94.3%） | **26,998,654** | **¥11.59** | **8,814 s** | **101.3 s / 69.9 s** | **96.24%** | 21 | 561 | **14（2.43%）** |
+| F 机制层（本次改动，首跑·无通行证） | 82/87（94.3%） | **26,998,654** | **¥11.59** | **8,814 s** | **101.3 s / 69.9 s** | **96.24%** | 21 | 561 | **14（2.43%）** |
 | B 提示词叠加（参考） | 83/87（95.4%） | 31,423,846 | ¥12.29 | 9,674 s | 111.2 s / 69.6 s | 97.12% | 17 | 781 | 25 |
 
 **Token 构成**（未缓存输入 / 缓存读 / 输出）：
@@ -144,10 +144,49 @@ F 臂相对 A 臂：
 - `run_in_background` 误用 1（报错）→ **0 / 561**；
 - 总 Token **−3.76%**、总费用 **−5.00%**、净耗时 **−6.68%**、单答中位耗时 **−2.92%**、输出 −4.42%；
 - 缓存命中率 96.05% → **96.24%**，单答总 Token 322,469 → **310,329**；
-- 正确率 82/87，比 A 臂低 1 题（那题是长文本阅读单选的随机波动，与 shell 路由无关）。
+- 正确率 82/87，比 A 臂低 1 题（那题是长文本阅读单选的随机波动，与 shell 路由无关；
+  115 题全量补跑里 10 道稳挂题也集中在 `code-poly-*` 算法题与 `long-lb2-*` 长文本题，见 §3.3.1）。
 
 > 费用口径：按官方高峰公开价（未缓存输入 ¥2/M、缓存命中 ¥0.04/M、输出 ¥8/M）从真实 token 重算，
 > 消除时段折扣与渠道差异；单答费用 A ¥0.1402 → F ¥0.1332。
+
+#### 3.3.1 F 臂补跑：115 题 × 3 遍全量复核
+
+上表 F 臂是 **12-14 首跑**的 87 条，那批实验 id 没有 setup 全绿通行证（`unverified=true`）。
+为了把这层证据补硬，12-15 又用同一套配置跑了**全量 115 题 × 3 遍 = 345 条**，通行证齐全（`unverified=false`）。
+
+![F 臂补跑逐遍通过率](charts/f-rerun-reps.png)
+
+| 批次 | 记录 | 题数 | 通过（eff_pass） | 通行证 | 起止 |
+|---|---:|---:|---:|---|---|
+| F 首跑（clean29） | 87 | 29 | 82（94.3%） | ❌ 无 | 12-14 14:04 → 14:35 |
+| F 补跑（全量） | 345 | 115 | 298（86.4%） | ✅ 有 | 12-15 07:14 → 10:01 |
+| F 补跑（clean29 子集） | 87 | 29 | 81（93.1%） | ✅ 有 | — |
+
+**同题同遍对比**（clean29 的 29 题 × 3 遍，四批次对同一批题）：
+
+![四批次相对 A 臂的通过率差](charts/clean29-four-batches.png)
+
+| 批次 | 通过 | 通过率 | 相对 A | 说明 |
+|---|---:|---:|---:|---|
+| A 原版 | 83/87 | 95.4% | 基线 | 有通行证 |
+| B 改版 preset | 83/87 | 95.4% | ±0.0 pp | 有通行证 |
+| F 机制层 首跑 | 82/87 | 94.3% | −1.1 pp | 无通行证 |
+| F 机制层 补跑 | 81/87 | 93.1% | −2.3 pp | 有通行证 |
+
+补跑与首跑唯一差别是 1 道题（82 vs 81）。两批配置完全相同、环境 id 相同，
+这 1 道题的差异只能来自采样随机性，不是配置差异。所以：
+**29 题 × 3 遍这个样本量分辨不出 1~2 个百分点的差别，不能拿它宣称 F 臂「正确率略降」，也不能宣称「持平」。**
+能说的只有一句：F 臂在正确率上没有可测量的提升。
+
+**115 题的三遍稳定性**——真正有信息量的不是总通过率，而是有多少题是稳的：
+
+![115 题三遍稳定性分布](charts/f-rerun-stability.png)
+
+115 题里 92 题（80%）三遍全过、10 题（9%）三遍全挂，剩下 13 题（11%）在波动。
+10 道稳挂题里 8 道是 `code-poly-*` 算法题（paasio / react / pov / grep / dot-dsl / promises /
+food-chain / resistor-color-trio），2 道是 `long-lb2-*` 长文本题。这两类与 shell 路由无关，
+属于模型能力边界，不是机制层改动造成的。
 
 ### 3.4 基准二：MC Clone v4.2 Track S 六臂消融（73 项任务 + G0/G1/G2 门禁）
 
@@ -177,11 +216,13 @@ F 臂相对 A 臂：
 
 ## 四、原始数据在哪
 
-**完整原始数据已随本仓库公开**，在 [`data/`](data/) 下，共 87 个文件 / 3.2 MB：
+**完整原始数据已随本仓库公开**，在 [`data/`](data/) 下，共 94 个文件 / 3.8 MB：
 
 | 数据 | 位置 |
 |---|---|
 | Clean29×3 成绩（评分权威源） | `data/clean29/results_{A-original,B-modified,F-bg-slim}_r{0,1,2}.jsonl` |
+| F 臂补跑 115 题 × 3 遍 = 345 条 | `data/supplement/results_F-bg-slim_rerun_r{0,1,2}.jsonl` |
+| 补跑逐题表与脱敏保真明细 | `data/supplement/f-rerun-per-task.csv`、`fidelity.json` |
 | 逐次上游请求 token 明细 | `data/clean29/usage_*.jsonl` |
 | 运行中 pending 记录（未判分） | `data/clean29/attempts_*.jsonl` |
 | MC Clone 初测 / 六臂消融 / 修复后重测 | `data/mc-clone/mc_clone_{results,ablation_results,retest_fixes}.json` |
@@ -190,20 +231,24 @@ F 臂相对 A 臂：
 | 六臂实验配置 | `data/configs/config.ab-{a..f}.json` |
 | 各臂实际生效的 preset 覆盖层 | `data/overlays/*.patch.yml` |
 | 门禁记录与题号映射 | `data/runs-meta/_gate.jsonl`、`_map.jsonl` |
-| 交接文档与失败归因 | `data/docs/` |
+| 统计口径输出（`ab_audit.json`）与交接文档 | `data/docs/` |
 
 **脱敏说明**：只替换了标识，未改任何数值。本机网关地址 → `<local-gateway>`；渠道路由前缀 → 去掉；
 本机绝对路径 → `<bench-root>`；主机名 → `<host>`；Windows 用户目录 → `C:\Users\<user>`。
-三臂各 87 条记录脱敏前后逐项比对：记录数、总 Token、`pass` 条数完全一致，详见 [`data/README.md`](data/README.md)。
+四个批次（A / B / F 首跑 / F 补跑）脱敏前后逐项比对：记录数、总 Token、`pass` 条数完全一致，
+逐 rep 明细在 `data/supplement/fidelity.json`，详见 [`data/README.md`](data/README.md)。
 
 首轮旧口径归档（`runs_archive_v1_20261213/`，含混跑记录）仍只存于私有归档 `Hsunxl/dsh-issue129-research-archive`。
 
-复现命令（在 `data/` 同级解压原始 `dsh-bench` 后可跑）：
+复现命令（`tools/ab_audit.py` 是本文所有数字的唯一出处，口径写死在脚本里）：
 
 ```bash
-python ab_stats.py                                   # 重出统计与图表
-bash run-clean29-ab.sh                               # 重跑 F 臂单变量对照
-node research/issue-129/analyze_f_vs_a.mjs           # 复算 A vs F 逐题差异
+python research/issue-129/tools/ab_audit.py --src published   # 只用仓库公开数据复核
+python research/issue-129/tools/ab_audit.py --src bench       # 用本机原始 bench 复核，结果必须一致
+python research/issue-129/charts/make_charts.py               # 重出 Clean29×3 与 MC Clone 图表
+python research/issue-129/charts/make_charts_supplement.py    # 重出补跑三图
+bash run-clean29-ab.sh                                        # 重跑 F 臂单变量对照
+node research/issue-129/analyze_f_vs_a.mjs                     # 复算 A vs F 逐题差异
 ```
 
 ---
@@ -213,8 +258,12 @@ node research/issue-129/analyze_f_vs_a.mjs           # 复算 A vs F 逐题差�
 1. 第 3 组 acceptance-gate 的 3 项在本分支**未执行**（基线无该文件），完整快照下 13/13 通过。
 2. F 臂实测时的 `fl-bash` 与最终归档版差 61 行——「400ms 管道排空兜底」是 F 臂跑完之后才加的，
    只有单测/集成测试覆盖，**没有基准实测成绩**。F 臂实测版已按原始哈希单独归档。
-3. F 臂 87 条记录的 `unverified=true`：该臂实验 id 与 A/B 不同，没有对应的 setup 通行证，
-   是显式放行跑的；但三臂 `environment_id` 完全相同，评分环节也都执行了。
+3. F 臂有两个批次，证据等级不同：
+   **首跑**（`790ddb06…`，12-14）87 条全部 `unverified=true`，该实验 id 没有 setup 全绿通行证，是显式放行跑的；
+   **补跑**（`2a27204d…`，12-15）345 条全部 `unverified=false`，通行证齐全。
+   §3.3 表格里那一行 82/87 是首跑；§3.3.1 的 81/87 才是同题同遍、有通行证的口径。
+   引用 F 臂成绩时必须注明批次，两批不可混用。
+   两批的 `environment_id` 与 A/B 完全相同，评分环节也都执行了。
 4. C/D/E 三臂的性能基线 seed / 块数不同，性能数字不可横向比较，只能各自对硬门禁判定。
 5. 会话原文（1403 steps / 62 条我的请求）没放进公开分支，完整存在私有归档里。
 

@@ -1,0 +1,211 @@
+{
+  "single_rep": {
+    "rep0": {
+      "equal": true,
+      "before": {
+        "n": 115,
+        "task_n": 115,
+        "rep_dist": {
+          "0": 115,
+          "1": 0,
+          "2": 0
+        },
+        "pass": 99,
+        "status": {
+          "ok": 115
+        },
+        "unverified": {
+          "True": 0,
+          "False": 115
+        },
+        "ev_total": 19540405,
+        "ev_input": 902189,
+        "ev_cache_read": 17607808,
+        "ev_output": 1030408,
+        "wall_s": 9595.0,
+        "ts_min": 1797290050.1886897,
+        "ts_max": 1797300056.319108
+      },
+      "after": {
+        "n": 115,
+        "task_n": 115,
+        "rep_dist": {
+          "0": 115,
+          "1": 0,
+          "2": 0
+        },
+        "pass": 99,
+        "status": {
+          "ok": 115
+        },
+        "unverified": {
+          "True": 0,
+          "False": 115
+        },
+        "ev_total": 19540405,
+        "ev_input": 902189,
+        "ev_cache_read": 17607808,
+        "ev_output": 1030408,
+        "wall_s": 9595.0,
+        "ts_min": 1797290050.1886897,
+        "ts_max": 1797300056.319108
+      },
+      "bytes": 209039
+    },
+    "rep1": {
+      "equal": true,
+      "before": {
+        "n": 115,
+        "task_n": 115,
+        "rep_dist": {
+          "0": 0,
+          "1": 115,
+          "2": 0
+        },
+        "pass": 97,
+        "status": {
+          "ok": 115
+        },
+        "unverified": {
+          "True": 0,
+          "False": 115
+        },
+        "ev_total": 23222845,
+        "ev_input": 965234,
+        "ev_cache_read": 21101824,
+        "ev_output": 1155787,
+        "wall_s": 10865.1,
+        "ts_min": 1797290054.4853175,
+        "ts_max": 1797300060.6105351
+      },
+      "after": {
+        "n": 115,
+        "task_n": 115,
+        "rep_dist": {
+          "0": 0,
+          "1": 115,
+          "2": 0
+        },
+        "pass": 97,
+        "status": {
+          "ok": 115
+        },
+        "unverified": {
+          "True": 0,
+          "False": 115
+        },
+        "ev_total": 23222845,
+        "ev_input": 965234,
+        "ev_cache_read": 21101824,
+        "ev_output": 1155787,
+        "wall_s": 10865.1,
+        "ts_min": 1797290054.4853175,
+        "ts_max": 1797300060.6105351
+      },
+      "bytes": 208932
+    },
+    "rep2": {
+      "equal": true,
+      "before": {
+        "n": 115,
+        "task_n": 115,
+        "rep_dist": {
+          "0": 0,
+          "1": 0,
+          "2": 115
+        },
+        "pass": 96,
+        "status": {
+          "ok": 115
+        },
+        "unverified": {
+          "True": 0,
+          "False": 115
+        },
+        "ev_total": 20772101,
+        "ev_input": 988624,
+        "ev_cache_read": 18752000,
+        "ev_output": 1031477,
+        "wall_s": 10189.8,
+        "ts_min": 1797290058.595813,
+        "ts_max": 1797300064.5203612
+      },
+      "after": {
+        "n": 115,
+        "task_n": 115,
+        "rep_dist": {
+          "0": 0,
+          "1": 0,
+          "2": 115
+        },
+        "pass": 96,
+        "status": {
+          "ok": 115
+        },
+        "unverified": {
+          "True": 0,
+          "False": 115
+        },
+        "ev_total": 20772101,
+        "ev_input": 988624,
+        "ev_cache_read": 18752000,
+        "ev_output": 1031477,
+        "wall_s": 10189.8,
+        "ts_min": 1797290058.595813,
+        "ts_max": 1797300064.5203612
+      },
+      "bytes": 208987
+    }
+  },
+  "aggregate": {
+    "equal": true,
+    "before": {
+      "n": 345,
+      "task_n": 115,
+      "rep_dist": {
+        "0": 115,
+        "1": 115,
+        "2": 115
+      },
+      "pass": 292,
+      "status": {
+        "ok": 345
+      },
+      "unverified": {
+        "True": 0,
+        "False": 345
+      },
+      "ev_total": 63535351,
+      "ev_input": 2856047,
+      "ev_cache_read": 57461632,
+      "ev_output": 3217672,
+      "wall_s": 30649.9,
+      "ts_min": 1797290050.1886897,
+      "ts_max": 1797300064.5203612
+    },
+    "after": {
+      "n": 345,
+      "task_n": 115,
+      "rep_dist": {
+        "0": 115,
+        "1": 115,
+        "2": 115
+      },
+      "pass": 292,
+      "status": {
+        "ok": 345
+      },
+      "unverified": {
+        "True": 0,
+        "False": 345
+      },
+      "ev_total": 63535351,
+      "ev_input": 2856047,
+      "ev_cache_read": 57461632,
+      "ev_output": 3217672,
+      "wall_s": 30649.9,
+      "ts_min": 1797290050.1886897,
+      "ts_max": 1797300064.5203612
+    }
+  }
+}
