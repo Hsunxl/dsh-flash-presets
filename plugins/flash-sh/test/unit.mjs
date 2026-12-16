@@ -80,9 +80,12 @@ process.env.DSH_FLASH_SH_NO_SCHEMASTERY = "1";
 const mod = await import(pathToFileURL(path.join(pluginDir, "lib", "index.js")).href + "?fallback");
 ok(mod.CONFIG_SCHEMA_SOURCE === "fallback", "DSH_FLASH_SH_NO_SCHEMASTERY=1 → 手写 Standard Schema");
 const v = mod.Config["~standard"].validate(undefined);
-ok(v.value && v.value.enabled === false && v.value.timeoutMs === 120000 && v.value.approval === "sandboxed" && v.value.approvalMemory === "session", "无 config → 默认值", JSON.stringify(v));
+ok(v.value && v.value.enabled === false && v.value.timeoutMs === 120000 && v.value.approval === "sandboxed" && v.value.approvalMemory === "session" && v.value.drainGraceMs === 400, "无 config → 默认值（含 drainGraceMs=400）", JSON.stringify(v));
 ok(mod.validateConfig({ enabled: "yes" }).issues?.length === 1, "enabled 非布尔 → issue");
 ok(mod.validateConfig({ timeoutMs: 0 }).issues?.length === 1, "timeoutMs=0 → issue");
+ok(mod.validateConfig({ drainGraceMs: 0 }).issues === undefined && mod.validateConfig({ drainGraceMs: 0 }).value.drainGraceMs === 0, "drainGraceMs=0 合法（不设上限）");
+ok(mod.validateConfig({ drainGraceMs: -1 }).issues?.length === 1, "drainGraceMs 负数 → issue");
+ok(mod.validateConfig({ drainGraceMs: 1.5 }).issues?.length === 1, "drainGraceMs 非整数 → issue");
 ok(mod.validateConfig({ approval: "always" }).issues?.length === 1, "approval 非法 → issue");
 ok(mod.validateConfig({ approvalMemory: "forever" }).issues?.length === 1, "approvalMemory 非法 → issue");
 ok(mod.validateConfig({ enabled: true, binPath: "C:\\x\\flash-sh.exe" }).value?.binPath === "C:\\x\\flash-sh.exe", "binPath 透传");
@@ -108,6 +111,7 @@ ok(mod.resolveConfig({ enabled: true }, env({ DSH_FLASH_SH: "0" })).enabled === 
 ok(mod.resolveConfig({ enabled: true }, env({})).enabled === true, "无环境变量 → config.enabled");
 ok(mod.resolveConfig({}, env({})).enabled === false, "都没有 → false");
 ok(mod.resolveConfig({}, env({ DSH_FLASH_SH: "yes" })).enabled === false, "DSH_FLASH_SH 只认 0/1");
+ok(mod.resolveConfig({ drainGraceMs: -5 }, env({})).drainGraceMs === 400, "resolveConfig 把非法 drainGraceMs 复位到 400");
 {
   const r = mod.resolveConfig({ binPath: "/cfg" }, env({ DSH_FLASH_SH_BIN: "/x" }));
   ok(r.binPath === "/x" && r.binSource === "env", "DSH_FLASH_SH_BIN 覆盖 binPath，并记来源（apply 据此打日志）");
@@ -123,6 +127,25 @@ ok(mod.decide(mod.resolveConfig({ enabled: true, allowNonWindows: true, binPath:
 const custom = mod.decide(mod.resolveConfig({ enabled: true, allowNonWindows: true, binPath: process.execPath }, env({})), "linux", "x64");
 ok(custom.register === true && custom.custom === true, "binPath 指向非内置 exe → custom=true（apply 打 warn + sha256）");
 ok(/^[0-9a-f]{64}$/.test(mod.sha256File(exe)) && mod.sha256File(exe) === digest, "sha256File");
+
+// ── 后台输出泵（上游 OutputCollector / processSources / ringDelta）──────────
+{
+  const c = new mod.OutputCollector(8, "stdout");
+  c.push(Buffer.from("abcdef"));
+  c.push(Buffer.from("ghij"));
+  const all = c.readFrom(0);
+  ok(all.lossy === true && all.nextOffset === 10 && all.text === "cdefghij", "OutputCollector：尾窗口有界，起点滑出后 lossy", JSON.stringify(all));
+  const tail = c.readFrom(8);
+  ok(tail.lossy === false && tail.text === "ij" && tail.nextOffset === 10, "OutputCollector：窗口内偏移只读增量", JSON.stringify(tail));
+  const sources = mod.processSources(() => ({ observed: { stdout: c, stderr: new mod.OutputCollector(8, "stderr") } }));
+  ok(sources.length === 2 && sources[0].channel === "stdout" && sources[1].channel === "stderr", "processSources：stdout + stderr 两条 pull source");
+  ok(sources[0].read(8).text === "ij", "processSources：read 走 observed.readFrom");
+  const beforeSpawn = mod.processSources(() => undefined);
+  ok(JSON.stringify(beforeSpawn[0].read(5)) === JSON.stringify({ text: "", nextOffset: 5, lossy: false }), "processSources：启动前读为空且 offset 不变");
+  ok(mod.ringDelta([{ channel: "stdout", text: "a" }, { channel: "stderr", text: "e" }]) === "a\n[stderr]\ne", "ringDelta：stderr 汇总到独立段");
+  ok(mod.ringDelta([{ channel: "stdout", text: "a\n" }, { channel: "stderr", text: "e" }]) === "a\n[stderr]\ne", "ringDelta：stdout 已换行时不重复加换行");
+  ok(mod.ringDelta([]) === "", "ringDelta：空 chunks 为空串");
+}
 
 // ── 子进程环境脱敏 ───────────────────────────────────────────────────────
 {
