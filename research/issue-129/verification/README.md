@@ -135,6 +135,13 @@ A→F 的 token/费用差值已判定为噪声。本包只主张行为/可靠性
 | `double-steer-probe.mjs` | §7.3 第 5 项探针：`bg-job-guard` + `delivery-gate` 同轮各压一条 steer；`steers=2` 表示冲突复现 |
 | `reproduce.md` | 6 条可直接粘贴的复跑命令（3 条真机测试 + 2 条数据复算 + 1 条双 steer 探针） |
 | `evidence/` | 本次实测的原始 stdout（c/d/e），以及 e 在默认工作目录写法下的失败原文 |
+| [`u4-drain/`](u4-drain/README.md) | **另行入库的 U4 真机复现**：`repro-u4-drain.mjs`（从仓库内运行、临时 fixture 走 `os.tmpdir()`）、`evidence-0973152.log` 与边界说明；不属于上方主表的旧数据复算 |
+
+---
+
+## 6. U4 排空语义：另行入库的真机复现
+
+U4（`drainGraceMs`：默认 400、正整数为宽限、0 等待 close、强制截断带显式标记）的证据独立保存在 [`u4-drain/README.md`](u4-drain/README.md)。2026-12-16 在当前 `main@0973152` 上以 `node research/issue-129/verification/u4-drain/repro-u4-drain.mjs` 复跑 exit 0，5 行结果全部断言通过，stdout 原文见 [`evidence-0973152.log`](u4-drain/evidence-0973152.log)。**边界**：调用真实仓库代码与真实 Node 子进程/管道，但 sandbox 与 jobs 为测试桩，不等同于真实 DSH 宿主或 `dsh-sandbox-local` 全链路；详见该目录 README。
 
 ---
 

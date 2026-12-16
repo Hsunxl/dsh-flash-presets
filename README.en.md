@@ -22,17 +22,22 @@ The problem is not in the prompt — it's in the **tool surface and lifecycle**.
 
 ### 1.1 Mechanism layer (672 added lines, zero host source changes)
 
-> **Scope note (2026-12-16)**: the 672 lines / 7 files figure is a **historical count that included P1**. P1 (`lib/pwsh-slim.js` and its `core`/`bundle` wiring) was retired for lack of an accuracy gain and removed from the current code.
-> The full module, wiring diff and restore steps are archived at [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md).
-> Historical numbers are kept verbatim; the current code keeps P3 / P4 / P5 (+13) / P6 and the pre-existing upstream P7a.
+> **Scope note (2026-12-16, current reconciliation)**: the 672 lines / 7 files figure is a **historical count that included P1**. P1 (`lib/pwsh-slim.js` and its `core`/`bundle` wiring) was retired for lack of an accuracy gain and removed from the current code. The full module, wiring diff and restore steps are archived at [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md). Historical numbers are kept verbatim.
+>
+> **What current `main` actually keeps** (authoritative table and evidence: [`research/issue-129/CONVERGENCE-2026-12-16.md`](research/issue-129/CONVERGENCE-2026-12-16.md) §7):
+> - **#129 self-developed retained**: **U3** background output wiring (`fl-bash/output.js` `OutputCollector`/`processSources`/`ringDelta`, wired to `ctx.jobs`) and **U4** configurable `drainGraceMs` (default 400, `0` = no limit).
+> - **Pre-existing fork enhancements / safety fixes (not #129 self-developed; still present)**: `bg-job-guard` (still contains the U6a pre-step reminder and the U6b turn-stopping gate; mounted by default), the `fl-bash` background tool surface and 5-minute foreground red line, hardening in `delivery-gate` / `tool-concurrency` / `fs-lock` / `package-integrity` / `row-overrides` / `compaction-config`, and the persona text additions in both presets.
+> - **Already upstream (not fork-developed)**: the `fl-bash/standby.js` standby pool, sync and checksums (formerly P7a), both presets / aliases / plan mode / `prompt-cache` / the `fl-bash` trunk, etc.
+> - **Retired / not adopted**: P1 `pwsh-slim` is deleted (archive only); P2 silent redirect never landed.
+> - **Legacy numbers P1–P7 are for historical archive references only, no longer a current todo list**. The U6a/U6b plans (reuse upstream / merge upstream) were not executed in the current code: `bg-job-guard` is still present, and retiring it is an owner decision.
 
 | File | Change | What it does |
 |---|---|---|
-| `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 | `run_in_background` wired to `ctx.jobs`, 5-minute foreground red line, ring output buffer, 400 ms pipe-drain fallback |
+| `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 (historical count) | Historical implementation: `run_in_background` wired to `ctx.jobs`, 5-minute foreground red line, ring output buffer, 400 ms pipe-drain fallback. Current U3/U4 replace the output source with `OutputCollector`/`processSources` and make the drain grace configurable via `drainGraceMs` (see above) |
 | `lib/pwsh-slim.js` | **retired (deleted 2026-12-16)** | Historical implementation: prepended a routing note to `pwsh.description` when `fl_bash` coexists (host text and safety/sandbox contracts untouched); restored on dispose. The eight-arm ablation found no accuracy gain (D only cut misroutes from 23/59 to 0/17). Full source, wiring and restore steps are archived at the [archive directory](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md) |
-| `lib/bg-job-guard.js` | new, 12.2 KB | Cache-friendly tail reminder on `agent/pre-step` + circuit-breaker gate on `agent/turn-stopping` (maxRounds 2) |
+| `lib/bg-job-guard.js` | new, 12.2 KB (historical count) | Cache-friendly tail reminder on `agent/pre-step` (U6a is still implemented here) + circuit-breaker gate on `agent/turn-stopping` (U6b is still implemented here, maxRounds 2); still mounted by default, retirement is an owner decision |
 | `lib/core.js` · `lib/bundle.js` | +9 / +28 | Historical count (included P1 wiring): mounts `tool-concurrency` and `pwsh-slim`; current wiring is in the archive |
-| `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | Standby-pool background support |
+| `plugins/flash-sh/lib/fl-bash/standby.js` | +13 (historical count) | Standby-pool background support; the standby pool already exists upstream at `cd0f698`, and the current fork delta in this file is U4 `drainGraceMs` (P5 (+13) is no longer listed as a fork retention item) |
 
 ### 1.2 Four persona edits (commit `2661734`, i.e. the closed PR #117)
 

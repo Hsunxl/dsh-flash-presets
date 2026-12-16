@@ -12,7 +12,7 @@
 
 - **P1 删除**：`lib/pwsh-slim.js`（Windows + fl-bash 共存时改写 `pwsh` 描述）从当前代码移除，`lib/core.js` / `lib/bundle.js` 接线与 `package-checksums.json` 条目一并清理。用户侧不再有 `config.pwshSlim` / `DSH_FLASH_PRESETS_PWSH_SLIM` 开关；旧配置会被忽略且不报错。
 - **P2 不上线**：dispatch 静默重定向从未在本仓库落地，明确不采纳（改执行器而不告知模型、且无正确率收益）。
-- **保留**：P3 / P4 / P5（+13）/ P6 与上游既有的 P7a 代码未改动。
+- **保留口径（对账后）**：#129 自研保留 **U3**（后台输出接线）与 **U4**（`drainGraceMs`）；fork 既有增强/安全修复（`bg-job-guard`（含 U6a pre-step 提醒与 U6b Stop 门禁）、`fl-bash` 后台工具面、`delivery-gate`/`tool-concurrency`/`fs-lock`/`package-integrity`/`row-overrides`/`compaction-config` 加固、两预设 persona 文本）仍在且非上游既有；待命池、同步与校验和（旧 P7a）为上游 cd0f698 既有。旧 P3/P4/P5(+13)/P6 仅是 P1/P2 退役当时的批次标签，不再作为当前保留清单；权威现行口径见 [CONVERGENCE §7](../research/issue-129/CONVERGENCE-2026-12-16.md)。
 - **归档**：`research/issue-129/archive/2026-12-16-p1-p2-retirement/`（模块全文、接线反向 diff、P2 设计、失败实验索引、3 项 P1 测试、`SHA256SUMS`）；决策记录 `docs/决策记录-2026-12-16-P1-P2退役与失败记录归档.md`。
 - **文档**：README / README.en / plugin-detail（zh、en）/ fork兼容性风险 / research/issue-129/README / FIX_REPORT 均标注退役；`Token −3.76%` / `费用 −5.00%` 保留为历史数字并标注「口径已撤回」。
 - **测试**：`research/issue-129/test_three_features.mjs` 由 13 项变 10 项（本分支 7 通过 + 3 项 acceptance-gate 跳过），P1 的 3 项移入归档。

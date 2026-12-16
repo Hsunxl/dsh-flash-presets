@@ -21,17 +21,22 @@
 
 ### 1.1 机制层实现（672 行新增，零宿主源码改动）
 
-> **口径说明（2026-12-16）**：672 行 / 7 文件是**含 P1 的历史统计**。P1（`lib/pwsh-slim.js` 及其 `core`/`bundle` 接线）已因无正确率收益退役并从当前代码删除，
-> 实现、接线 diff 与恢复步骤见 [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md)。
-> 历史数字保持原样不改写；当前代码保留 P3 / P4 / P5（+13）/ P6 与上游已有的 P7a。
+> **口径说明（2026-12-16，现行对账）**：672 行 / 7 文件是**含 P1 的历史统计**。P1（`lib/pwsh-slim.js` 及其 `core`/`bundle` 接线）已因无正确率收益退役并从当前代码删除，实现、接线 diff 与恢复步骤见 [`research/issue-129/archive/2026-12-16-p1-p2-retirement/`](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md)。历史数字保持原样不改写。
+>
+> **当前 main 的保留范围**（唯一权威与逐项证据见 [`research/issue-129/CONVERGENCE-2026-12-16.md`](research/issue-129/CONVERGENCE-2026-12-16.md) §7）：
+> - **#129 自研保留**：**U3** 后台输出接线（`fl-bash/output.js` 的 `OutputCollector`/`processSources`/`ringDelta`，接入 `ctx.jobs`）与 **U4** `drainGraceMs` 排空宽限（默认 400，0 不设上限）。
+> - **fork 既有增强 / 安全修复（非 #129 自研，当前仍在）**：`bg-job-guard`（含 pre-step 提醒 U6a + turn-stopping 门禁 U6b，默认挂载）、`fl-bash` 后台工具面与 5 分钟前台红线、`delivery-gate` / `tool-concurrency` / `fs-lock` / `package-integrity` / `row-overrides` / `compaction-config` 加固、两预设的 persona 文本增补。
+> - **上游既有（不计 fork 自研）**：待命池 `fl-bash/standby.js`、同步与校验和（旧 P7a）、两预设 / 别名 / 计划模式 / `prompt-cache` / `fl-bash` 主干等。
+> - **已退役 / 不采纳**：P1 `pwsh-slim` 已删除（仅归档）；P2 静默重定向从未落地。
+> - **旧编号 P1–P7 仅用于历史归档引用，不再作为当前待办**；U6a/U6b 的“复用官方 / 合入上游”未在当前代码执行，`bg-job-guard` 现状仍在，是否退役需所有者决定。
 
 | 文件 | 改动 | 做了什么 |
 |---|---|---|
-| `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311 | `run_in_background` 对接 `ctx.jobs`、5 分钟前台红线、环形输出缓冲、400ms 管道排空兜底 |
+| `lib/fl-bash.js` · `plugins/flash-sh/lib/index.js` | +311（历史统计） | 历史实现：`run_in_background` 对接 `ctx.jobs`、5 分钟前台红线、环形输出缓冲、400ms 管道排空兜底；当前 U3/U4 已把输出源换成 `OutputCollector`/`processSources`，排空改为可配置 `drainGraceMs`（见上） |
 | `lib/pwsh-slim.js` | **已退役（2026-12-16 删除）** | 历史实现：检测到 `fl_bash` 共存时在 `pwsh.description` 前追加路由声明（宿主原文与安全/沙箱契约不改），卸载自动还原。八臂消融未测出正确率收益（D 只把误路由 23/59 压到 0/17）；全文、接线与恢复步骤留档于[归档目录](research/issue-129/archive/2026-12-16-p1-p2-retirement/README.md) |
-| `lib/bg-job-guard.js` | 新增 12.2KB | `agent/pre-step` 缓存友好尾部提醒 + `agent/turn-stopping` 熔断门禁（maxRounds 2） |
+| `lib/bg-job-guard.js` | 新增 12.2KB（历史统计） | `agent/pre-step` 缓存友好尾部提醒（U6a 仍在此实现）+ `agent/turn-stopping` 熔断门禁（U6b 仍在此实现，maxRounds 2）；当前默认挂载，是否退役需所有者决定 |
 | `lib/core.js` · `lib/bundle.js` | +9 / +28 | 历史统计（含 P1 接线）：挂载 `tool-concurrency` 与 `pwsh-slim`；P1 删除后接线见归档 |
-| `plugins/flash-sh/lib/fl-bash/standby.js` | +13 | 待命池后台支持 |
+| `plugins/flash-sh/lib/fl-bash/standby.js` | +13（历史统计） | 待命池后台支持；待命池当前已在上游 `cd0f698` 中，fork 对该文件的当前增量为 U4 `drainGraceMs`（不再把 P5(+13) 列为 fork 保留项） |
 
 ### 1.2 persona 四处修改（提交 `2661734`，即已关闭的 PR #117）
 

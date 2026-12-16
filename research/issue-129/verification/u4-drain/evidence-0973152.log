@@ -1,0 +1,6 @@
+ROW {"path":"background","grace":150,"delay":800,"tag":"bg150","status":"completed","detail":"exit code: 0; [output pipes closed after process exit: descendant or inherited handle kept pipe open; drainGraceMs=150]","rootCaptured":true,"tailCaptured":false,"settleMsFromRootExit":175,"actualTailLagMs":null,"stdout":"ROOT:bg150"}
+ROW {"path":"background","grace":400,"delay":800,"tag":"bg400","status":"completed","detail":"exit code: 0; [output pipes closed after process exit: descendant or inherited handle kept pipe open; drainGraceMs=400]","rootCaptured":true,"tailCaptured":false,"settleMsFromRootExit":418,"actualTailLagMs":null,"stdout":"ROOT:bg400"}
+ROW {"path":"background","grace":0,"delay":800,"tag":"bg0","status":"completed","detail":"exit code: 0","rootCaptured":true,"tailCaptured":true,"settleMsFromRootExit":904,"actualTailLagMs":890,"stdout":"ROOT:bg0\nTAIL:bg0"}
+ROW {"path":"foreground","grace":150,"delay":800,"tag":"fg150","elapsedMs":392,"exitCode":0,"error":"output pipes closed after process exit (descendant or inherited handle kept pipe open; drainGraceMs=150)","stdout":"FGROOT:fg150","rootCaptured":true,"tailCaptured":false}
+ROW {"path":"foreground","grace":0,"delay":600,"tag":"fg0","elapsedMs":903,"exitCode":0,"error":"","stdout":"FGROOT:fg0\nFGTAIL:fg0","rootCaptured":true,"tailCaptured":true}
+U4_REPRO_PASS foreground+background
