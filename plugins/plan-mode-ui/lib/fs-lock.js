@@ -2,7 +2,7 @@
  * 计划模式跨进程文件锁、路径解析与持久化工具原语。
  */
 
-import { readFileSync, writeSync, mkdirSync, renameSync, statSync, openSync, closeSync, unlinkSync } from "node:fs";
+import { existsSync, readFileSync, writeSync, mkdirSync, renameSync, statSync, openSync, closeSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -69,10 +69,36 @@ function pidAlive(pid) {
 }
 
 /**
+ * 回收一个已确认陈旧的锁。先把当前锁 rename 到唯一 stale 路径，再读回 token 确认
+ * 移走的正是刚才判定死亡的那把锁；如果中间已有新持有者创建了锁，token 会不同，
+ * 此时把锁文件恢复回原位并让调用方重试，绝不再 unlink 别人的活锁。
+ * 返回 true 表示旧锁已被移除；false 表示检测到竞态并已恢复（调用方应重试）。
+ */
+function reclaimStaleLock(lock, expectedToken) {
+  const stale = lock + ".stale." + process.pid + "." + Date.now() + "." + Math.random().toString(36).slice(2);
+  renameSync(lock, stale);
+  let movedToken = null;
+  try { movedToken = readFileSync(stale, "utf8"); } catch (error) {}
+  if (expectedToken !== null && movedToken !== expectedToken) {
+    // rename 与读取之间锁被新持有者替换了：恢复现场，不能把活锁删掉。
+    try {
+      if (!existsSync(lock)) renameSync(stale, lock);
+      else throw Object.assign(new Error("lock reclaim race: cannot restore moved live lock"), { code: "ELOCKRESTORE" });
+    } catch (error) {
+      if (error && error.code === "ELOCKRESTORE") throw error;
+      throw Object.assign(new Error("lock reclaim race: restore failed"), { code: "ELOCKRESTORE" });
+    }
+    return false;
+  }
+  try { unlinkSync(stale); } catch (error) {}
+  return true;
+}
+
+/**
  * 跨进程写锁：同一 $DSH_HOME 上可能同时跑多个实例（桌面端 + CLI），
  * 单纯 rename 覆盖会让最后写入者把别人的改动抹掉。加锁 + 写前以磁盘为准重载；
- * 等锁超时绝不无锁硬写。只有确认持有进程已退出（或 token 不可解析且 mtime 过旧）才原子 rename 回收，
- * 绝不因“等得久了”抢占仍在运行的持有者。
+ * 等锁超时绝不无锁硬写。只有确认持有进程已退出（或 token 不可解析且 mtime 过旧）才回收，
+ * 回收时用 token 二次确认，绝不因“等得久了”抢占仍在运行的持有者。
  */
 export function withLock(lock, fn) {
   const dir = dirname(lock);
@@ -103,8 +129,10 @@ export function withLock(lock, fn) {
       }
       let holderPid = null;
       let holderKnown = true;
+      let holderToken = null;
       try {
-        holderPid = lockHolderPid(readFileSync(lock, "utf8"));
+        holderToken = readFileSync(lock, "utf8");
+        holderPid = lockHolderPid(holderToken);
       } catch (errorRead) {
         holderKnown = false;
       }
@@ -113,12 +141,12 @@ export function withLock(lock, fn) {
       const tokenUnreadable = !holderKnown || holderPid === null;
       try {
         if (holderDead || (tokenUnreadable && Date.now() - statSync(lock).mtimeMs > 3000)) {
-          const stale = lock + ".stale." + process.pid + "." + Date.now();
-          renameSync(lock, stale);
-          try { unlinkSync(stale); } catch (error3) {}
-          continue;
+          if (reclaimStaleLock(lock, holderToken)) continue;
         }
-      } catch (error2) {}
+      } catch (error2) {
+        // token 二次确认失败说明回收窗口里出现了新持有者：fail-closed，不能继续抢锁。
+        if (error2 && error2.code === "ELOCKRESTORE") throw error2;
+      }
       sleepSync(10);
     }
   }
@@ -155,3 +183,6 @@ export function mergeSessionMap(diskMap, memMap, setPair, delKey, now, ttlMs, ma
   for (const [k, ts] of merged) obj[k] = ts;
   return obj;
 }
+
+// 仅用于单元测试：验证回收陈旧锁时会二次核对 token，不误删新持有者的锁。
+export const __reclaimStaleLockForTest = reclaimStaleLock;
