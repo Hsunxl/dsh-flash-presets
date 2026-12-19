@@ -145,6 +145,15 @@ ok(/^[0-9a-f]{64}$/.test(mod.sha256File(exe)) && mod.sha256File(exe) === digest,
   ok(mod.ringDelta([{ channel: "stdout", text: "a" }, { channel: "stderr", text: "e" }]) === "a\n[stderr]\ne", "ringDelta：stderr 汇总到独立段");
   ok(mod.ringDelta([{ channel: "stdout", text: "a\n" }, { channel: "stderr", text: "e" }]) === "a\n[stderr]\ne", "ringDelta：stdout 已换行时不重复加换行");
   ok(mod.ringDelta([]) === "", "ringDelta：空 chunks 为空串");
+  // 尾窗口按字节裁剪时不能切进 UTF-8 多字节字符，也不能在任意偏移读出替身字符。
+  const cut = new mod.OutputCollector(4, "stdout");
+  cut.push(Buffer.from("a😀b"));
+  const cutRead = cut.readFrom(0);
+  ok(cutRead.text === "b" && !cutRead.text.includes("\uFFFD"), "OutputCollector：窗口裁剪跳过半个 UTF-8 字符", JSON.stringify(cutRead));
+  const mid = new mod.OutputCollector(64, "stdout");
+  mid.push(Buffer.from("😀"));
+  const midRead = mid.readFrom(1);
+  ok(midRead.text === "" && !midRead.text.includes("\uFFFD"), "OutputCollector：任意偏移落在字符中间时向前对齐", JSON.stringify(midRead));
 }
 
 // ── 子进程环境脱敏 ───────────────────────────────────────────────────────
@@ -1201,8 +1210,9 @@ if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
   const ms = (f) => { const s = process.hrtime.bigint(); const r = f(); return [r, Number(process.hrtime.bigint() - s) / 1e6]; };
   ok(mod.GLOB_SCAN_MAX_ENTRIES === 10000 && mod.GLOB_SCAN_MAX_LINKS === 64, "通配扫描上限：目录条目 10000、需 realpath 的匹配项 64");
   // 上限边界：恰好 10000 项仍逐个判定（全是普通文件 → 只读），10001 项 → 不算只读；两种情况都不能阻塞太久
-  // 耗时上限：Linux 实测 10000 项完整扫描约 7 ms；Windows runner 的 opendir / 文件系统慢得多，放宽到 1500 ms
-  const capMs = win ? 1500 : 200;
+  // 耗时上限：这项只防“扫描退化成 O(n²)/阻塞”，不测机器性能。容器 overlay FS、
+  // 杀软/CI 冷缓存下 1 万项目录可到数百 ms；固定 200 ms 会把正常环境判红。放宽到 2 s。
+  const capMs = win ? 1500 : 2000;
   mk("cap", 10000);
   const [rCap, tCap] = ms(() => mod.classifyCommand("cat cap/*.js", ctx));
   ok(rCap.readOnly === true, "10000 项的目录（恰好到上限、全是普通文件）：cat cap/*.js 算只读");
@@ -1224,7 +1234,7 @@ if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
     mk("big", 20000);
     const [rBig, tBig] = ms(() => mod.classifyCommand("cat big/*.js", ctx));
     ok(rBig.readOnly === false && rBig.cacheable === true, "大目录（20000 项）的通配：超过条目上限 → 不算只读");
-    ok(tBig < 200, "大目录（20000 项）的通配判定 < 200 ms（只读到上限就停）", tBig.toFixed(1) + " ms");
+    ok(tBig < 2000, "大目录（20000 项）的通配判定 < 2000 ms（只读到上限就停）", tBig.toFixed(1) + " ms");
   }
   // 目录打不开：不存在 → 通配没有命中，照旧算只读；权限不足 → 拿不准，不算只读
   ok(mod.classifyCommand("cat nodir/*.js", ctx).readOnly === true, "通配所在目录不存在：照旧算只读（没有命中）");

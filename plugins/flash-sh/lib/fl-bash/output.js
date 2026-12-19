@@ -10,6 +10,12 @@
  * 一条流的有界尾窗口。push() 接收原始 Buffer；readFrom() 返回从 fromByte 起的文本、
  * 下一偏移和 lossy（请求的起点已滑出保留窗口）。
  */
+function utf8Forward(buf, index) {
+  let i = Math.max(0, Math.min(index, buf.length));
+  while (i < buf.length && (buf[i] & 0xc0) === 0x80) i += 1;
+  return i;
+}
+
 export class OutputCollector {
   constructor(maxBytes, label = "stream") {
     this.maxBytes = Math.max(1, Number(maxBytes) || 1);
@@ -28,12 +34,13 @@ export class OutputCollector {
     while (this.bytes > this.maxBytes) {
       const head = this.chunks[0];
       const excess = this.bytes - this.maxBytes;
-      if (head.length <= excess) {
+      const cut = utf8Forward(head, excess);
+      if (cut >= head.length) {
         this.chunks.shift();
         this.bytes -= head.length;
       } else {
-        this.chunks[0] = head.subarray(excess);
-        this.bytes -= excess;
+        this.chunks[0] = head.subarray(cut);
+        this.bytes -= cut;
       }
     }
   }
@@ -43,8 +50,8 @@ export class OutputCollector {
     const windowStart = this.total - this.bytes;
     const buffer = Buffer.concat(this.chunks);
     const lossy = start < windowStart;
-    const slice = lossy ? buffer : buffer.subarray(start - windowStart);
-    return { text: slice.toString("utf8"), nextOffset: this.total, lossy };
+    const rel = lossy ? 0 : utf8Forward(buffer, start - windowStart);
+    return { text: buffer.subarray(rel).toString("utf8"), nextOffset: this.total, lossy };
   }
 }
 
