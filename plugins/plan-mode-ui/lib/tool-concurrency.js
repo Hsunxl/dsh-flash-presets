@@ -58,7 +58,7 @@ function getDef(tools, name, scope) {
 }
 
 export function markConcurrencySafe(tools, targets, scope) {
-  const result = { marked: [], kept: [], missing: [], failed: [] };
+  const result = { marked: [], defs: [], kept: [], missing: [], failed: [] };
   if (tools === undefined || tools === null || typeof tools.get !== "function") {
     result.failed.push("tools 服务不可用");
     return result;
@@ -72,6 +72,7 @@ export function markConcurrencySafe(tools, targets, scope) {
       def.isConcurrencySafe = marker;
       if (def.isConcurrencySafe(PROBE) !== true) { delete def.isConcurrencySafe; result.failed.push(name + "（探测未返回 true）"); continue; }
       result.marked.push(name);
+      result.defs.push(def);
     } catch (error) {
       result.failed.push(name + "（" + msgOf(error) + "）");
     }
@@ -85,6 +86,12 @@ export function unmarkConcurrencySafe(tools, names, scope) {
       const def = getDef(tools, name, scope);
       if (def !== undefined && def !== null && isOwnMarker(def.isConcurrencySafe)) delete def.isConcurrencySafe;
     } catch (error) {}
+  }
+}
+
+function unmarkDefs(defs) {
+  for (const def of Array.isArray(defs) ? defs : []) {
+    try { if (def !== null && def !== undefined && isOwnMarker(def.isConcurrencySafe)) delete def.isConcurrencySafe; } catch (error) {}
   }
 }
 
@@ -216,12 +223,19 @@ export function installToolConcurrency(ctx, options) {
     return "agent-" + scopeSeq;
   };
 
-  const remember = (key, names, scope) => {
+  const remember = (key, names, scope, defs = []) => {
     if (names.length === 0) return;
     const prev = state.marked.get(key);
     state.marked.delete(key);
-    while (state.marked.size >= MARKED_MAX) state.marked.delete(state.marked.keys().next().value);
-    state.marked.set(key, { scope, names: [...new Set([...(prev ? prev.names : []), ...names])] });
+    while (state.marked.size >= MARKED_MAX) {
+      const oldestKey = state.marked.keys().next().value;
+      const oldest = state.marked.get(oldestKey);
+      unmarkDefs(oldest && oldest.defs);
+      state.marked.delete(oldestKey);
+    }
+    const mergedNames = [...new Set([...(prev ? prev.names : []), ...names])];
+    const mergedDefs = [...new Set([...(prev ? prev.defs : []), ...defs])];
+    state.marked.set(key, { scope, names: mergedNames, defs: mergedDefs });
   };
 
   const sweep = (child, quiet) => {
@@ -237,13 +251,17 @@ export function installToolConcurrency(ctx, options) {
     state.rawTools = raw;
     if (state.hook === null) {
       state.hook = installExecutableHook(tools, targetSet, (def, name, scope) => {
-        if (state.lazy.size >= LAZY_MAX) state.lazy.delete(state.lazy.values().next().value);
+        if (state.lazy.size >= LAZY_MAX) {
+          const oldest = state.lazy.values().next().value;
+          try { if (oldest && isOwnMarker(oldest.def.isConcurrencySafe)) delete oldest.def.isConcurrencySafe; } catch (error) {}
+          state.lazy.delete(oldest);
+        }
         state.lazy.add({ def, name, scope });
       }) ?? null;
     }
     let added = 0;
     const global = markConcurrencySafe(tools, targets);
-    if (global.marked.length > 0) { remember("__global__", global.marked, undefined); added += global.marked.length; }
+    if (global.marked.length > 0) { remember("__global__", global.marked, undefined, global.defs); added += global.marked.length; }
     const agents = serviceOf(child, "agents");
     let list = [];
     if (agents !== undefined && agents !== null && typeof agents.list === "function") {
@@ -252,7 +270,7 @@ export function installToolConcurrency(ctx, options) {
     for (const agent of Array.isArray(list) ? list : []) {
       const result = markConcurrencySafe(tools, targets, agent);
       if (result.marked.length === 0) continue;
-      remember(scopeKeyOf(agent), result.marked, agent);
+      remember(scopeKeyOf(agent), result.marked, agent, result.defs);
       added += result.marked.length;
     }
     if (!quiet) {
@@ -331,7 +349,7 @@ export function installToolConcurrency(ctx, options) {
             if (tools === null || tools === undefined) return;
             const result = markConcurrencySafe(tools, targets, agent);
             const key = scopeKeyOf(agent);
-            if (result.marked.length > 0) remember(key, result.marked, agent);
+            if (result.marked.length > 0) remember(key, result.marked, agent, result.defs);
             try { sweep(child, false); } catch (error) {}
           } catch (error) {}
         });
@@ -343,6 +361,7 @@ export function installToolConcurrency(ctx, options) {
             // 撤销该 agent 自己加的并发标记：agent 级 def 会被宿主复用，残留 true 会让只读工具继续并发
             for (const [k, entry] of state.marked) {
               if (entry.scope !== agent && (agent.id === undefined || k !== String(agent.id))) continue;
+              unmarkDefs(entry.defs);
               if (tools !== null && tools !== undefined) unmarkConcurrencySafe(tools, entry.names, entry.scope);
               state.marked.delete(k);
             }
@@ -372,7 +391,10 @@ export function installToolConcurrency(ctx, options) {
         for (const entry of state.lazy) { try { if (isOwnMarker(entry.def.isConcurrencySafe)) delete entry.def.isConcurrencySafe; } catch (error) {} }
         state.lazy.clear();
         if (state.tools !== null) {
-          for (const entry of state.marked.values()) unmarkConcurrencySafe(state.tools, entry.names, entry.scope);
+          for (const entry of state.marked.values()) {
+            unmarkDefs(entry.defs);
+            unmarkConcurrencySafe(state.tools, entry.names, entry.scope);
+          }
         }
         state.marked.clear();
       }, "tool-concurrency: markers");

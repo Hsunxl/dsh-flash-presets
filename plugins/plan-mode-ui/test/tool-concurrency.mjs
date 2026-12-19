@@ -96,6 +96,37 @@ await check("install：全局 + 会话作用域都标记，并打出调度器判
   });
 });
 
+await check("install：agent/disposed 在 scope 已拆除后仍按已保存的 def 引用清理", async () => {
+  const agent = { id: "gone" };
+  const def = { name: "glob" };
+  let hidden = false;
+  const tools = {
+    get(name, scope) {
+      if (scope === undefined) return undefined;
+      return scope === agent && !hidden && name === "glob" ? def : undefined;
+    }
+  };
+  await quiet(async () => {
+    let disposed = null;
+    let disposer = null;
+    const child = {
+      tools,
+      agents: { list: () => [agent] },
+      on(ev, fn) { if (ev === "agent/disposed") disposed = fn; return () => {}; }
+    };
+    const ctx = {
+      inject(names, fn) { fn(child); },
+      effect(factory) { disposer = factory(); }
+    };
+    installToolConcurrency(ctx, {});
+    assert.equal(def.isConcurrencySafe({ pattern: "*" }), true, "初始应标记");
+    hidden = true; // 模拟宿主先拆 scope、后发 disposed
+    disposed({ agent });
+    assert.equal(def.isConcurrencySafe, undefined, "disposed 仍应清理 def 上的标记");
+    disposer();
+  });
+});
+
 await check("install：DSH_FLASH_PRESETS_CONCURRENCY=0 不动作", async () => {
   process.env.DSH_FLASH_PRESETS_CONCURRENCY = "0";
   try {
