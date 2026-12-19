@@ -260,13 +260,52 @@ check(flashRow.includes("name: 'dsh-flash-presets'") && flashRow.includes(expect
     const escapeManifest = pi.checkPackageIntegrity(tmpPkg);
     check(escapeManifest.ok === false && escapeManifest.modified.includes("../escape.js"),
       "package-integrity：清单含路径穿越条目时标记为异常", JSON.stringify(escapeManifest));
+    const tracked = pi.listTrackedFiles(root);
+    const required = ["package.json", ".gitattributes", "scripts/install.sh", "scripts/lib/run-dsh.mjs", "docs/CHANGELOG.md", "vendor/win32-x64/NOTICE", "README.md"];
+    check(required.every((f) => tracked.includes(f)), "package-integrity：清单覆盖 package.json/安装脚本/文档/许可等随包文件", JSON.stringify(required.filter((f) => !tracked.includes(f))));
   } finally {
     fs.rmSync(tmpPkg, { recursive: true, force: true });
     fs.rmSync(tmpBak, { recursive: true, force: true });
   }
 }
 
-// ⑦ fl-bash 独立组件行断言（随包副本、默认开启、跨平台跳过、旧写法换算、协调器意向）
+// ⑦ fs-lock：基本锁、死 PID 回收、回收前 token 二次确认（不误删新持有者的锁）
+{
+  const fl = await import("../lib/fs-lock.js");
+  const os = await import("node:os");
+  const lockRoot = fs.mkdtempSync(path.join(os.tmpdir(), "fp-lock-"));
+  const lock = path.join(lockRoot, "nested", "session.lock");
+  try {
+    check(fl.withLock(lock, () => 42) === 42 && !fs.existsSync(lock), "fs-lock：进入/退出临界区并释放锁");
+    fs.writeFileSync(lock, "999999:stale");
+    check(fl.withLock(lock, () => "ok") === "ok" && !fs.existsSync(lock), "fs-lock：确认死 PID 后回收陈旧锁");
+    fs.writeFileSync(lock, "111:live-token");
+    const moved = fl.__reclaimStaleLockForTest(lock, "other-token");
+    check(moved === false && fs.existsSync(lock) && fs.readFileSync(lock, "utf8") === "111:live-token",
+      "fs-lock：回收窗口里 token 变了 → 恢复原位，不删活锁", String(moved));
+    check(fl.__reclaimStaleLockForTest(lock, "111:live-token") === true && !fs.existsSync(lock),
+      "fs-lock：token 一致时才删除陈旧锁");
+    const leftovers = fs.readdirSync(lockRoot, { recursive: true }).filter((f) => String(f).includes(".stale."));
+    check(leftovers.length === 0, "fs-lock：回收过程不残留 .stale 文件", JSON.stringify(leftovers));
+  } finally {
+    fs.rmSync(lockRoot, { recursive: true, force: true });
+  }
+}
+
+// ⑧ bg-job-guard：移交豁免只认完整 id 词元，不能被更长 id/路径前缀误命中
+{
+  const bg = await import("../lib/bg-job-guard.js");
+  const hit = bg.__mentionsJobIdForTest;
+  check(hit("handoff job-1234", "job-1234") === true, "bg-job-guard：空格包围的完整 id 命中");
+  check(hit("handoff job-1234.", "job-1234") === true, "bg-job-guard：句末句号仍是完整 id");
+  check(hit("handoff job-1234.5", "job-1234") === false, "bg-job-guard：更长点分 id 不误命中");
+  check(hit("handoff job-1234/log", "job-1234") === false, "bg-job-guard：路径前缀不误命中");
+  check(hit("handoff job-1234:5", "job-1234") === false, "bg-job-guard：冒号后缀不误命中");
+  check(hit("handoff job-1234x", "job-1234") === false, "bg-job-guard：字母后缀不误命中");
+  check(hit("handoff path/job-1234", "job-1234") === false, "bg-job-guard：更长路径中的后缀不误命中");
+}
+
+// ⑨ fl-bash 独立组件行断言（随包副本、默认开启、跨平台跳过、旧写法换算、协调器意向）
 {
   const pkgJ = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   // 随包发行（用户决定：8 MB 不算负担，从 npm 装 presets 就能直接启用）：实现与 exe 在包里，不再依赖单独的 fl-bash 包
