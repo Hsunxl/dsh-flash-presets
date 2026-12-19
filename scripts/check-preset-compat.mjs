@@ -60,19 +60,39 @@ if (tags.length === 0) {
 
 const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' }).trim();
 const history = new Map();
+const unreadableTags = [];
 for (const t of tags) {
   let files = [];
   try {
     files = git('ls-tree', '-r', '--name-only', t).split('\n').filter((f) => /^presets\/.*\.ya?ml$/.test(f));
-  } catch { continue; }
+  } catch (error) {
+    unreadableTags.push(t + '（ls-tree: ' + String(error && error.message ? error.message : error).split('\n')[0] + '）');
+    continue;
+  }
   for (const f of files) {
     let text = '';
-    try { text = git('show', t + ':' + f); } catch { continue; }
+    try { text = git('show', t + ':' + f); } catch (error) {
+      unreadableTags.push(t + ':' + f + '（show: ' + String(error && error.message ? error.message : error).split('\n')[0] + '）');
+      continue;
+    }
     for (const id of idsInText(text)) {
       if (!history.has(id)) history.set(id, []);
       history.get(id).push(t);
     }
   }
+}
+// tag 列表存在但对象缺失（浅克隆只 fetch 了 tag ref、没拿到 commit/tree）时，
+// 上面的 catch 会让历史检查静默空转。这里必须 fail-closed，不能给假绿灯。
+if (unreadableTags.length > 0) {
+  console.error('✖ 有 ' + unreadableTags.length + ' 个 tag 无法读取（浅克隆请先 git fetch --tags --unshallow）：');
+  for (const item of unreadableTags.slice(0, 10)) console.error('  - ' + item);
+  if (unreadableTags.length > 10) console.error('  - …还有 ' + (unreadableTags.length - 10) + ' 个');
+  process.exit(2);
+}
+if (history.size === 0) {
+  console.error('✖ 已读到 tag，但没有任何历史 preset 定义（可能只拿到了 tag refs 或仓库历史不完整）。');
+  console.error('  无法判定历史兼容性，拒绝给出虚假的绿灯。');
+  process.exit(2);
 }
 
 // 「有定义」必须是「随包发出去的定义」：仓库里放一份不随包的 yml，用户装上照样解析不到（第六轮 U2-3）。
