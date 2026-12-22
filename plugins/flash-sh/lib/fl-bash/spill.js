@@ -11,6 +11,12 @@ export const SPILL_PREFIX = "fl-bash-spill-";
 export const LEGACY_SPILL_PREFIXES = Object.freeze(["dsh-flash-sh-spill-"]);
 const ownSpillName = (n) => n.startsWith(SPILL_PREFIX) || LEGACY_SPILL_PREFIXES.some((p) => n.startsWith(p));
 export const TIMEOUT_MARK = /flash-sh: timed out after [0-9.]+s, process tree killed/;
+export const DIAG_THRESHOLD = 8192, DIAG_HEAD = 4096, DIAG_TAIL = 1024;
+export function trimDiagnostic(text, { threshold = DIAG_THRESHOLD, head = DIAG_HEAD, tail = DIAG_TAIL } = {}) {
+  const c = Array.from(String(text ?? ""));
+  if (c.length <= threshold || c.length <= head + tail) return c.join("");
+  return c.slice(0, head).join("") + "\n…[" + (c.length - head - tail) + " chars omitted]…\n" + c.slice(c.length - tail).join("");
+}
 
 // 会话对象只作弱键，目录使用随机名。总容量和淘汰仍按进程计。
 const sessionSpills = new WeakMap();
@@ -197,6 +203,7 @@ export class Capture {
     this.spillError = undefined;
     this.spillCapped = false;
     this.lastBytes = Buffer.alloc(0);
+    this.lastDataAt = 0;
   }
   get truncated() { return this.total > this.limit; }
   openSpill() {
@@ -270,6 +277,7 @@ export class Capture {
     this.fd = undefined;
   }
   push(buf) {
+    if (buf.length > 0) this.lastDataAt = Date.now();
     const before = this.total;
     this.total += buf.length;
     const TAIL_MARK_WINDOW = 4096;
@@ -311,6 +319,12 @@ export class Capture {
     const tailBuf = all.subarray(utf8TailStart(all, all.length - tailBudget));
     const omitted = this.total - head.length - tailBuf.length;
     return head.toString("utf8") + "\n…[" + omitted + " bytes omitted]…\n" + tailBuf.toString("utf8");
+  }
+  tailText(maxChars = 2048) {
+    const src = this.lastBytes.length > 0 ? this.lastBytes : Buffer.concat(this.tail);
+    if (src.length === 0) return "";
+    const str = src.subarray(utf8TailStart(src, 0)).toString("utf8"), c = Array.from(str);
+    return c.length <= maxChars ? str : c.slice(c.length - maxChars).join("");
   }
   endsWithTimeoutMark() {
     return this.label !== "stdout" && TIMEOUT_MARK.test(this.lastBytes.toString("utf8"));

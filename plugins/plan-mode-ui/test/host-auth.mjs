@@ -479,5 +479,206 @@ async function bootCore(opts = {}) {
   }
 }
 
+// 10. Phase 2a：/api/flash-presets/monitor 与 /api/flash-presets/monitor/abort 路由注册与 fail-closed 鉴权
+{
+  const h = await bootPlanMode({ connection: { admit: () => ({ rejection: 401 }) } });
+  try {
+    const monUrl = "/api/flash-presets/monitor?session=" + h.session.id;
+    const abortUrl = "/api/flash-presets/monitor/abort";
+    ok("/api/flash-presets/monitor 声明 auth: 'required'", h.routeSpecs.get("/api/flash-presets/monitor")?.auth === "required");
+    ok("/api/flash-presets/monitor/abort 声明 auth: 'required'", h.routeSpecs.get("/api/flash-presets/monitor/abort")?.auth === "required");
+
+    // 未认证 401（先认证后判方法）
+    ok("未认证 GET /monitor → 401", (await h.call("GET", monUrl)).status === 401);
+    ok("未认证 POST /monitor → 401（先认证后判 405）", (await h.call("POST", monUrl, {})).status === 401);
+    ok("未认证 POST /monitor/abort → 401", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" })).status === 401);
+
+    // 非 owner 403（admit 与 0.2.3+ peer 双形态）
+    h.setConnection({ admit: () => ({ peer: GUEST_PEER }) });
+    ok("非 owner GET /monitor → 403", (await h.call("GET", monUrl)).status === 403);
+    ok("非 owner POST /monitor/abort → 403", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" })).status === 403);
+    ok("DSH 0.2.3+ 非 owner peer GET /monitor → 403", (await h.call("GET", monUrl, undefined, {}, GUEST_PEER)).status === 403);
+    ok("DSH 0.2.3+ 非 owner peer POST /monitor/abort → 403", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" }, {}, GUEST_PEER)).status === 403);
+
+    // 缺 connection 503 fail-closed
+    h.setConnection(undefined);
+    ok("缺 connection GET /monitor → 503 fail-closed", (await h.call("GET", monUrl)).status === 503);
+    ok("缺 connection POST /monitor/abort → 503 fail-closed", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" })).status === 503);
+
+    // owner 认证通过后的跨站、请求头、方法与入参守卫
+    h.setConnection({ admit: () => ({ peer: OWNER_PEER }) });
+    ok("跨站 Origin GET /monitor → 403", (await h.call("GET", monUrl, undefined, { origin: "https://evil.example" })).status === 403);
+    ok("跨站 Sec-Fetch-Site GET /monitor → 403", (await h.call("GET", monUrl, undefined, { "sec-fetch-site": "cross-site" })).status === 403);
+    ok("缺 x-plan-mode-client GET /monitor → 403", (await h.call("GET", monUrl, undefined, { "x-plan-mode-client": undefined })).status === 403);
+    ok("跨站 Origin POST /monitor/abort → 403", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" }, { origin: "https://evil.example" })).status === 403);
+    ok("跨站 Sec-Fetch-Site POST /monitor/abort → 403", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" }, { "sec-fetch-site": "cross-site" })).status === 403);
+    ok("缺 x-plan-mode-client POST /monitor/abort → 403", (await h.call("POST", abortUrl, { session: h.session.id, taskId: "flb-1" }, { "x-plan-mode-client": undefined })).status === 403);
+    ok("POST /monitor → 405", (await h.call("POST", monUrl, {})).status === 405);
+    ok("GET /monitor/abort → 405", (await h.call("GET", abortUrl)).status === 405);
+    ok("缺 session GET /monitor → 400", (await h.call("GET", "/api/flash-presets/monitor")).status === 400);
+    ok("重复 session GET /monitor → 400", (await h.call("GET", monUrl + "&session=other")).status === 400);
+    ok("非 JSON Content-Type POST /monitor/abort → 415", (await h.call("POST", abortUrl, "{}", { "content-type": "text/plain" })).status === 415);
+    ok("缺 taskId POST /monitor/abort → 400", (await h.call("POST", abortUrl, { session: h.session.id })).status === 400);
+  } finally { h.cleanup(); }
+}
+
+// 11. Phase 2a：/state 零采样 longTasks、/monitor 按需采样/文件变更视图、跨会话隔离、安全中止与开关关闭禁用激活
+{
+  const KEY = Symbol.for("dsh-flash-sh/active-tasks@1");
+  const prevReg = globalThis[KEY];
+  const h = await bootPlanMode({ connection: { admit: () => ({ peer: OWNER_PEER }) } });
+  try {
+    const workDir = join(h.root, "work");
+    mkdirSync(join(workDir, ".git"), { recursive: true });
+    mkdirSync(join(workDir, "node_modules"), { recursive: true });
+    const startedAt = Date.now() - 12000;
+    writeFileSync(join(workDir, "changed.txt"), "hello-monitor\n", "utf8");
+    writeFileSync(join(workDir, ".git", "HEAD"), "ref: refs/heads/main\n", "utf8");
+    writeFileSync(join(workDir, "node_modules", "ignored.js"), "module.exports = 1;\n", "utf8");
+
+    let sampleCalls = 0;
+    let pendingSampled = 0;
+    let otherSampled = 0;
+    const aborted = [];
+    const tasks = new Map();
+    const mkTree = (pid) => ({
+      rootPid: pid,
+      alive: true,
+      degraded: false,
+      nodes: [
+        { pid, ppid: 1, depth: 0, name: "flash-sh.exe", cpuPct: 12.5, memMB: 18.2 },
+        { pid: pid + 1, ppid: pid, depth: 1, name: "python.exe", cpuPct: 0, memMB: 64.0 },
+      ],
+      totalCpuPct: 12.5,
+      totalMemMB: 82.2,
+      silentMs: 500,
+      silentStall: false,
+    });
+    tasks.set("flb-mon-1", {
+      taskId: "flb-mon-1",
+      sessionId: h.session.id,
+      callId: "call-1",
+      pid: 4242,
+      command: "python train.py",
+      cwd: workDir,
+      startedAt,
+      active: true,
+      out: { lastDataAt: Date.now() - 500, tailText: () => "live-out-tail" },
+      err: { lastDataAt: 0, tailText: () => "live-err-tail" },
+      sample: async () => { sampleCalls += 1; return mkTree(4242); },
+      abort: () => { aborted.push("flb-mon-1"); tasks.delete("flb-mon-1"); },
+    });
+    tasks.set("flb-pending", {
+      taskId: "flb-pending",
+      sessionId: h.session.id,
+      callId: "call-p",
+      pid: 4243,
+      command: "echo fast",
+      cwd: workDir,
+      startedAt: Date.now() - 500,
+      active: false,
+      out: { lastDataAt: 0, tailText: () => "" },
+      err: { lastDataAt: 0, tailText: () => "" },
+      sample: async () => { pendingSampled += 1; return null; },
+      abort: () => { aborted.push("flb-pending"); },
+    });
+    tasks.set("flb-other", {
+      taskId: "flb-other",
+      sessionId: "other-session",
+      callId: "call-o",
+      pid: 9999,
+      command: "sleep 99",
+      cwd: workDir,
+      startedAt,
+      active: true,
+      out: { lastDataAt: 0, tailText: () => "secret-other" },
+      err: { lastDataAt: 0, tailText: () => "" },
+      sample: async () => { otherSampled += 1; return mkTree(9999); },
+      abort: () => { aborted.push("flb-other"); },
+    });
+    globalThis[KEY] = { tasks, seq: 3 };
+
+    // 1) /api/plan-mode/state 返回纯内存 longTasks 计数且不触发任何采样
+    const stRes = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);
+    ok("/state 返回当前会话纯内存 longTasks=1 且 monitorEnabled=true",
+      stRes.status === 200 && stRes.body?.longTasks === 1 && stRes.body?.monitorEnabled === true,
+      JSON.stringify({ status: stRes.status, longTasks: stRes.body?.longTasks, monitorEnabled: stRes.body?.monitorEnabled }));
+    ok("调用 /state 不触发任何进程树采样", sampleCalls === 0 && pendingSampled === 0 && otherSampled === 0,
+      JSON.stringify({ sampleCalls, pendingSampled, otherSampled }));
+
+    // 2) GET /monitor 默认日志视图：按需采样当前会话活跃任务，不采集文件变更，严格隔离其他会话
+    const monLogs = await h.call("GET", "/api/flash-presets/monitor?session=" + h.session.id);
+    const t0 = monLogs.body?.tasks?.[0];
+    ok("GET /monitor 按需返回当前会话活跃任务的进程树与日志尾且隔离其他会话",
+      monLogs.status === 200 && monLogs.body?.ok === true && monLogs.body?.enabled === true
+      && monLogs.body?.session === h.session.id && monLogs.body?.tasks?.length === 1
+      && t0?.taskId === "flb-mon-1" && t0?.pid === 4242
+      && t0?.stdoutTail === "live-out-tail" && t0?.stderrTail === "live-err-tail"
+      && t0?.elapsedMs >= 10000
+      && t0?.tree?.nodes?.length === 2 && t0?.tree?.totalCpuPct === 12.5 && t0?.tree?.totalMemMB === 82.2
+      && t0?.tree?.silentStall === false
+      && sampleCalls === 1 && pendingSampled === 0 && otherSampled === 0,
+      JSON.stringify({ status: monLogs.status, body: monLogs.body, sampleCalls, otherSampled }));
+    ok("GET /monitor 未请求文件视图时不采集文件变更（files === null）", t0?.files === null, JSON.stringify(t0?.files));
+
+    // 3) GET /monitor?session=...&files=1 仅在切到文件视图时采集文件变更并过滤 .git / node_modules
+    const monFiles = await h.call("GET", "/api/flash-presets/monitor?session=" + h.session.id + "&files=1");
+    const files = monFiles.body?.tasks?.[0]?.files;
+    ok("GET /monitor?files=1 返回变更文件列表且跳过 .git 与 node_modules",
+      monFiles.status === 200 && Array.isArray(files)
+      && files.some((f) => f.path === "changed.txt" && f.size > 0 && Number.isFinite(f.mtimeMs))
+      && !files.some((f) => f.path.startsWith(".git") || f.path.startsWith("node_modules")),
+      JSON.stringify(files));
+
+    // 4) 禁止跨会话中止，允许同会话安全中止
+    const crossAbort = await h.call("POST", "/api/flash-presets/monitor/abort", { session: h.session.id, taskId: "flb-other" });
+    ok("POST /monitor/abort 拒绝跨会话中止（403）且未调用 abort",
+      crossAbort.status === 403 && aborted.length === 0 && tasks.has("flb-other"),
+      JSON.stringify({ crossAbort, aborted }));
+    const missingAbort = await h.call("POST", "/api/flash-presets/monitor/abort", { session: h.session.id, taskId: "flb-missing" });
+    ok("POST /monitor/abort 未知 taskId 返回 404", missingAbort.status === 404, JSON.stringify(missingAbort));
+    const okAbort = await h.call("POST", "/api/flash-presets/monitor/abort", { session: h.session.id, taskId: "flb-mon-1" });
+    const stAfterAbort = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);
+    ok("POST /monitor/abort 同会话安全中止返回 200 且 /state 归零",
+      okAbort.status === 200 && okAbort.body?.ok === true && okAbort.body?.aborted === true
+      && aborted.length === 1 && aborted[0] === "flb-mon-1" && stAfterAbort.body?.longTasks === 0,
+      JSON.stringify({ okAbort, aborted, longTasks: stAfterAbort.body?.longTasks }));
+
+    // 5) features.longTaskMonitor === false 时不激活监控且 0 采样
+    tasks.set("flb-mon-2", {
+      taskId: "flb-mon-2",
+      sessionId: h.session.id,
+      callId: "call-2",
+      pid: 4343,
+      command: "sleep 60",
+      cwd: workDir,
+      startedAt,
+      active: true,
+      out: { lastDataAt: 0, tailText: () => "" },
+      err: { lastDataAt: 0, tailText: () => "" },
+      sample: async () => { sampleCalls += 1; return mkTree(4343); },
+      abort: () => {},
+    });
+    const prevSamples = sampleCalls;
+    mkdirSync(join(process.env.DSH_HOME, "flash-presets"), { recursive: true });
+    writeFileSync(join(process.env.DSH_HOME, "flash-presets", "settings.json"), JSON.stringify({
+      schemaVersion: 1,
+      context: { presets: {} },
+      features: { longTaskMonitor: false },
+    }), "utf8");
+    const stOff = await h.call("GET", "/api/plan-mode/state?session=" + h.session.id);
+    const monOff = await h.call("GET", "/api/flash-presets/monitor?session=" + h.session.id);
+    ok("features.longTaskMonitor=false 时 /state 不激活监控且 /monitor 返回空列表并 0 采样",
+      stOff.status === 200 && stOff.body?.longTasks === 0 && stOff.body?.monitorEnabled === false
+      && monOff.status === 200 && monOff.body?.enabled === false && Array.isArray(monOff.body?.tasks) && monOff.body.tasks.length === 0
+      && sampleCalls === prevSamples,
+      JSON.stringify({ stOff: { longTasks: stOff.body?.longTasks, monitorEnabled: stOff.body?.monitorEnabled }, monOff: monOff.body, deltaSamples: sampleCalls - prevSamples }));
+  } finally {
+    if (prevReg === undefined) delete globalThis[KEY];
+    else globalThis[KEY] = prevReg;
+    h.cleanup();
+  }
+}
+
 console.log(`host-auth：${passed} 项通过，${failed} 项失败`);
 if (failed > 0) process.exit(1);

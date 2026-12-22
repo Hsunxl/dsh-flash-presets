@@ -1749,6 +1749,220 @@ console.log(m.spillUsage().dir);`;
   }
 }
 
+// ── 长任务可观测性（Phase 1：10s 阈值注册、按需进程树采样、线 2 遇障诊断与 8192→4096/1024 裁剪）──
+{
+  // 1) 诊断裁剪（8192 阈值 / 留头 4096 / 尾 1024）与 Capture 日志尾 / 静默时间
+  ok(mod.DIAG_THRESHOLD === 8192 && mod.DIAG_HEAD === 4096 && mod.DIAG_TAIL === 1024, "长任务[1]：诊断裁剪常量为 8192 / 4096 / 1024", JSON.stringify([mod.DIAG_THRESHOLD, mod.DIAG_HEAD, mod.DIAG_TAIL]));
+  if (typeof mod.trimDiagnostic === "function") {
+    const exact = "a".repeat(8192);
+    ok(mod.trimDiagnostic(exact) === exact, "长任务[1]：≤8192 字符原样保留不裁剪");
+    const over = "H".repeat(4096) + "M".repeat(3073) + "T".repeat(1024);
+    const trimmed = mod.trimDiagnostic(over);
+    ok(trimmed.startsWith("H".repeat(4096)) && trimmed.endsWith("T".repeat(1024)) && trimmed.includes("3073") && Array.from(trimmed).length < 8192,
+      "长任务[1]：超过 8192 字符严格留头 4096 / 尾 1024 并附省略计数", "len=" + Array.from(trimmed).length);
+    const emojiOver = "😀".repeat(4096) + "x".repeat(5000) + "🚀".repeat(1024);
+    const trimmedEmoji = mod.trimDiagnostic(emojiOver);
+    const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(trimmedEmoji);
+    ok(trimmedEmoji.startsWith("😀".repeat(4096)) && trimmedEmoji.endsWith("🚀".repeat(1024)) && !loneSurrogate,
+      "长任务[1]：按码点裁剪不切断代理对");
+  } else {
+    ok(false, "长任务[1]：导出 trimDiagnostic 函数");
+  }
+  const capMon = new mod.Capture(64, "stdout");
+  ok(capMon.lastDataAt === 0 && typeof capMon.tailText === "function", "长任务[1]：Capture 初始 lastDataAt=0 且提供 tailText()");
+  if (typeof capMon.tailText === "function") {
+    capMon.push(Buffer.from("line1\nline2\n"));
+    ok(capMon.lastDataAt > 0 && capMon.tailText(8) === "1\nline2\n", "长任务[1]：Capture.push 更新 lastDataAt 且 tailText 返回末尾片段", JSON.stringify({ at: capMon.lastDataAt, tail: capMon.tailText(8) }));
+    const capUtf8 = new mod.Capture(32, "stdout");
+    capUtf8.push(Buffer.from("中".repeat(30)));
+    const tUtf8 = capUtf8.tailText(10);
+    ok(Array.from(tUtf8).length === 10 && !tUtf8.includes("\uFFFD"), "长任务[1]：Capture.tailText 多字节 UTF-8 截断不乱码", tUtf8);
+    capUtf8.finish();
+  }
+  capMon.finish();
+
+  // 2) 线 2 零侵入契约：超过激活阈值但正常跑完 / 普通业务非零退出不注入诊断、不改 OUTPUT_SCHEMA
+  const allowedKeys = new Set(Object.keys(mod.OUTPUT_SCHEMA.properties));
+  const checkPureResult = (r) => {
+    const keys = Reflect.ownKeys(r);
+    return keys.every((k) => typeof k === "string" && Object.prototype.propertyIsEnumerable.call(r, k) && allowedKeys.has(k));
+  };
+  ok(typeof mod.formatFailureDiagnostic === "function" && typeof mod.appendFailureDiagnostic === "function", "长任务[2]：导出线 2 诊断拼装纯函数 formatFailureDiagnostic / appendFailureDiagnostic");
+  if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN) && typeof mod.formatFailureDiagnostic === "function") {
+    const rOk = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "sleep 0.12; echo ok-long",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      monitorAfterMs: 40,
+      sessionId: "s-zero",
+      callId: "c-ok",
+    });
+    ok(rOk.exitCode === 0 && rOk.timedOut === false && rOk.stdout.trim() === "ok-long" && rOk.stderr === "" && !mod.renderResult(rOk).includes("[fl_bash monitor") && checkPureResult(rOk),
+      "长任务[2]：超过阈值但正常结束（exit 0）0 额外 Token、不改 OUTPUT_SCHEMA", JSON.stringify(rOk));
+    const rBiz = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "sleep 0.12; echo biz-err >&2; exit 3",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      monitorAfterMs: 40,
+      sessionId: "s-zero",
+      callId: "c-exit3",
+    });
+    ok(rBiz.exitCode === 3 && rBiz.timedOut === false && rBiz.stderr.trim() === "biz-err" && !mod.renderResult(rBiz).includes("[fl_bash monitor") && checkPureResult(rBiz),
+      "长任务[2]：超过阈值但普通非零退出（exit 3）不误注入遇障诊断", JSON.stringify(rBiz));
+  }
+
+  // 3) 线 2 遇障诊断契约：超时（124）或异常崩溃末尾附带日志尾 + 进程树状态，严守 8192→4096/1024 上限
+  if (typeof mod.formatFailureDiagnostic === "function" && typeof mod.appendFailureDiagnostic === "function") {
+    const diag = mod.formatFailureDiagnostic({
+      reason: "timeout",
+      elapsedMs: 15000,
+      stdoutTail: "step 99 waiting...",
+      stderrTail: "warn-tail",
+      tree: {
+        rootPid: 100,
+        alive: true,
+        degraded: false,
+        nodes: [
+          { pid: 100, ppid: 1, depth: 0, name: "flash-sh.exe", cpuPct: 0, memMB: 12 },
+          { pid: 200, ppid: 100, depth: 1, name: "sleep.exe", cpuPct: 0, memMB: 4 },
+        ],
+        totalCpuPct: 0,
+        totalMemMB: 16,
+        silentStall: true,
+        silentMs: 12000,
+      },
+    });
+    ok(diag.includes("[fl_bash monitor diagnosis]") && diag.includes("step 99 waiting...") && diag.includes("sleep.exe") && diag.includes("200") && /silent|静默/i.test(diag),
+      "长任务[3]：formatFailureDiagnostic 包含诊断头、日志尾、子进程与静默提示", diag);
+    const bigBase = "E".repeat(10000);
+    const merged = mod.appendFailureDiagnostic(bigBase, diag);
+    ok(merged.startsWith("E".repeat(4096)) && merged.includes("[fl_bash monitor diagnosis]") && merged.endsWith(diag.slice(-64)) && Array.from(merged).length <= 8192,
+      "长任务[3]：超 8192 字符报错拼接诊断后留头 4096 / 尾 1024 且尾部诊断完整保留", "len=" + Array.from(merged).length);
+    if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
+      let sampled = 0;
+      const rTo = await mod.runFlashSh(mod.DEFAULT_BIN, {
+        command: "echo last-before-timeout; sleep 10",
+        cwd: os.tmpdir(),
+        timeoutMs: 800,
+        maxOutputBytes: 4096,
+        monitorAfterMs: 40,
+        sessionId: "s-diag",
+        callId: "c-to",
+        sampleTree: async (rootPid) => {
+          sampled += 1;
+          return {
+            rootPid,
+            alive: true,
+            degraded: false,
+            nodes: [{ pid: rootPid, ppid: 0, depth: 0, name: "flash-sh.exe", cpuPct: 0.1, memMB: 10 }],
+            totalCpuPct: 0.1,
+            totalMemMB: 10,
+            silentStall: true,
+            silentMs: 500,
+          };
+        },
+      });
+      ok(rTo.timedOut === true && rTo.exitCode === 124 && sampled >= 1
+        && rTo.stderr.includes("[fl_bash monitor diagnosis]") && rTo.stderr.includes("last-before-timeout") && rTo.stderr.includes("flash-sh.exe")
+        && Array.from(rTo.stderr).length <= 8192 && checkPureResult(rTo),
+        "长任务[3]：真实超时（124）触发超时前遗照并附带日志尾与进程树状态", JSON.stringify({ exitCode: rTo.exitCode, timedOut: rTo.timedOut, sampled, stderr: rTo.stderr.slice(-300) }));
+    }
+    const rCrash = await mod.runFlashSh(path.join(os.tmpdir(), "flb-crash-missing-" + process.pid), {
+      command: "echo hi",
+      cwd: os.tmpdir(),
+      timeoutMs: 2000,
+      maxOutputBytes: 4096,
+    });
+    ok(rCrash.exitCode === 127 && rCrash.stderr.includes("[fl_bash monitor diagnosis]") && checkPureResult(rCrash),
+      "长任务[3]：异常崩溃（spawnError）附带诊断且符合 OUTPUT_SCHEMA", JSON.stringify(rCrash));
+  } else {
+    ok(false, "长任务[3]：缺少线 2 遇障诊断实现（formatFailureDiagnostic / appendFailureDiagnostic）");
+  }
+
+  // 4) 10 秒阈值激活、跨插件共享注册表、会话隔离与中止（Abort）清理
+  ok(mod.MONITOR_AFTER_MS === 10000 && mod.ACTIVE_TASKS_KEY === Symbol.for("dsh-flash-sh/active-tasks@1"),
+    "长任务[4]：默认阈值 10000ms 且共享 Symbol 为 dsh-flash-sh/active-tasks@1", JSON.stringify({ ms: mod.MONITOR_AFTER_MS, key: String(mod.ACTIVE_TASKS_KEY) }));
+  if (typeof mod.listActiveTasks === "function" && typeof mod.abortActiveTask === "function") {
+    if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
+      const rShort = await mod.runFlashSh(mod.DEFAULT_BIN, {
+        command: "echo fast",
+        cwd: os.tmpdir(),
+        timeoutMs: 3000,
+        maxOutputBytes: 4096,
+        monitorAfterMs: 400,
+        sessionId: "sess-short",
+        callId: "c-short",
+      });
+      ok(rShort.exitCode === 0 && mod.listActiveTasks("sess-short").length === 0, "长任务[4]：未满阈值结束的任务不进入活跃监控列表");
+
+      const longPromise = mod.runFlashSh(mod.DEFAULT_BIN, {
+        command: "echo live-tail-marker; sleep 15",
+        cwd: os.tmpdir(),
+        timeoutMs: 20000,
+        maxOutputBytes: 4096,
+        monitorAfterMs: 120,
+        sessionId: "sess-mon-1",
+        callId: "call-mon-1",
+      });
+      ok(mod.listActiveTasks("sess-mon-1").length === 0, "长任务[4]：刚启动未满阈值前不在活跃列表中");
+      await new Promise((r) => setTimeout(r, 260));
+      const active = mod.listActiveTasks("sess-mon-1");
+      const other = mod.listActiveTasks("sess-other");
+      ok(active.length === 1 && active[0].active === true && active[0].sessionId === "sess-mon-1" && active[0].callId === "call-mon-1"
+        && Number.isInteger(active[0].pid) && active[0].pid > 0 && active[0].elapsedMs >= 100 && active[0].stdoutTail.includes("live-tail-marker"),
+        "长任务[4]：满阈值立刻激活监控并可读 pid / 耗时 / 实时日志尾", JSON.stringify(active));
+      ok(other.length === 0, "长任务[4]：按 sessionId 严格隔离，其他会话不可见", JSON.stringify(other));
+      const taskId = active[0]?.taskId;
+      const crossAbort = mod.abortActiveTask(taskId, "sess-other");
+      ok(crossAbort && crossAbort.ok === false, "长任务[4]：禁止跨会话中止他人任务", JSON.stringify(crossAbort));
+      const sameAbort = mod.abortActiveTask(taskId, "sess-mon-1");
+      ok(sameAbort && sameAbort.ok === true, "长任务[4]：同会话中止返回 ok=true", JSON.stringify(sameAbort));
+      const rAborted = await longPromise;
+      ok((rAborted.exitCode === 130 || (process.platform === "win32" && rAborted.exitCode === 1))
+        && /cancelled/.test(String(rAborted.error || "")) && !rAborted.stderr.includes("[fl_bash monitor diagnosis]")
+        && mod.listActiveTasks("sess-mon-1").length === 0,
+        "长任务[4]：中止后命令迅速以 cancelled 收尾、不注入遇障诊断且注册表清空无泄漏",
+        JSON.stringify({ exitCode: rAborted.exitCode, error: rAborted.error, left: mod.listActiveTasks("sess-mon-1").length }));
+    }
+  } else {
+    ok(false, "长任务[4]：导出 listActiveTasks / abortActiveTask");
+  }
+
+  // 5) 进程树 BFS 构建、CPU% 计算、静默卡死判定与按需采样超时降级
+  if (typeof mod.buildProcessTree === "function" && typeof mod.sampleProcessTree === "function" && typeof mod.powershellCommand === "function") {
+    const psCmd = mod.powershellCommand("1", { SystemRoot: "C:\\Windows" });
+    ok(psCmd.file === "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" && psCmd.args.includes("-NoProfile") && psCmd.args.includes("-EncodedCommand"),
+      "长任务[5]：powershellCommand 走 System32 绝对路径且用 -NoProfile -EncodedCommand 防劫持", JSON.stringify(psCmd));
+    const rows = [
+      { pid: 100, ppid: 1, name: "node.exe", workingSetBytes: 50 * 1024 * 1024, cpuTimeMs: 100 },
+      { pid: 200, ppid: 100, name: "flash-sh.exe", workingSetBytes: 10 * 1024 * 1024, cpuTimeMs: 200 },
+      { pid: 300, ppid: 200, name: "python.exe", workingSetBytes: 100 * 1024 * 1024, cpuTimeMs: 750 },
+      { pid: 301, ppid: 200, name: "sleep.exe", workingSetBytes: 4 * 1024 * 1024, cpuTimeMs: 10 },
+      { pid: 999, ppid: 1, name: "unrelated.exe", workingSetBytes: 999 * 1024 * 1024, cpuTimeMs: 9999 },
+    ];
+    const prevBusy = new Map([[100, 100], [200, 200], [300, 250], [301, 10]]);
+    const busyTree = mod.buildProcessTree(rows, 100, { prevSample: prevBusy, intervalMs: 1000, silentMs: 12000 });
+    ok(busyTree.alive === true && busyTree.degraded === false
+      && JSON.stringify(busyTree.nodes.map((n) => [n.pid, n.depth])) === "[[100,0],[200,1],[300,2],[301,2]]"
+      && busyTree.totalMemMB === 164 && busyTree.nodes.find((n) => n.pid === 300)?.cpuPct === 50 && busyTree.totalCpuPct === 50
+      && busyTree.silentStall === false,
+      "长任务[5]：BFS 仅含后代进程树、准确算内存与 CPU%、高 CPU 无输出不误报静默卡死", JSON.stringify(busyTree));
+    const prevIdle = new Map([[100, 100], [200, 200], [300, 750], [301, 10]]);
+    const stallTree = mod.buildProcessTree(rows, 100, { prevSample: prevIdle, intervalMs: 1000, silentMs: 12000 });
+    const shortSilent = mod.buildProcessTree(rows, 100, { prevSample: prevIdle, intervalMs: 1000, silentMs: 3000 });
+    const deadTree = mod.buildProcessTree(rows, 8888);
+    ok(stallTree.totalCpuPct === 0 && stallTree.silentStall === true && shortSilent.silentStall === false && deadTree.alive === false && deadTree.nodes.length === 0,
+      "长任务[5]：长时间无输出且 CPU≈0 准确标出静默卡死，短静默不误报，缺失根 PID 标 alive=false", JSON.stringify({ stall: stallTree.silentStall, short: shortSilent.silentStall, dead: deadTree.alive }));
+    const degraded = await mod.sampleProcessTree(12345, { exec: async () => { throw new Error("CIM timeout"); } });
+    ok(degraded && degraded.degraded === true && degraded.rootPid === 12345 && Array.isArray(degraded.nodes) && degraded.nodes.length === 0,
+      "长任务[5]：采样异常/超时优雅降级 degraded=true 不抛错", JSON.stringify(degraded));
+  } else {
+    ok(false, "长任务[5]：导出 buildProcessTree / sampleProcessTree / powershellCommand");
+  }
+}
+
 if (failed > 0) {
   console.log("unit 自检：" + failed + " 项失败");
   process.exit(1);

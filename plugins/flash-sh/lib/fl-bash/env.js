@@ -138,3 +138,57 @@ export function spawnExitCode(code, spawnError, killedBy = null) {
 export function validConfinement(c) {
   return Boolean(c && Array.isArray(c.argv) && c.argv.length > 0 && c.argv.every((x) => typeof x === "string") && (c.enforcement === "full" || c.enforcement === "partial"));
 }
+
+const PS_TREE_QUERY = "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,WorkingSetSize,KernelModeTime,UserModeTime | ConvertTo-Json -Compress";
+export function powershellCommand(script, env = process.env) {
+  const root = env.SystemRoot || env.SYSTEMROOT || env.windir || env.WINDIR || "C:\\Windows";
+  return { file: path.win32.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), args: ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(String(script), "utf16le").toString("base64")] };
+}
+export function buildProcessTree(rows, rootPid, { prevSample = null, intervalMs = 0, silentMs = 0, silentThresholdMs = 10000 } = {}) {
+  const byPid = new Map(), kids = new Map();
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || !Number.isInteger(r.pid) || r.pid <= 0) continue;
+    byPid.set(r.pid, r);
+    const list = kids.get(r.ppid); if (list) list.push(r.pid); else kids.set(r.ppid, [r.pid]);
+  }
+  const nodes = [], seen = new Set(), q = byPid.has(rootPid) ? [[rootPid, 0]] : [];
+  let totalCpuPct = 0, totalMemMB = 0;
+  while (q.length > 0 && nodes.length < 64) {
+    const [pid, depth] = q.shift();
+    if (seen.has(pid)) continue;
+    seen.add(pid);
+    const r = byPid.get(pid), memMB = Math.round(((Number(r.workingSetBytes) || 0) / 1048576) * 10) / 10;
+    const prev = prevSample instanceof Map ? prevSample.get(pid) : undefined;
+    const cpuPct = prev !== undefined && intervalMs > 0 ? Math.max(0, Math.round((((Number(r.cpuTimeMs) || 0) - prev) / intervalMs) * 1000) / 10) : 0;
+    totalCpuPct += cpuPct; totalMemMB += memMB;
+    nodes.push({ pid, ppid: Number(r.ppid) || 0, depth, name: String(r.name || ""), cpuPct, memMB });
+    for (const cid of kids.get(pid) ?? []) q.push([cid, depth + 1]);
+  }
+  totalCpuPct = Math.round(totalCpuPct * 10) / 10; totalMemMB = Math.round(totalMemMB * 10) / 10;
+  return { rootPid, alive: nodes.length > 0, degraded: false, nodes, totalCpuPct, totalMemMB, silentMs, silentStall: nodes.length > 0 && silentMs >= silentThresholdMs && totalCpuPct < 1 };
+}
+export async function sampleProcessTree(rootPid, { prevSample = null, outSample = null, intervalMs = 0, silentMs = 0, timeoutMs = 2500, exec = null } = {}) {
+  const fail = { rootPid, alive: false, degraded: true, nodes: [], totalCpuPct: 0, totalMemMB: 0, silentMs, silentStall: false };
+  if (!Number.isInteger(rootPid) || rootPid <= 0 || (!exec && process.platform !== "win32")) return fail;
+  try {
+    const raw = exec ? await exec() : await new Promise((resolve, reject) => {
+      const { file, args } = powershellCommand(PS_TREE_QUERY);
+      const p = spawn(file, args, { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+      let text = "", done = false;
+      const fin = (ok, v) => { if (!done) { done = true; clearTimeout(timer); ok ? resolve(v) : reject(v); } };
+      const timer = setTimeout(() => { try { p.kill("SIGKILL"); } catch {} fin(false, new Error("sample timeout")); }, timeoutMs);
+      timer.unref?.();
+      p.stdout.on("data", (b) => { if (text.length < 524288) text += b.toString("utf8"); });
+      p.on("error", (e) => fin(false, e));
+      p.on("close", (code) => fin(code === 0, code === 0 ? text : new Error("exit " + code)));
+    });
+    const parsed = typeof raw === "string" ? JSON.parse(raw.trim() || "[]") : raw;
+    const rows = (Array.isArray(parsed) ? parsed : [parsed]).filter(Boolean).map((p) => ({
+      pid: Number(p.ProcessId ?? p.pid), ppid: Number(p.ParentProcessId ?? p.ppid), name: String(p.Name ?? p.name ?? ""),
+      workingSetBytes: Number(p.WorkingSetSize ?? p.workingSetBytes ?? 0),
+      cpuTimeMs: p.cpuTimeMs !== undefined ? Number(p.cpuTimeMs) : (Number(p.KernelModeTime || 0) + Number(p.UserModeTime || 0)) / 10000,
+    }));
+    if (outSample instanceof Map) for (const r of rows) if (r.pid > 0) outSample.set(r.pid, r.cpuTimeMs);
+    return buildProcessTree(rows, rootPid, { prevSample, intervalMs, silentMs });
+  } catch { return fail; }
+}

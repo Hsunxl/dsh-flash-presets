@@ -9,6 +9,7 @@ window.__ModuleLoader__.load({
     var API = "/api/plan-mode/state";
     var CORE_API = "/api/flash-presets/core";
     var SETTINGS_API = "/api/flash-presets/settings";
+    var MONITOR_API = "/api/flash-presets/monitor";
     var BUNDLE_CLIENT = false;
     var BLUE = "#4074e4";
     var BLUE_DARK = "#4074e4";
@@ -55,7 +56,7 @@ window.__ModuleLoader__.load({
       { id: "assess", label: "研判", short: "先研判可行性与难度，提问确认后再出计划", line: "在原生只读计划模式下先评估可行性与实现难度，通过提问卡澄清关键选择，确认方向后再出执行计划" }
     ];
 
-    var S = { open: false, closing: false, openSeq: 0, commitError: "", fire: "", fires: 0, firesReady: false, tier: "off", scope: "auto", max: false, autoApprove: false, phase: "idle", native: false, indicator: null, sid: null, panelSid: "", source: "default", rect: null, listeners: new Set(), loaded: false, closeToken: 0, focusPanel: false,
+    var S = { open: false, closing: false, openSeq: 0, commitError: "", fire: "", fires: 0, firesReady: false, tier: "off", scope: "auto", max: false, autoApprove: false, phase: "idle", native: false, indicator: null, longTasks: 0, monitorEnabled: true, sid: null, panelSid: "", source: "default", rect: null, listeners: new Set(), loaded: false, closeToken: 0, focusPanel: false,
       // 全局默认值（设置页专用）：来自响应里的 settings.default，不受会话行覆盖。
       // 与 tier/scope/max 分开存，否则设置页会被"当前会话的有效值"盖住，点完看着像没生效。
       gTier: "off", gScope: "auto", gMax: false, gAutoApprove: false,
@@ -100,7 +101,7 @@ window.__ModuleLoader__.load({
       if (!sid) return null;
       var cur = S.by[sid] || {
         tier: S.gTier, scope: S.gScope, max: S.gMax, autoApprove: S.gAutoApprove, source: "default",
-        phase: "idle", native: false, indicator: null, fire: "", fires: 0, firesReady: false
+        phase: "idle", native: false, indicator: null, fire: "", fires: 0, firesReady: false, longTasks: 0, monitorEnabled: true
       };
       var next = {
         tier: patch.tier !== undefined ? patch.tier : cur.tier,
@@ -113,7 +114,9 @@ window.__ModuleLoader__.load({
         indicator: patch.indicator !== undefined ? patch.indicator : cur.indicator,
         fire: patch.fire !== undefined ? patch.fire : cur.fire,
         fires: patch.fires !== undefined ? patch.fires : cur.fires,
-        firesReady: patch.firesReady !== undefined ? patch.firesReady === true : cur.firesReady
+        firesReady: patch.firesReady !== undefined ? patch.firesReady === true : cur.firesReady,
+        longTasks: patch.longTasks !== undefined ? patch.longTasks : cur.longTasks,
+        monitorEnabled: patch.monitorEnabled !== undefined ? patch.monitorEnabled !== false : cur.monitorEnabled
       };
       S.by[sid] = next;
       touchByOrder(sid);
@@ -124,7 +127,7 @@ window.__ModuleLoader__.load({
       if ((sid || null) === S.sid) return S;
       return {
         tier: S.gTier, scope: S.gScope, max: S.gMax, autoApprove: S.gAutoApprove, source: "default",
-        phase: "idle", native: false, indicator: null, fire: "", fires: 0, firesReady: false
+        phase: "idle", native: false, indicator: null, fire: "", fires: 0, firesReady: false, longTasks: 0, monitorEnabled: true
       };
     }
     function hydrateActiveFrom(sid) {
@@ -143,6 +146,8 @@ window.__ModuleLoader__.load({
         S.fire = cached.fire || "";
         S.fires = cached.fires || 0;
         S.firesReady = cached.firesReady === true;
+        S.longTasks = cached.longTasks || 0;
+        S.monitorEnabled = cached.monitorEnabled !== false;
       } else {
         S.tier = S.gTier;
         S.scope = S.gScope;
@@ -155,6 +160,8 @@ window.__ModuleLoader__.load({
         S.phase = "idle";
         S.native = false;
         S.indicator = null;
+        S.longTasks = 0;
+        S.monitorEnabled = true;
       }
     }
     function stow() {
@@ -162,7 +169,7 @@ window.__ModuleLoader__.load({
       putSessionView(S.sid, {
         tier: S.tier, scope: S.scope, max: S.max, autoApprove: S.autoApprove, source: S.source,
         phase: S.phase, native: S.native, indicator: S.indicator,
-        fire: S.fire, fires: S.fires, firesReady: S.firesReady
+        fire: S.fire, fires: S.fires, firesReady: S.firesReady, longTasks: S.longTasks, monitorEnabled: S.monitorEnabled
       });
     }
     function notify() { S.listeners.forEach(function (fn) { try { fn(); } catch {} }); }
@@ -395,8 +402,22 @@ window.__ModuleLoader__.load({
       ".pmo-health-pill[data-tone='ready']{background:rgba(64,116,228,.08);color:#4f73c7}",
       ".pmo-health-pill[data-ok='true'],.pmo-health-pill[data-tone='active']{background:rgba(64,116,228,.12);color:" + BLUE + "}",
       ".pmo-health-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}",
+      ".pmo-btn[data-long-task='true']{color:#d97706}",
+      ".pmo-mon-badge{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 4px;border-radius:999px;font-size:10px;font-weight:700;line-height:1;background:#d97706;color:#fff;margin-left:3px;font-variant-numeric:tabular-nums}",
+      ".pmo-segbtn[data-alert='true']{color:#d97706;font-weight:600}",
+      ".pmo-mon{display:flex;flex-direction:column;gap:8px;margin-top:6px;font-size:12px}",
+      ".pmo-mon-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}",
+      ".pmo-mon-cmd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}",
+      ".pmo-mon-abort{border:1px solid rgba(220,38,38,.4);background:rgba(220,38,38,.12);color:#dc2626;font:inherit;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;cursor:pointer;flex:none}",
+      ".pmo-mon-abort:disabled{opacity:.45;cursor:not-allowed}",
+      ".pmo-mon-tree{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 11%,transparent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}",
+      ".pmo-mon-node{display:flex;align-items:center;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}",
+      ".pmo-mon-stall{padding:5px 8px;border-radius:8px;background:rgba(217,119,6,.14);border:1px solid rgba(217,119,6,.36);color:#b45309;font-size:11px}",
+      ".pmo-mon-lower{display:flex;flex-direction:column;gap:6px}",
+      ".pmo-mon-log{margin:0;padding:8px 9px;max-height:150px;overflow:auto;border-radius:9px;background:color-mix(in srgb,currentColor 6%,transparent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.45;white-space:pre-wrap;word-break:break-word}",
+      ".pmo-mon-files{display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}",
       "@media (max-width:520px){.pmo-ctx-slider{grid-template-columns:minmax(0,1fr);gap:8px}.pmo-ctx-readout{flex-direction:row;align-items:baseline;justify-content:space-between}.pmo-set-row{flex-direction:column;gap:8px}}",
-      "@media (prefers-color-scheme:dark){.pmo-set-tab[aria-selected='true']{background:#2d3139;color:#f2f4f8;border-color:rgba(255,255,255,.10)}.pmo-ctx-badge[data-tone='custom']{background:rgba(79,128,234,.22);color:#9dbbff}.pmo-ctx-badge[data-tone='locked']{background:rgba(245,158,11,.20);color:#fbbf24}.pmo-ctx-badge[data-tone='active']{background:rgba(34,197,94,.18);color:#69deb0}.pmo-set-saved{color:#69deb0}.pmo-set-link,.pmo-ctx-quick[data-active='true']{color:#8eb0f7}.pmo-health-pill[data-tone='ready']{background:rgba(79,128,234,.14);color:#8eb0f7}.pmo-health-pill[data-ok='true'],.pmo-health-pill[data-tone='active']{background:rgba(79,128,234,.2);color:#7ea4f8}}"
+      "@media (prefers-color-scheme:dark){.pmo-set-tab[aria-selected='true']{background:#2d3139;color:#f2f4f8;border-color:rgba(255,255,255,.10)}.pmo-ctx-badge[data-tone='custom']{background:rgba(79,128,234,.22);color:#9dbbff}.pmo-ctx-badge[data-tone='locked']{background:rgba(245,158,11,.20);color:#fbbf24}.pmo-ctx-badge[data-tone='active']{background:rgba(34,197,94,.18);color:#69deb0}.pmo-set-saved{color:#69deb0}.pmo-set-link,.pmo-ctx-quick[data-active='true']{color:#8eb0f7}.pmo-health-pill[data-tone='ready']{background:rgba(79,128,234,.14);color:#8eb0f7}.pmo-health-pill[data-ok='true'],.pmo-health-pill[data-tone='active']{background:rgba(79,128,234,.2);color:#7ea4f8}.pmo-mon-stall{color:#fbbf24}.pmo-mon-abort{color:#f87171}}"
     ].join("\n");
 
     function ensureCss() {
@@ -445,7 +466,7 @@ window.__ModuleLoader__.load({
         // 优先：焦点所在的对话（用户正在打字的那个）；其次：本图标所在的对话；
         // 最后才退回“页面里最后一个对话根”——多面板同时渲染时不会张冠李戴。
         var act = document.activeElement;
-        if (act !== null && typeof act.closest === "function") {
+        if (act && typeof act.closest === "function") {
           var focusHost = act.closest("[data-conversation-session]");
           if (focusHost !== null) {
             var focusId = focusHost.getAttribute("data-conversation-session");
@@ -494,6 +515,8 @@ window.__ModuleLoader__.load({
       var nativeOpen = d.native === true;
       var nextIndicator = typeof d.indicator === "string" && d.indicator.length > 0 ? d.indicator : null;
       var firesNow = typeof d.autoFires === "number" && d.autoFires > 0 ? d.autoFires : 0;
+      var nextLong = typeof d.longTasks === "number" && d.longTasks > 0 ? Math.floor(d.longTasks) : 0;
+      var nextMon = d.monitorEnabled !== false;
       var changed = false;
       if (isPrimary) {
         // 主响应对应的会话与当前 S.sid 不一致时先按该会话校准 firesReady/fires，防止跨会话误触发 fire 动画
@@ -510,10 +533,10 @@ window.__ModuleLoader__.load({
         changed = changedFire || tier !== S.tier || scope !== S.scope || max !== S.max || nextPhase !== S.phase
           || autoOn !== S.autoApprove || nativeOpen !== S.native || nextIndicator !== S.indicator
           || gTier !== S.gTier || gScope !== S.gScope || gMax !== S.gMax || gAuto !== S.gAutoApprove
-          || src !== S.source;
+          || src !== S.source || nextLong !== S.longTasks || nextMon !== S.monitorEnabled;
         S.tier = tier; S.scope = scope; S.max = max; S.autoApprove = autoOn; S.phase = nextPhase; S.native = nativeOpen;
         S.gTier = gTier; S.gScope = gScope; S.gMax = gMax; S.gAutoApprove = gAuto;
-        S.indicator = nextIndicator;
+        S.indicator = nextIndicator; S.longTasks = nextLong; S.monitorEnabled = nextMon;
         S.source = src;
         if (sid) S.sid = sid;
         stow();
@@ -529,11 +552,11 @@ window.__ModuleLoader__.load({
         if (!autoOn) bFire = "";
         changed = !existing || bChangedFire || tier !== existing.tier || scope !== existing.scope || max !== existing.max
           || autoOn !== existing.autoApprove || nextPhase !== existing.phase || nativeOpen !== existing.native
-          || nextIndicator !== existing.indicator || src !== existing.source;
+          || nextIndicator !== existing.indicator || src !== existing.source || nextLong !== existing.longTasks || nextMon !== existing.monitorEnabled;
         putSessionView(sid, {
           tier: tier, scope: scope, max: max, autoApprove: autoOn, source: src,
           phase: nextPhase, native: nativeOpen, indicator: nextIndicator,
-          fire: bFire, fires: bFires, firesReady: bFiresReady
+          fire: bFire, fires: bFires, firesReady: bFiresReady, longTasks: nextLong, monitorEnabled: nextMon
         });
       }
       return changed;
@@ -1341,8 +1364,9 @@ window.__ModuleLoader__.load({
       }
       var setRootEl = setRootElRef.current;
       var setBtnEl = setBtnElRef.current;
-      var s = viewForSession(entrySid);
+      var s = viewForSession(entrySid || currentSessionId());
       var gp = glyphPhase(s);
+      var hasLong = s.longTasks > 0 && s.monitorEnabled !== false;
       var isOpenHere = store.open && store.panelSid === entrySid;
       return React.createElement("div", {
         className: "pmo-root",
@@ -1352,7 +1376,8 @@ window.__ModuleLoader__.load({
           ref: setBtnEl, type: "button", className: "pmo-btn",
           "data-open": isOpenHere ? "true" : "false",
           "data-phase": glyphPhase(s),
-          "data-labelled": phaseText(gp, s.tier) === "" ? "false" : "true",
+          "data-long-task": hasLong ? "true" : "false",
+          "data-labelled": (phaseText(gp, s.tier) === "" && !hasLong) ? "false" : "true",
           title: "计划模式" + phaseLabel(gp, s),
           "aria-label": "计划模式" + phaseLabel(gp, s),
           "aria-expanded": isOpenHere ? "true" : "false",
@@ -1390,7 +1415,8 @@ window.__ModuleLoader__.load({
           }
         },
           React.createElement(PlanGlyph, { size: 15, phase: gp }),
-          phaseText(gp, s.tier) === "" ? null : React.createElement("span", { className: "pmo-lbl", key: "l" }, phaseText(gp, s.tier))
+          phaseText(gp, s.tier) === "" ? null : React.createElement("span", { className: "pmo-lbl", key: "l" }, phaseText(gp, s.tier)),
+          hasLong ? React.createElement("span", { className: "pmo-mon-badge", key: "m", title: "运行中长任务：" + s.longTasks }, String(s.longTasks)) : null
         )
       );
     }
@@ -1399,17 +1425,108 @@ window.__ModuleLoader__.load({
     function SessionPages(props) {
       var page = React.useState("plan");
       if (!props.sid) return props.children;
+      var v = viewForSession(props.sid);
+      var monCount = typeof props.longTasks === "number" ? props.longTasks : (v.monitorEnabled !== false && v.longTasks > 0 ? v.longTasks : 0);
       return React.createElement(React.Fragment, null,
         React.createElement("div", { className: "pmo-pages", role: "group", "aria-label": "本对话" },
-          [["plan", "计划"], ["efficiency", "效率"], ["acceptance", "验收"]].map(function (tab) {
-            var selected = page[0] === tab[0];
+          [["plan", "计划"], ["efficiency", "效率"], ["acceptance", "验收"], ["monitor", "监控"]].map(function (tab) {
+            var selected = page[0] === tab[0], alert = tab[0] === "monitor" && monCount > 0;
             return React.createElement("button", {
               type: "button", key: tab[0], className: "pmo-segbtn", "aria-pressed": selected,
-              "data-active": selected ? "true" : "false", onClick: function () { page[1](tab[0]); }
-            }, tab[1]);
+              "data-active": selected ? "true" : "false", "data-alert": alert ? "true" : "false",
+              onClick: function () { page[1](tab[0]); }
+            }, tab[1], alert ? React.createElement("span", { className: "pmo-mon-badge" }, String(monCount)) : null);
           })
         ),
-        page[0] === "plan" ? props.children : React.createElement(SessionReport, { sid: props.sid, page: page[0] })
+        page[0] === "plan" ? props.children : page[0] === "monitor" ? React.createElement(MonitorView, { sid: props.sid }) : React.createElement(SessionReport, { sid: props.sid, page: page[0] })
+      );
+    }
+
+    // 仅在浮层打开且停留在「监控」标签页时按需轮询；切页或关窗卸载立刻 clearInterval + abort。
+    function MonitorView(props) {
+      var h = React.createElement, sid = props.sid;
+      var dataSt = React.useState(null), subSt = React.useState("logs"), abortSt = React.useState("");
+      var logRef = React.useRef(null), stickyRef = React.useRef(true);
+      var data = dataSt[0], subTab = subSt[0], aborting = abortSt[0];
+      React.useEffect(function () {
+        var alive = true, ctrl = null, timer = null;
+        function load() {
+          if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+          ctrl = new AbortController();
+          var url = MONITOR_API + "?session=" + encodeURIComponent(sid) + (subTab === "files" ? "&files=1" : "");
+          fetch(url, { credentials: "same-origin", headers: { "x-plan-mode-client": "1" }, signal: ctrl.signal })
+            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+            .then(function (body) { if (alive && !disposed) dataSt[1](body); })
+            .catch(function (err) {
+              if (!alive || disposed || (err && err.name === "AbortError")) return;
+              var m = err && err.message;
+              dataSt[1]({ error: m === "401" || m === "403" ? "请在已登录的宿主页面查看监控。" : "暂时无法获取长任务监控数据。" });
+            });
+        }
+        load();
+        timer = window.setInterval(function () {
+          if (alive && !disposed && !(typeof document !== "undefined" && document.hidden)) load();
+        }, 2000);
+        return function () {
+          alive = false;
+          if (timer) { try { window.clearInterval(timer); } catch (e) {} timer = null; }
+          if (ctrl) { try { ctrl.abort(); } catch (e) {} ctrl = null; }
+        };
+      }, [sid, subTab]);
+      var task = data && Array.isArray(data.tasks) && data.tasks.length > 0 ? data.tasks[0] : null;
+      var logText = task ? [task.stdoutTail, task.stderrTail].filter(Boolean).join("\n") : "";
+      React.useEffect(function () {
+        var el = logRef.current;
+        if (subTab === "logs" && stickyRef.current && el) { try { el.scrollTop = el.scrollHeight; } catch (e) {} }
+      }, [logText, subTab]);
+      function doAbort(taskId) {
+        if (!taskId || aborting === taskId) return;
+        abortSt[1](taskId);
+        fetch(MONITOR_API + "/abort", {
+          method: "POST", credentials: "same-origin",
+          headers: { "content-type": "application/json", "x-plan-mode-client": "1" },
+          body: JSON.stringify({ session: sid, taskId: taskId })
+        }).finally(function () { abortSt[1](""); pull(sid); });
+      }
+      if (!data) return h("div", { className: "pmo-mon" }, h("div", { className: "pmo-foot", role: "status" }, "正在读取长任务状态…"));
+      if (data.error) return h("div", { className: "pmo-mon" }, h("div", { className: "pmo-err", role: "alert" }, data.error));
+      if (data.enabled === false) return h("div", { className: "pmo-mon" }, h("div", { className: "pmo-foot" }, "已在「设置 → Flash 预设」中关闭长任务实时监控。"));
+      if (!task) return h("div", { className: "pmo-mon" }, h("div", { className: "pmo-foot" }, "当前对话暂无运行满 10 秒的 fl_bash 长任务。"));
+      var tree = task.tree || {}, nodes = Array.isArray(tree.nodes) ? tree.nodes : [], files = Array.isArray(task.files) ? task.files : [];
+      return h("section", { className: "pmo-mon", "aria-label": "长任务实时监控" },
+        h("div", { className: "pmo-mon-top" },
+          h("span", { className: "pmo-mon-cmd", title: task.command }, task.command || "fl_bash"),
+          h("span", { className: "pmo-ctx-badge" }, Math.round((task.elapsedMs || 0) / 1000) + "s"),
+          h("button", { type: "button", className: "pmo-mon-abort", disabled: aborting === task.taskId, onClick: function () { doAbort(task.taskId); } }, aborting === task.taskId ? "中止中…" : "中止任务")
+        ),
+        h("div", { className: "pmo-mon-tree" },
+          tree.silentStall ? h("div", { className: "pmo-mon-stall", role: "alert" }, "疑似静默卡死（" + Math.round((tree.silentMs || 0) / 1000) + "s 无输出且 CPU≈0%）") : null,
+          nodes.length > 0 ? nodes.map(function (n) {
+            return h("div", { key: n.pid, className: "pmo-mon-node", style: { paddingLeft: ((n.depth || 0) * 10) + "px" } },
+              h("span", null, (n.depth ? "└ " : "") + n.name + " (PID " + n.pid + ")"),
+              h("span", null, n.cpuPct + "% · " + n.memMB + " MB"));
+          }) : h("div", { className: "pmo-foot" }, tree.degraded ? "进程树采样暂不可用" : "暂无活跃子进程")
+        ),
+        h("div", { className: "pmo-mon-lower" },
+          h("div", { className: "pmo-seg", role: "tablist" },
+            [["logs", "实时日志"], ["files", "文件变更"]].map(function (t) {
+              var on = subTab === t[0];
+              return h("button", {
+                key: t[0], type: "button", className: "pmo-segbtn", "aria-pressed": on, "data-active": on ? "true" : "false",
+                onClick: function () { if (t[0] === "logs") stickyRef.current = true; subSt[1](t[0]); }
+              }, t[1]);
+            })
+          ),
+          subTab === "logs"
+            ? h("pre", {
+                className: "pmo-mon-log", ref: logRef,
+                onScroll: function (e) { var el = e.currentTarget; if (el) stickyRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) <= 16; }
+              }, logText || "暂无实时输出")
+            : h("div", { className: "pmo-mon-files" },
+                files.length > 0 ? files.map(function (f) {
+                  return h("div", { key: f.path, className: "pmo-mon-node" }, h("span", null, f.path), h("span", null, f.size >= 1024 ? (f.size / 1024).toFixed(1) + " KB" : f.size + " B"));
+                }) : h("div", { className: "pmo-foot" }, "暂无文件变更"))
+        )
       );
     }
 
@@ -1813,7 +1930,7 @@ window.__ModuleLoader__.load({
         "data-build": BUILD, id: "pmo-panel", tabIndex: -1,
         role: "dialog", "aria-label": "计划模式与会话诊断"
       },
-      React.createElement(SessionPages, { key: s.openSeq + ":" + s.panelSid, sid: s.panelSid },
+      React.createElement(SessionPages, { key: s.openSeq + ":" + s.panelSid, sid: s.panelSid, longTasks: s.monitorEnabled !== false ? s.longTasks : 0 },
         React.createElement("div", { className: "pmo-kicker" },
           "计划模式 · 本对话" + (s.max ? " · MAX" : "")),
         React.createElement("div", { className: "pmo-titlewrap" },
@@ -2588,6 +2705,7 @@ window.__ModuleLoader__.load({
       var gateBadge = rt.deliveryGateEnabled === true
         ? { text: "已启用", tone: "active" }
         : { text: "默认关闭", tone: "" };
+      var monOn = !(model.bundle && model.bundle.features && model.bundle.features.longTaskMonitor === false);
 
       return h(React.Fragment, null,
         h("div", { className: "pmo-set-card" },
@@ -2603,6 +2721,11 @@ window.__ModuleLoader__.load({
                 : "已关闭 Shell 隔离，当前允许双 Shell 并存。")
               : "当前平台非 Windows x64，Shell 隔离不生效。",
             h("span", { className: "pmo-ctx-badge", "data-tone": shellBadge.tone || undefined }, shellBadge.text)),
+          setRow("长任务实时监控（>10s）",
+            "单条 fl_bash 命令运行满 10 秒自动激活浮层「监控」页（关窗即停采，对 AI 0 Token 侵入）。",
+            switchControl("长任务实时监控（>10s）", monOn, function (next) {
+              saveBundleSettings({ features: { longTaskMonitor: next } });
+            })),
           setRow("前缀缓存稳定器 & 历史预设别名",
             "进出计划模式不破坏前缀缓存；9 条历史预设 ID 无感承接旧会话。",
             h("span", { className: "pmo-ctx-badge", "data-tone": cacheAliasBadge.tone || undefined }, cacheAliasBadge.text)),

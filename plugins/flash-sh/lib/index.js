@@ -8,42 +8,42 @@ import path from "node:path";
 // 同进程升级时与旧版 ESM 缓存隔离。待命池必须和入口共用同一份输出、环境模块。
 import {
   envOf, errorText, sha256File, isSecretEnv, isShellControlEnv, childEnv, GIT_SAFE_CONFIG,
-  taskkillCommand, timeoutSeconds, spawnExitCode, validConfinement,
+  taskkillCommand, timeoutSeconds, spawnExitCode, validConfinement, powershellCommand, buildProcessTree, sampleProcessTree,
 } from "./fl-bash/env.js?api=2";
 import {
   PREVIEW_MAX_CHARS, APPROVAL_HEAD_COLS, APPROVAL_LINE_COLS,
   commandPreview, visibleText, fitCols, commandHead, askSummary, approvalText,
 } from "./fl-bash/approval-ui.js";
 import {
-  SPILL_TOTAL_CAP, SPILL_MAX_AGE_MS, SPILL_PREFIX, LEGACY_SPILL_PREFIXES, TIMEOUT_MARK,
+  SPILL_TOTAL_CAP, SPILL_MAX_AGE_MS, SPILL_PREFIX, LEGACY_SPILL_PREFIXES, TIMEOUT_MARK, DIAG_THRESHOLD, DIAG_HEAD, DIAG_TAIL, trimDiagnostic,
   _resetSpill, spillUsage, removeSpillDir, cleanupSessionSpill, cleanupStaleSpills, utf8HeadEnd, utf8TailStart, Capture,
 } from "./fl-bash/spill.js?api=2";
 import {
   DEFAULT_BIN, GUARD_GRACE_MS, CLOSE_DEADLINE_MS, STANDBY_IDLE_MS,
   SANDBOX_STANDBY_MAX_SLOTS, SANDBOX_STANDBY_READY_TIMEOUT_MS, SANDBOX_STANDBY_MAX_FAIL_STREAK,
   encodeStandbyFrame, supportsStandbyVersion, StandbyPool,
-  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed,
+  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed, formatFailureDiagnostic, appendFailureDiagnostic,
 } from "./fl-bash/standby.js?api=2";
 import {
   TOOL_NAME, OWNERS, PRESETS_INTENT_KEY, presetsIntent, setPresetsIntent,
   DEFER, _setDeferTimings, coordinator, SHARED_REGISTRY_KEY, registryKey,
-  claimTool, lookup, elect, claimsSnapshot, presetsRowHint, configDiff,
+  claimTool, lookup, elect, claimsSnapshot, presetsRowHint, configDiff, MONITOR_AFTER_MS, ACTIVE_TASKS_KEY, activeTasksRegistry, listActiveTasks, abortActiveTask,
 } from "./fl-bash/coordinator.js";
 
 export {
   envOf, sha256File, isSecretEnv, isShellControlEnv, childEnv, GIT_SAFE_CONFIG,
-  taskkillCommand, timeoutSeconds, spawnExitCode,
+  taskkillCommand, timeoutSeconds, spawnExitCode, powershellCommand, buildProcessTree, sampleProcessTree,
   PREVIEW_MAX_CHARS, APPROVAL_HEAD_COLS, APPROVAL_LINE_COLS,
   commandPreview, visibleText, fitCols, commandHead, askSummary, approvalText,
-  SPILL_TOTAL_CAP, SPILL_MAX_AGE_MS, SPILL_PREFIX, LEGACY_SPILL_PREFIXES, TIMEOUT_MARK,
+  SPILL_TOTAL_CAP, SPILL_MAX_AGE_MS, SPILL_PREFIX, LEGACY_SPILL_PREFIXES, TIMEOUT_MARK, DIAG_THRESHOLD, DIAG_HEAD, DIAG_TAIL, trimDiagnostic,
   _resetSpill, spillUsage, removeSpillDir, cleanupSessionSpill, cleanupStaleSpills, utf8HeadEnd, utf8TailStart, Capture,
   DEFAULT_BIN, GUARD_GRACE_MS, CLOSE_DEADLINE_MS, STANDBY_IDLE_MS,
   SANDBOX_STANDBY_MAX_SLOTS, SANDBOX_STANDBY_READY_TIMEOUT_MS, SANDBOX_STANDBY_MAX_FAIL_STREAK,
   encodeStandbyFrame, supportsStandbyVersion, StandbyPool,
-  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed,
+  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed, formatFailureDiagnostic, appendFailureDiagnostic,
   TOOL_NAME, OWNERS, PRESETS_INTENT_KEY, presetsIntent, setPresetsIntent,
   _setDeferTimings, coordinator, SHARED_REGISTRY_KEY, registryKey,
-  claimsSnapshot, presetsRowHint, configDiff,
+  claimsSnapshot, presetsRowHint, configDiff, MONITOR_AFTER_MS, ACTIVE_TASKS_KEY, activeTasksRegistry, listActiveTasks, abortActiveTask,
 };
 
 export const name = "fl-bash";
@@ -4664,8 +4664,9 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
   const standbyPool = opts.standbyPool ?? null;
   const sandboxStandbyPool = opts.sandboxStandbyPool ?? null;
   const sandboxState = opts.sandboxState ?? new SandboxState(log);
+  const monOf = (exec) => ({ sessionId: exec.agent?.session?.id ?? exec.agent?.session?.header?.id ?? null, callId: exec.callId ?? null });
   const runPlain = async (command, cwd, timeoutMs, exec, env) => {
-    const r = await runFlashSh(bin, { spillSession: exec.agent?.session, command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, standbyPool });
+    const r = await runFlashSh(bin, { spillSession: exec.agent?.session, ...monOf(exec), command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, standbyPool });
     if (isSpawnFailed(r) && !isUsableWorkdir(cwd)) throw new Error("fl_bash: workdir is not an existing directory: " + cwd);
     return r;
   };
@@ -4768,7 +4769,7 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
       const env = executionEnv(ctx, exec);
       if (mode === "danger-full-access") {
         // 会话本身是完全访问，或这次升级被批准到完全访问：与原生一样不包裹
-        const r = await runFlashSh(bin, { spillSession: exec.agent?.session, command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, standbyPool: route.kind === "direct" ? standbyPool : null });
+        const r = await runFlashSh(bin, { spillSession: exec.agent?.session, ...monOf(exec), command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, standbyPool: route.kind === "direct" ? standbyPool : null });
         if (isSpawnFailed(r) && !isUsableWorkdir(cwd)) throw new Error("fl_bash: workdir is not an existing directory: " + cwd);
         return { ...r, sandbox: { mode, denied: false } };
       }
@@ -4819,6 +4820,7 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
           signal: exec.signal,
           env: standbyEnv,
           spillSession: exec.agent?.session,
+          ...monOf(exec),
           standbyChild: takenStandby,
           retryRun: async () => {
             let direct;
@@ -4830,11 +4832,11 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
               throw new Error("fl_bash: SANDBOX_UNAVAILABLE — ctx.sandbox.confine failed during standby retry (" + why + "); the command did not run.");
             }
             confinement = direct;
-            return runFlashSh(bin, { spillSession: exec.agent?.session, command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, wrap: { argv: direct.argv } });
+            return runFlashSh(bin, { spillSession: exec.agent?.session, ...monOf(exec), command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, wrap: { argv: direct.argv } });
           },
         });
       } else {
-        r = await runFlashSh(bin, { spillSession: exec.agent?.session, command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, wrap: { argv: confinement.argv } });
+        r = await runFlashSh(bin, { spillSession: exec.agent?.session, ...monOf(exec), command: a.command, cwd, timeoutMs, maxOutputBytes: cfg.maxOutputBytes, signal: exec.signal, env, wrap: { argv: confinement.argv } });
       }
       const spawnFailed = isSpawnFailed(r);
       if (spawnFailed && !isUsableWorkdir(cwd)) {
