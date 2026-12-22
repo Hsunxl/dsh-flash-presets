@@ -22,7 +22,7 @@ import {
   DEFAULT_BIN, GUARD_GRACE_MS, CLOSE_DEADLINE_MS, STANDBY_IDLE_MS,
   SANDBOX_STANDBY_MAX_SLOTS, SANDBOX_STANDBY_READY_TIMEOUT_MS, SANDBOX_STANDBY_MAX_FAIL_STREAK,
   encodeStandbyFrame, supportsStandbyVersion, StandbyPool,
-  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed, formatFailureDiagnostic, appendFailureDiagnostic,
+  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed, formatFailureDiagnostic, appendFailureDiagnostic, DEFAULT_IDLE_TIMEOUT_SEC, readIdleTimeoutMs,
 } from "./fl-bash/standby.js?api=2";
 import {
   TOOL_NAME, OWNERS, PRESETS_INTENT_KEY, presetsIntent, setPresetsIntent,
@@ -40,7 +40,7 @@ export {
   DEFAULT_BIN, GUARD_GRACE_MS, CLOSE_DEADLINE_MS, STANDBY_IDLE_MS,
   SANDBOX_STANDBY_MAX_SLOTS, SANDBOX_STANDBY_READY_TIMEOUT_MS, SANDBOX_STANDBY_MAX_FAIL_STREAK,
   encodeStandbyFrame, supportsStandbyVersion, StandbyPool,
-  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed, formatFailureDiagnostic, appendFailureDiagnostic,
+  sandboxStandbyEnv, sandboxStandbyKey, SandboxedStandbyPool, runFlashSh, isSpawnFailed, formatFailureDiagnostic, appendFailureDiagnostic, DEFAULT_IDLE_TIMEOUT_SEC, readIdleTimeoutMs,
   TOOL_NAME, OWNERS, PRESETS_INTENT_KEY, presetsIntent, setPresetsIntent,
   _setDeferTimings, coordinator, SHARED_REGISTRY_KEY, registryKey,
   claimsSnapshot, presetsRowHint, configDiff, MONITOR_AFTER_MS, ACTIVE_TASKS_KEY, activeTasksRegistry, listActiveTasks, abortActiveTask,
@@ -4698,7 +4698,8 @@ export function toolDefinition(ctx, cfg, bin, opts = {}) {
       if (extra.length > 0) throw new Error("fl_bash: unknown argument(s) " + extra.join(", ") + "; accepted: " + known.join(", "));
       if (typeof a.command !== "string" || a.command.trim() === "") throw new Error("fl_bash: command must be a non-empty string");
       validateEscalationArgs(a.sandbox_permissions, a.justification);
-      let timeoutMs = a.timeoutMs === undefined ? cfg.timeoutMs : a.timeoutMs;
+      const explicitTimeout = a.timeoutMs !== undefined;
+      let timeoutMs = explicitTimeout ? a.timeoutMs : (readIdleTimeoutMs(process.env) > 0 ? Math.max(cfg.timeoutMs, cfg.maxTimeoutMs) : cfg.timeoutMs);
       if (typeof timeoutMs !== "number" || !Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("fl_bash: timeoutMs must be a positive number");
       timeoutMs = Math.min(timeoutMs, cfg.maxTimeoutMs);
       if (opts.signalFor) {

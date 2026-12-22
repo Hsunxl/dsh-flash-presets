@@ -1961,6 +1961,158 @@ console.log(m.spillUsage().dir);`;
   } else {
     ok(false, "长任务[5]：导出 buildProcessTree / sampleProcessTree / powershellCommand");
   }
+
+  // 6) 动态静默看门狗（方案 A）与超时优先级：持续输出 0 采样保活、高 CPU 保活、静默+0 CPU 止损走线 2、degraded 保守不误杀、settings.json 读取与 execute 优先级
+  ok(mod.DEFAULT_IDLE_TIMEOUT_SEC === 300 && typeof mod.readIdleTimeoutMs === "function",
+    "看门狗[6]：导出 DEFAULT_IDLE_TIMEOUT_SEC=300 与 readIdleTimeoutMs()",
+    JSON.stringify({ sec: mod.DEFAULT_IDLE_TIMEOUT_SEC, fn: typeof mod.readIdleTimeoutMs }));
+  if (typeof mod.readIdleTimeoutMs === "function") {
+    const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "flb-idle-cfg-"));
+    try {
+      ok(mod.readIdleTimeoutMs({ DSH_HOME: tmpHome }) === 300000, "看门狗[6]：无 settings.json 时默认 300000ms（5 分钟）");
+      fs.mkdirSync(path.join(tmpHome, "flash-presets"), { recursive: true });
+      const cfgFile = path.join(tmpHome, "flash-presets", "settings.json");
+      fs.writeFileSync(cfgFile, JSON.stringify({ features: { idleTimeoutSec: 0 } }), "utf8");
+      ok(mod.readIdleTimeoutMs({ DSH_HOME: tmpHome }) === 0, "看门狗[6]：idleTimeoutSec=0 正确解析为关闭（0ms）");
+      fs.writeFileSync(cfgFile, JSON.stringify({ features: { idleTimeoutSec: 120 } }), "utf8");
+      ok(mod.readIdleTimeoutMs({ DSH_HOME: tmpHome }) === 120000, "看门狗[6]：合法秒数 120 正确解析为 120000ms");
+      for (const bad of [-5, 15, 601, "120", 120.5, null]) {
+        fs.writeFileSync(cfgFile, JSON.stringify({ features: { idleTimeoutSec: bad } }), "utf8");
+        ok(mod.readIdleTimeoutMs({ DSH_HOME: tmpHome }) === 300000, "看门狗[6]：非法 idleTimeoutSec(" + JSON.stringify(bad) + ") 安全回落默认 300000ms");
+      }
+    } finally {
+      fs.rmSync(tmpHome, { recursive: true, force: true });
+    }
+  }
+  if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
+    // 6a) 持续输出保活：总耗时 > idleTimeoutMs 但持续打印 → 正常结束、0 次 CPU 采样、0 诊断注入
+    let outSamples = 0;
+    const rStream = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "echo t1; sleep 0.09; echo t2; sleep 0.09; echo t3; sleep 0.09; echo t4; sleep 0.09; echo stream-ok",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      idleTimeoutMs: 220,
+      idleProbeDelayMs: 140,
+      idleProbeIntervalMs: 60,
+      sampleTree: async (rootPid) => {
+        outSamples += 1;
+        return { rootPid, alive: true, degraded: false, nodes: [], totalCpuPct: 0, totalMemMB: 8, silentMs: 0, silentStall: false };
+      },
+    });
+    ok(rStream.exitCode === 0 && rStream.timedOut === false && rStream.stdout.includes("stream-ok") && outSamples === 0
+      && !rStream.stderr.includes("[fl_bash monitor diagnosis]") && checkPureResult(rStream),
+      "看门狗[6]：持续输出超过静默阈值时保活正常结束、0 次 CPU 采样且 0 Token 侵入",
+      JSON.stringify({ exitCode: rStream.exitCode, timedOut: rStream.timedOut, outSamples }));
+
+    // 6b) 无输出但高 CPU 保活：静默不打印但复核 CPU >= 1% → 刷新活跃时钟不误杀
+    let cpuProbes = 0;
+    const rCpu = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "sleep 0.45; echo cpu-ok",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      idleTimeoutMs: 220,
+      idleProbeDelayMs: 70,
+      idleProbeIntervalMs: 55,
+      sampleTree: async (rootPid, opts) => {
+        cpuProbes += 1;
+        if (opts?.outSample instanceof Map) opts.outSample.set(rootPid, cpuProbes * 50);
+        const pct = cpuProbes === 1 ? 0 : 45;
+        return {
+          rootPid, alive: true, degraded: false,
+          nodes: [{ pid: rootPid, ppid: 0, depth: 0, name: "flash-sh.exe", cpuPct: pct, memMB: 12 }],
+          totalCpuPct: pct, totalMemMB: 12, silentMs: opts?.silentMs || 0, silentStall: false,
+        };
+      },
+    });
+    ok(rCpu.exitCode === 0 && rCpu.timedOut === false && rCpu.stdout.includes("cpu-ok") && cpuProbes >= 2
+      && !rCpu.stderr.includes("[fl_bash monitor diagnosis]"),
+      "看门狗[6]：无输出但进程树高 CPU 时刷新活跃时钟不误杀",
+      JSON.stringify({ exitCode: rCpu.exitCode, timedOut: rCpu.timedOut, cpuProbes }));
+
+    // 6c) 无输出 + CPU ≈ 0% 持续超阈值 → 主动杀树，返回 124 / timedOut=true 且走线 2 诊断裁剪通道
+    let stallProbes = 0;
+    const rStall = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "echo before-hang; sleep 10",
+      cwd: os.tmpdir(),
+      timeoutMs: 8000,
+      maxOutputBytes: 4096,
+      idleTimeoutMs: 240,
+      idleProbeDelayMs: 70,
+      idleProbeIntervalMs: 50,
+      sampleTree: async (rootPid, opts) => {
+        stallProbes += 1;
+        if (opts?.outSample instanceof Map) opts.outSample.set(rootPid, 100);
+        return {
+          rootPid, alive: true, degraded: false,
+          nodes: [{ pid: rootPid, ppid: 0, depth: 0, name: "flash-sh.exe", cpuPct: 0, memMB: 10 }],
+          totalCpuPct: 0, totalMemMB: 10, silentMs: opts?.silentMs || 0, silentStall: true,
+        };
+      },
+    });
+    ok(rStall.exitCode === 124 && rStall.timedOut === true && stallProbes >= 2
+      && /idle/i.test(String(rStall.error || ""))
+      && rStall.stderr.includes("[fl_bash monitor diagnosis]")
+      && rStall.stderr.includes("reason=idle-timeout")
+      && rStall.stderr.includes("before-hang")
+      && rStall.stderr.includes("flash-sh.exe")
+      && Array.from(rStall.stderr).length <= 8192 && checkPureResult(rStall),
+      "看门狗[6]：无输出且 CPU≈0 超阈值触发止损，返回 124/timedOut 并附带 reason=idle-timeout 线 2 诊断",
+      JSON.stringify({ exitCode: rStall.exitCode, timedOut: rStall.timedOut, stallProbes, error: rStall.error, stderr: rStall.stderr.slice(-260) }));
+
+    // 6d) 采样持续 degraded=true → 保守降级不误杀，正常跑完
+    let degProbes = 0;
+    const rDeg = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "sleep 0.35; echo deg-ok",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      idleTimeoutMs: 180,
+      idleProbeDelayMs: 60,
+      idleProbeIntervalMs: 50,
+      sampleTree: async (rootPid, opts) => {
+        degProbes += 1;
+        return { rootPid, alive: false, degraded: true, nodes: [], totalCpuPct: 0, totalMemMB: 0, silentMs: opts?.silentMs || 0, silentStall: false };
+      },
+    });
+    ok(rDeg.exitCode === 0 && rDeg.timedOut === false && rDeg.stdout.includes("deg-ok") && degProbes >= 2,
+      "看门狗[6]：采样降级 degraded=true 时保守不误杀",
+      JSON.stringify({ exitCode: rDeg.exitCode, timedOut: rDeg.timedOut, degProbes }));
+
+    // 6e) toolDefinition().execute() 超时优先级（不改 DEFAULTS / Schema）
+    const priHome = fs.mkdtempSync(path.join(os.tmpdir(), "flb-idle-pri-"));
+    const prevDshHome = process.env.DSH_HOME;
+    try {
+      fs.mkdirSync(path.join(priHome, "flash-presets"), { recursive: true });
+      const priSettings = path.join(priHome, "flash-presets", "settings.json");
+      process.env.DSH_HOME = priHome;
+      const priCfg = { ...mod.DEFAULTS, enabled: true, approval: "off", sandbox: "off", timeoutMs: 250, maxTimeoutMs: 1200 };
+      const priDef = mod.toolDefinition({}, priCfg, mod.DEFAULT_BIN);
+      // 未传 timeoutMs + 看门狗开启（默认 300s）→ 墙钟上限放宽至 cfg.maxTimeoutMs（1200ms），不误杀 450ms 正常任务
+      fs.writeFileSync(priSettings, JSON.stringify({ features: { idleTimeoutSec: 300 } }), "utf8");
+      const rLifted = await priDef.execute({ command: "sleep 0.45; echo lifted-ok", workdir: os.tmpdir() }, {});
+      ok(rLifted.exitCode === 0 && rLifted.timedOut === false && rLifted.stdout.includes("lifted-ok"),
+        "看门狗[6]：未传 timeoutMs 且看门狗开启时，墙钟上限提升至 maxTimeoutMs 不误杀长任务",
+        JSON.stringify({ exitCode: rLifted.exitCode, timedOut: rLifted.timedOut, stdout: rLifted.stdout }));
+      // 未传 timeoutMs + 看门狗关闭（0）→ 回退静态 cfg.timeoutMs（250ms）
+      fs.writeFileSync(priSettings, JSON.stringify({ features: { idleTimeoutSec: 0 } }), "utf8");
+      const rStatic = await priDef.execute({ command: "sleep 0.7; echo no", workdir: os.tmpdir() }, {});
+      ok(rStatic.timedOut === true && rStatic.exitCode === 124,
+        "看门狗[6]：idleTimeoutSec=0 关闭看门狗时，未传 timeoutMs 回退静态 cfg.timeoutMs",
+        JSON.stringify({ exitCode: rStatic.exitCode, timedOut: rStatic.timedOut }));
+      // 显式传 timeoutMs=200 + 看门狗开启 → 严格遵守显式 timeoutMs
+      fs.writeFileSync(priSettings, JSON.stringify({ features: { idleTimeoutSec: 300 } }), "utf8");
+      const rExplicit = await priDef.execute({ command: "sleep 0.7; echo no", workdir: os.tmpdir(), timeoutMs: 200 }, {});
+      ok(rExplicit.timedOut === true && rExplicit.exitCode === 124,
+        "看门狗[6]：显式传入 timeoutMs 时严格遵守不延长",
+        JSON.stringify({ exitCode: rExplicit.exitCode, timedOut: rExplicit.timedOut }));
+    } finally {
+      if (prevDshHome === undefined) delete process.env.DSH_HOME;
+      else process.env.DSH_HOME = prevDshHome;
+      fs.rmSync(priHome, { recursive: true, force: true });
+    }
+  }
 }
 
 if (failed > 0) {

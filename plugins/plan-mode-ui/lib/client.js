@@ -2706,6 +2706,8 @@ window.__ModuleLoader__.load({
         ? { text: "已启用", tone: "active" }
         : { text: "默认关闭", tone: "" };
       var monOn = !(model.bundle && model.bundle.features && model.bundle.features.longTaskMonitor === false);
+      var rawIdle = model.bundle && model.bundle.features && model.bundle.features.idleTimeoutSec;
+      var idleSec = typeof rawIdle === "number" && (rawIdle === 0 || (rawIdle >= 30 && rawIdle <= 600)) ? rawIdle : 300;
 
       return h(React.Fragment, null,
         h("div", { className: "pmo-set-card" },
@@ -2726,6 +2728,17 @@ window.__ModuleLoader__.load({
             switchControl("长任务实时监控（>10s）", monOn, function (next) {
               saveBundleSettings({ features: { longTaskMonitor: next } });
             })),
+          setRow("静默卡死看门狗阈值",
+            "无输出且进程树 CPU≈0% 连续超过阈值后自动止损并把诊断回传 AI；有输出或高 CPU 期间不误杀（默认 5 分钟，关闭则回退 2 分钟静态超时）。",
+            h("div", { className: "pmo-ctx-quicks" },
+              [{ label: "关闭", sec: 0 }, { label: "2 分钟", sec: 120 }, { label: "5 分钟", sec: 300 }, { label: "8 分钟", sec: 480 }, { label: "10 分钟", sec: 600 }].map(function (o) {
+                return h("button", {
+                  key: o.sec, type: "button", className: "pmo-ctx-quick",
+                  "data-active": idleSec === o.sec ? "true" : "false",
+                  onClick: function () { saveBundleSettings({ features: { idleTimeoutSec: o.sec } }); }
+                }, o.label);
+              })
+            )),
           setRow("前缀缓存稳定器 & 历史预设别名",
             "进出计划模式不破坏前缀缓存；9 条历史预设 ID 无感承接旧会话。",
             h("span", { className: "pmo-ctx-badge", "data-tone": cacheAliasBadge.tone || undefined }, cacheAliasBadge.text)),

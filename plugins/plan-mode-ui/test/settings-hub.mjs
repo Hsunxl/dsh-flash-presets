@@ -412,6 +412,43 @@ ok("dispose 清理组合包设置状态", bundled.__debug.bundleSettings === nul
       onPost.status === 200 && onPost.body?.features?.longTaskMonitor === true
       && reloadedOn.features?.longTaskMonitor === true,
       JSON.stringify({ onPost: onPost.body?.features, reloadedOn: reloadedOn.features }));
+
+    // 方案 B：features.idleTimeoutSec 默认 300s，严格校验 0 或 30..600 整数并原子落盘
+    ok("方案 B：GET /api/flash-presets/settings 默认返回 features.idleTimeoutSec=300",
+      g0.status === 200 && g0.body?.features?.idleTimeoutSec === 300,
+      JSON.stringify(g0.body?.features));
+    ok("方案 B：validateContextPatch 接受 0 / 30 / 300 / 600 与联合 features 补丁",
+      ss.validateContextPatch({ features: { idleTimeoutSec: 0 } }).ok === true
+      && ss.validateContextPatch({ features: { idleTimeoutSec: 30 } }).ok === true
+      && ss.validateContextPatch({ features: { idleTimeoutSec: 300 } }).ok === true
+      && ss.validateContextPatch({ features: { idleTimeoutSec: 600 } }).ok === true
+      && ss.validateContextPatch({ features: { longTaskMonitor: false, idleTimeoutSec: 120 } }).ok === true);
+    ok("方案 B：validateContextPatch 拒绝非法 idleTimeoutSec（非整数/越界/字符串/负数）",
+      !ss.validateContextPatch({ features: { idleTimeoutSec: "300" } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: -1 } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: 15 } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: 29 } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: 601 } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: 120.5 } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: null } }).ok
+      && !ss.validateContextPatch({ features: { idleTimeoutSec: true } }).ok);
+    const badIdlePost = await callSettings("POST", { features: { idleTimeoutSec: 15 } });
+    ok("方案 B：POST 越界 idleTimeoutSec=15 返回 400 拒绝", badIdlePost.status === 400, JSON.stringify(badIdlePost));
+    const idle120Post = await callSettings("POST", { features: { idleTimeoutSec: 120 } });
+    const reloaded120 = ss.createSettingsStore({ env }).getState();
+    ok("方案 B：POST { features: { idleTimeoutSec: 120 } } 原子落盘且保留其他 features 与预设覆盖",
+      idle120Post.status === 200 && idle120Post.body?.features?.idleTimeoutSec === 120
+      && reloaded120.features?.idleTimeoutSec === 120
+      && reloaded120.features?.longTaskMonitor === true
+      && reloaded120.features?.futureFlag?.enabled === true
+      && reloaded120.context?.presets?.["flash-lean-ptc-v3-5"]?.thresholdRatio === 0.42,
+      JSON.stringify({ resp: idle120Post.body?.features, disk: reloaded120 }));
+    const idle0Post = await callSettings("POST", { features: { idleTimeoutSec: 0 } });
+    const gIdle0 = await callSettings("GET");
+    ok("方案 B：POST idleTimeoutSec=0 关闭看门狗并 GET 读回 0",
+      idle0Post.status === 200 && idle0Post.body?.features?.idleTimeoutSec === 0
+      && gIdle0.status === 200 && gIdle0.body?.features?.idleTimeoutSec === 0,
+      JSON.stringify({ post: idle0Post.body?.features, get: gIdle0.body?.features }));
   } finally {
     rmSync(sHome, { recursive: true, force: true });
   }
@@ -548,7 +585,7 @@ ok("dispose 清理组合包设置状态", bundled.__debug.bundleSettings === nul
   const settingsPosts2b = [];
   let monSettingsSnapshot = {
     ...structuredClone(mockBundleSnapshot),
-    features: { longTaskMonitor: true },
+    features: { longTaskMonitor: true, idleTimeoutSec: 300 },
   };
 
   const prevWindow = globalThis.window;
@@ -581,8 +618,11 @@ ok("dispose 清理组合包设置状态", bundled.__debug.bundleSettings === nul
       if ((init.method || "GET") === "POST") {
         const parsed = JSON.parse(init.body || "{}");
         settingsPosts2b.push(parsed);
-        if (parsed.features && typeof parsed.features.longTaskMonitor === "boolean") {
-          monSettingsSnapshot = { ...monSettingsSnapshot, features: { ...monSettingsSnapshot.features, longTaskMonitor: parsed.features.longTaskMonitor } };
+        if (parsed.features) {
+          const nextFeat = { ...monSettingsSnapshot.features };
+          if (typeof parsed.features.longTaskMonitor === "boolean") nextFeat.longTaskMonitor = parsed.features.longTaskMonitor;
+          if (typeof parsed.features.idleTimeoutSec === "number") nextFeat.idleTimeoutSec = parsed.features.idleTimeoutSec;
+          monSettingsSnapshot = { ...monSettingsSnapshot, features: nextFeat };
         }
         return { ok: true, status: 200, json: async () => monSettingsSnapshot };
       }
@@ -638,6 +678,36 @@ ok("dispose 清理组合包设置状态", bundled.__debug.bundleSettings === nul
         { posts: settingsPosts2b, checked: swAfter?.props?.["aria-checked"] });
     } else {
       ok("Phase 2b[1]：切换开关向 /api/flash-presets/settings 提交 { features: { longTaskMonitor: false } } 并同步状态", false, "switch missing");
+    }
+
+    // 方案 B UI：设置页「组件与扩展」渲染「静默卡死看门狗阈值」及 5 个档位按钮（默认高亮 5 分钟）
+    sr = lc.render(SettingsComp, setSm);
+    const idleBtns = lc.findAll(sr.tree, (n) => n.type === "button" && n.props?.className === "pmo-ctx-quick" && /^(关闭|2 分钟|5 分钟|8 分钟|10 分钟)$/.test(lc.textOf(n)));
+    const btn5m = idleBtns.find((b) => lc.textOf(b) === "5 分钟");
+    const btn2m = idleBtns.find((b) => lc.textOf(b) === "2 分钟");
+    const btnOffIdle = idleBtns.find((b) => lc.textOf(b) === "关闭");
+    ok("方案 B UI：组件页渲染「静默卡死看门狗阈值」5 档按钮且默认高亮「5 分钟」",
+      lc.textOf(sr.tree).includes("静默卡死看门狗阈值") && idleBtns.length === 5 && btn5m?.props?.["data-active"] === "true",
+      { labels: idleBtns.map(lc.textOf), active5m: btn5m?.props?.["data-active"] });
+    if (btn2m && btnOffIdle) {
+      btn2m.props.onClick();
+      await new Promise((r) => setTimeout(r, 15));
+      sr = lc.render(SettingsComp, setSm);
+      const after2m = lc.findAll(sr.tree, (n) => n.type === "button" && n.props?.className === "pmo-ctx-quick" && lc.textOf(n) === "2 分钟")[0];
+      ok("方案 B UI：点击「2 分钟」提交 { features: { idleTimeoutSec: 120 } } 并高亮",
+        settingsPosts2b.some((p) => p?.features?.idleTimeoutSec === 120) && after2m?.props?.["data-active"] === "true",
+        { posts: settingsPosts2b, active: after2m?.props?.["data-active"] });
+      const offBtnNow = lc.findAll(sr.tree, (n) => n.type === "button" && n.props?.className === "pmo-ctx-quick" && lc.textOf(n) === "关闭")[0];
+      offBtnNow.props.onClick();
+      await new Promise((r) => setTimeout(r, 15));
+      sr = lc.render(SettingsComp, setSm);
+      const afterOff = lc.findAll(sr.tree, (n) => n.type === "button" && n.props?.className === "pmo-ctx-quick" && lc.textOf(n) === "关闭")[0];
+      ok("方案 B UI：点击「关闭」提交 { features: { idleTimeoutSec: 0 } } 并高亮",
+        settingsPosts2b.some((p) => p?.features?.idleTimeoutSec === 0) && afterOff?.props?.["data-active"] === "true",
+        { posts: settingsPosts2b, active: afterOff?.props?.["data-active"] });
+    } else {
+      ok("方案 B UI：点击「2 分钟」提交 { features: { idleTimeoutSec: 120 } } 并高亮", false, "idle buttons missing");
+      ok("方案 B UI：点击「关闭」提交 { features: { idleTimeoutSec: 0 } } 并高亮", false, "idle buttons missing");
     }
 
     // 5b) 浮层外状态提示：longTasks===0 或 monitorEnabled===false 静默，longTasks>0 && monitorEnabled===true 亮角标

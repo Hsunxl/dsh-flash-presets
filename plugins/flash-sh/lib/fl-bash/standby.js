@@ -823,15 +823,23 @@ export function appendFailureDiagnostic(baseStderr, diag) {
   return !d ? base : trimDiagnostic(base ? (base.endsWith("\n") ? base + d : base + "\n" + d) : d);
 }
 
-function isLongTaskMonitorEnabled(env = process.env) {
+export const DEFAULT_IDLE_TIMEOUT_SEC = 300, IDLE_TIMEOUT_MIN_SEC = 30, IDLE_TIMEOUT_MAX_SEC = 600;
+function readFlashPresetsFeatures(env = process.env) {
   try {
     const home = env && typeof env.DSH_HOME === "string" && env.DSH_HOME.trim() ? env.DSH_HOME.trim() : path.join(os.homedir(), ".dsh");
-    return JSON.parse(fs.readFileSync(path.join(home, "flash-presets", "settings.json"), "utf8"))?.features?.longTaskMonitor !== false;
-  } catch { return true; }
+    const f = JSON.parse(fs.readFileSync(path.join(home, "flash-presets", "settings.json"), "utf8"))?.features;
+    return f && typeof f === "object" ? f : {};
+  } catch { return {}; }
+}
+const isLongTaskMonitorEnabled = (env = process.env) => readFlashPresetsFeatures(env).longTaskMonitor !== false;
+export function readIdleTimeoutMs(env = process.env) {
+  const v = readFlashPresetsFeatures(env).idleTimeoutSec;
+  if (v === 0) return 0;
+  return typeof v === "number" && Number.isInteger(v) && v >= IDLE_TIMEOUT_MIN_SEC && v <= IDLE_TIMEOUT_MAX_SEC ? v * 1000 : DEFAULT_IDLE_TIMEOUT_SEC * 1000;
 }
 
 // 执行一次 flash-sh（非交互 stdin=EOF，可选复用 standbyPool）
-export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env, spillSession, graceMs = GUARD_GRACE_MS, closeDeadlineMs = CLOSE_DEADLINE_MS, standbyPool = null, standbyChild = null, retryRun = null, wrap = null, sessionId = null, callId = null, monitorAfterMs = MONITOR_AFTER_MS, sampleTree = null }) {
+export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env, spillSession, graceMs = GUARD_GRACE_MS, closeDeadlineMs = CLOSE_DEADLINE_MS, standbyPool = null, standbyChild = null, retryRun = null, wrap = null, sessionId = null, callId = null, monitorAfterMs = MONITOR_AFTER_MS, sampleTree = null, idleTimeoutMs, idleProbeDelayMs = 0, idleProbeIntervalMs = 0 }) {
   if (signal?.aborted) {
     if (standbyChild) {
       try { standbyChild.stdin?.end(); } catch (error) {}
@@ -870,15 +878,17 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
     }
     const out = new Capture(maxOutputBytes, "stdout", spillSession);
     const err = new Capture(maxOutputBytes, "stderr", spillSession);
-    child.stdout.on("data", (b) => { out.push(b); });
-    child.stderr.on("data", (b) => { err.push(b); });
+    const startedAt = Date.now(), sampler = typeof sampleTree === "function" ? sampleTree : sampleProcessTree;
+    let lastActivityAt = startedAt, idleBaselineReady = false, idleTimer, idleKilledMs = 0;
+    const touchActivity = (b) => { if (b.length > 0) { lastActivityAt = Date.now(); idleBaselineReady = false; } };
+    child.stdout.on("data", (b) => { out.push(b); touchActivity(b); });
+    child.stderr.on("data", (b) => { err.push(b); touchActivity(b); });
     // 待命进程握手后 stdout 被 pause()；显式 pause 过的流再挂 data 监听不会自动恢复流动，
     // 不 resume 的话输出一超过管道缓冲（约 64–100 KB）exe 就阻塞在 write，直到超时 124。
     if (viaStandby) { try { child.stdout.resume(); child.stderr.resume(); } catch (error) { /* 已关闭的流 */ } }
     let killedBy = null;
     let deadline;
     let settled = false;
-    const startedAt = Date.now(), sampler = typeof sampleTree === "function" ? sampleTree : sampleProcessTree;
     const sampleState = { prevCpu: new Map(), at: 0, lastTree: null };
     const takeTree = async () => {
       if (!Number.isInteger(child.pid) || child.pid <= 0) return null;
@@ -917,7 +927,40 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
     const preMs = Math.max(monMs, execMs - Math.min(2000, Math.floor(execMs * 0.35)));
     const preTimer = execMs > monMs ? setTimeout(() => { if (!settled) void takeTree().catch(() => {}); }, preMs) : undefined;
     preTimer?.unref?.();
-    const clearMon = () => { if (monTimer !== undefined) clearTimeout(monTimer); if (preTimer !== undefined) clearTimeout(preTimer); unregisterActiveTask(taskId); };
+    const idleMs = idleTimeoutMs !== undefined ? (Number.isFinite(Number(idleTimeoutMs)) && Number(idleTimeoutMs) > 0 ? Math.round(Number(idleTimeoutMs)) : 0) : readIdleTimeoutMs(process.env);
+    const probeDelay = idleProbeDelayMs > 0 ? idleProbeDelayMs : Math.min(60000, Math.max(1000, Math.floor(idleMs / 3)));
+    const probeInterval = idleProbeIntervalMs > 0 ? idleProbeIntervalMs : Math.min(30000, Math.max(5000, Math.floor(idleMs / 10)));
+    const scheduleIdle = (ms) => {
+      if (settled || !(idleMs > 0 && idleMs < execMs)) return;
+      idleTimer = setTimeout(async () => {
+        idleTimer = undefined;
+        if (settled) return;
+        const q0 = Date.now() - lastActivityAt;
+        if (q0 < probeDelay) { scheduleIdle(probeDelay - q0); return; }
+        const hadBase = idleBaselineReady;
+        let tree = null;
+        try { tree = await takeTree(); } catch {}
+        if (settled) return;
+        const q1 = Date.now() - lastActivityAt;
+        if (q1 < probeDelay) { scheduleIdle(probeDelay - q1); return; }
+        if (tree && !tree.degraded && tree.alive) {
+          if (!hadBase) idleBaselineReady = true;
+          else if (tree.totalCpuPct >= 1) { lastActivityAt = Date.now(); idleBaselineReady = false; scheduleIdle(probeDelay); return; }
+          else if (q1 >= idleMs) {
+            idleKilledMs = q1;
+            sampleState.lastTree = { ...tree, silentMs: q1, silentStall: true };
+            if (killedBy === null) killedBy = "idle";
+            killTree(child, "SIGKILL");
+            armDeadline();
+            return;
+          }
+        }
+        scheduleIdle(probeInterval);
+      }, Math.max(10, ms));
+      idleTimer.unref?.();
+    };
+    scheduleIdle(probeDelay);
+    const clearMon = () => { if (monTimer !== undefined) clearTimeout(monTimer); if (preTimer !== undefined) clearTimeout(preTimer); if (idleTimer !== undefined) clearTimeout(idleTimer); unregisterActiveTask(taskId); };
     const retryWithoutStandby = () => {
       if (settled) return;
       settled = true;
@@ -933,7 +976,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       // 沙箱待命进程传入 retryRun，确保重试也重新走 ctx.sandbox.confine，绝不降级成无沙箱直启
       const next = typeof retryRun === "function"
         ? Promise.resolve().then(() => retryRun())
-        : runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env: effEnv, spillSession, graceMs, closeDeadlineMs, standbyPool: null, sessionId, callId, monitorAfterMs, sampleTree });
+        : runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env: effEnv, spillSession, graceMs, closeDeadlineMs, standbyPool: null, sessionId, callId, monitorAfterMs, sampleTree, idleTimeoutMs, idleProbeDelayMs, idleProbeIntervalMs });
       next.then(resolve, reject);
     };
     if (signal) {
@@ -953,14 +996,14 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       out.finish();
       err.finish();
       // 按 spawnError.code 字符串判断（Node 在 spawn 失败的 close 回调里可能给出负 libuv errno 如 -13，必须先查 code）
-      const exitCode = frameError && code === 0 ? 1 : spawnExitCode(code, spawnError, killedBy);
+      const exitCode = killedBy === "idle" ? 124 : (frameError && code === 0 ? 1 : spawnExitCode(code, spawnError, killedBy));
       const truncated = out.truncated || err.truncated;
       const result = {
         exitCode,
         stdout: out.text(),
         stderr: err.text(),
-        // 真超时：插件硬杀，或 exe 以 124 退出且 stderr 末尾有它的超时标记；脚本自己 exit 124 不算
-        timedOut: killedBy === "guard" || (exitCode === 124 && killedBy === null && !spawnError && err.endsWithTimeoutMark()),
+        // 真超时：插件硬杀/静默卡死止损，或 exe 以 124 退出且 stderr 末尾有它的超时标记；脚本自己 exit 124 不算
+        timedOut: killedBy === "guard" || killedBy === "idle" || (exitCode === 124 && killedBy === null && !spawnError && err.endsWithTimeoutMark()),
         truncated,
       };
       if (truncated) {
@@ -970,6 +1013,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       const problems = [];
       if (spawnError) problems.push(errorText(spawnError));
       else if (killedBy === "abort") problems.push("cancelled");
+      else if (killedBy === "idle") problems.push("idle stall timeout: no output and ~0% CPU for " + Math.round(idleKilledMs / 1000) + "s");
       else if (killedBy === "guard") problems.push("flash-sh did not stop at its own timeout; killed by the plugin after a " + graceMs + " ms grace");
       else if (sig) problems.push("terminated by " + sig);
       if (frameError) problems.push("standby write failed; command may have run (" + errorText(frameError) + ")");
@@ -983,7 +1027,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       const isCrash = killedBy !== "abort" && Boolean(spawnError || sig || frameError || stuck || exitCode < 0 || (exitCode >= 128 && exitCode !== 130));
       if (result.timedOut || isCrash) {
         result.stderr = appendFailureDiagnostic(result.stderr, formatFailureDiagnostic({
-          reason: result.timedOut ? "timeout" : "crash", elapsedMs: Date.now() - startedAt,
+          reason: killedBy === "idle" ? "idle-timeout" : (result.timedOut ? "timeout" : "crash"), elapsedMs: Date.now() - startedAt,
           stdoutTail: out.tailText(600), stderrTail: err.tailText(600) || (spawnError ? errorText(spawnError) : ""), tree: sampleState.lastTree,
         }));
       }
