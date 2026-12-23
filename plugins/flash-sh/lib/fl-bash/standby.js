@@ -16,6 +16,9 @@ export const DEFAULT_BIN = rawDefaultBin.replace(/([\\/])app\.asar(?=[\\/])/i, "
 export const GUARD_GRACE_MS = 5000;
 /** 杀掉之后最多再等这么久 close；还不来（孙进程攥着管道不放）就强行收尾，保证调用一定返回。 */
 export const CLOSE_DEADLINE_MS = 3000;
+/** 主进程正常退出但管道仍被后代占用时的排空宽限（毫秒）；0 表示关闭。 */
+export const EXIT_DRAIN_GRACE_MS = 400;
+const EXIT_DRAIN_MIN_MS = 50, EXIT_DRAIN_MAX_MS = 10000;
 
 /** 单预热待命进程空闲回收时限（毫秒）：超时无调用自动退出，不常驻占内存。 */
 export const STANDBY_IDLE_MS = 60000;
@@ -837,9 +840,14 @@ export function readIdleTimeoutMs(env = process.env) {
   if (v === 0) return 0;
   return typeof v === "number" && Number.isInteger(v) && v >= IDLE_TIMEOUT_MIN_SEC && v <= IDLE_TIMEOUT_MAX_SEC ? v * 1000 : DEFAULT_IDLE_TIMEOUT_SEC * 1000;
 }
+export function readExitDrainGraceMs(env = process.env) {
+  const v = readFlashPresetsFeatures(env).exitDrainGraceMs;
+  if (v === 0) return 0;
+  return typeof v === "number" && Number.isInteger(v) && v >= EXIT_DRAIN_MIN_MS && v <= EXIT_DRAIN_MAX_MS ? v : EXIT_DRAIN_GRACE_MS;
+}
 
 // 执行一次 flash-sh（非交互 stdin=EOF，可选复用 standbyPool）
-export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env, spillSession, graceMs = GUARD_GRACE_MS, closeDeadlineMs = CLOSE_DEADLINE_MS, standbyPool = null, standbyChild = null, retryRun = null, wrap = null, sessionId = null, callId = null, monitorAfterMs = MONITOR_AFTER_MS, sampleTree = null, idleTimeoutMs, idleProbeDelayMs = 0, idleProbeIntervalMs = 0 }) {
+export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env, spillSession, graceMs = GUARD_GRACE_MS, closeDeadlineMs = CLOSE_DEADLINE_MS, exitDrainGraceMs, standbyPool = null, standbyChild = null, retryRun = null, wrap = null, sessionId = null, callId = null, monitorAfterMs = MONITOR_AFTER_MS, sampleTree = null, idleTimeoutMs, idleProbeDelayMs = 0, idleProbeIntervalMs = 0 }) {
   if (signal?.aborted) {
     if (standbyChild) {
       try { standbyChild.stdin?.end(); } catch (error) {}
@@ -879,8 +887,24 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
     const out = new Capture(maxOutputBytes, "stdout", spillSession);
     const err = new Capture(maxOutputBytes, "stderr", spillSession);
     const startedAt = Date.now(), sampler = typeof sampleTree === "function" ? sampleTree : sampleProcessTree;
+    const drainMs = exitDrainGraceMs !== undefined ? (Number.isFinite(Number(exitDrainGraceMs)) && Number(exitDrainGraceMs) > 0 ? Math.round(Number(exitDrainGraceMs)) : 0) : readExitDrainGraceMs(process.env);
+    const drainHardCapMs = Math.min(Math.max(drainMs * 5, 2000), Math.max(drainMs, closeDeadlineMs));
     let lastActivityAt = startedAt, idleBaselineReady = false, idleTimer, idleKilledMs = 0;
-    const touchActivity = (b) => { if (b.length > 0) { lastActivityAt = Date.now(); idleBaselineReady = false; } };
+    let exitDrainTimer, exited = false, exitAt = 0, exitCodeSeen = null, exitSigSeen = null;
+    const armExitDrain = () => {
+      if (settled || !exited || killedBy !== null || deadline !== undefined || !(drainMs > 0)) return;
+      const waitMs = Math.max(1, Math.min(drainMs, drainHardCapMs - (Date.now() - exitAt)));
+      if (exitDrainTimer !== undefined) clearTimeout(exitDrainTimer);
+      exitDrainTimer = setTimeout(() => {
+        exitDrainTimer = undefined;
+        if (settled || killedBy !== null || deadline !== undefined) return;
+        try { child.stdout.destroy(); } catch (error) {}
+        try { child.stderr.destroy(); } catch (error) {}
+        finish(exitCodeSeen, exitSigSeen, undefined, true);
+      }, waitMs);
+      if (typeof exitDrainTimer.unref === "function") exitDrainTimer.unref();
+    };
+    const touchActivity = (b) => { if (b.length > 0) { lastActivityAt = Date.now(); idleBaselineReady = false; if (exited && exitDrainTimer !== undefined) armExitDrain(); } };
     child.stdout.on("data", (b) => { out.push(b); touchActivity(b); });
     child.stderr.on("data", (b) => { err.push(b); touchActivity(b); });
     // 待命进程握手后 stdout 被 pause()；显式 pause 过的流再挂 data 监听不会自动恢复流动，
@@ -898,6 +922,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       return (sampleState.lastTree = tree);
     };
     const armDeadline = () => {
+      if (exitDrainTimer !== undefined) { clearTimeout(exitDrainTimer); exitDrainTimer = undefined; }
       if (deadline !== undefined) return;
       deadline = setTimeout(() => {
         // 杀过了，close 还没来：多半是孙进程继承了 stdout/stderr 还活着。不再等，断开管道强行收尾。
@@ -931,16 +956,16 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
     const probeDelay = idleProbeDelayMs > 0 ? idleProbeDelayMs : Math.min(60000, Math.max(1000, Math.floor(idleMs / 3)));
     const probeInterval = idleProbeIntervalMs > 0 ? idleProbeIntervalMs : Math.min(30000, Math.max(5000, Math.floor(idleMs / 10)));
     const scheduleIdle = (ms) => {
-      if (settled || !(idleMs > 0 && idleMs < execMs)) return;
+      if (settled || exited || !(idleMs > 0 && idleMs < execMs)) return;
       idleTimer = setTimeout(async () => {
         idleTimer = undefined;
-        if (settled) return;
+        if (settled || exited) return;
         const q0 = Date.now() - lastActivityAt;
         if (q0 < probeDelay) { scheduleIdle(probeDelay - q0); return; }
         const hadBase = idleBaselineReady;
         let tree = null;
         try { tree = await takeTree(); } catch {}
-        if (settled) return;
+        if (settled || exited) return;
         const q1 = Date.now() - lastActivityAt;
         if (q1 < probeDelay) { scheduleIdle(probeDelay - q1); return; }
         if (tree && !tree.degraded && tree.alive) {
@@ -967,6 +992,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       clearTimeout(guard);
       clearMon();
       if (deadline !== undefined) clearTimeout(deadline);
+      if (exitDrainTimer !== undefined) { clearTimeout(exitDrainTimer); exitDrainTimer = undefined; }
       if (signal) signal.removeEventListener("abort", onAbort);
       try { child.stdout.destroy(); } catch (error) {}
       try { child.stderr.destroy(); } catch (error) {}
@@ -976,7 +1002,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       // 沙箱待命进程传入 retryRun，确保重试也重新走 ctx.sandbox.confine，绝不降级成无沙箱直启
       const next = typeof retryRun === "function"
         ? Promise.resolve().then(() => retryRun())
-        : runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env: effEnv, spillSession, graceMs, closeDeadlineMs, standbyPool: null, sessionId, callId, monitorAfterMs, sampleTree, idleTimeoutMs, idleProbeDelayMs, idleProbeIntervalMs });
+        : runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signal, env: effEnv, spillSession, graceMs, closeDeadlineMs, exitDrainGraceMs, standbyPool: null, sessionId, callId, monitorAfterMs, sampleTree, idleTimeoutMs, idleProbeDelayMs, idleProbeIntervalMs });
       next.then(resolve, reject);
     };
     if (signal) {
@@ -986,12 +1012,13 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
     let spawnError;
     let frameError;
     child.on("error", (e) => { spawnError = e; });
-    const finish = (code, sig, stuck) => {
+    const finish = (code, sig, stuck, pipeDrained = false) => {
       if (settled) return;
       settled = true;
       clearTimeout(guard);
       clearMon();
       if (deadline !== undefined) clearTimeout(deadline);
+      if (exitDrainTimer !== undefined) { clearTimeout(exitDrainTimer); exitDrainTimer = undefined; }
       if (signal) signal.removeEventListener("abort", onAbort);
       out.finish();
       err.finish();
@@ -1018,6 +1045,7 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
       else if (sig) problems.push("terminated by " + sig);
       if (frameError) problems.push("standby write failed; command may have run (" + errorText(frameError) + ")");
       if (stuck) problems.push(stuck);
+      if (pipeDrained) problems.push("pipe_drain_truncated: process exited (code " + exitCode + "), output pipes still held open after " + drainMs + "ms grace; parent pipes closed (detached descendants may still be running)");
       for (const c of [out, err]) {
         if (c.truncated && c.spillError) problems.push("could not save the full " + c.label + " (" + c.spillError + ")");
         else if (c.truncated && !c.file) problems.push("full " + c.label + " not saved (spill cap reached)");
@@ -1038,6 +1066,16 @@ export function runFlashSh(bin, { command, cwd, timeoutMs, maxOutputBytes, signa
         try { standbyPool.scheduleWarm(); } catch (error) {}
       }
     };
+    child.on("exit", (code, sig) => {
+      if (settled) return;
+      exited = true;
+      exitAt = Date.now();
+      exitCodeSeen = code;
+      exitSigSeen = sig;
+      if (idleTimer !== undefined) { clearTimeout(idleTimer); idleTimer = undefined; }
+      if (preTimer !== undefined) clearTimeout(preTimer);
+      if (killedBy === null && deadline === undefined && drainMs > 0 && (!child.stdout?.readableEnded || !child.stderr?.readableEnded)) armExitDrain();
+    });
     child.on("close", (code, sig) => finish(code, sig));
     if (viaStandby && !killedBy) {
       if (child.exitCode !== null || child.signalCode !== null || child.killed || !child.stdin || child.stdin.destroyed) {

@@ -2113,6 +2113,226 @@ console.log(m.spillUsage().dir);`;
       fs.rmSync(priHome, { recursive: true, force: true });
     }
   }
+
+  // 7) 正常退出管道排空宽限（exitDrainGraceMs）与第 3 步闭环
+  // 7a) 常量与配置解析：EXIT_DRAIN_GRACE_MS === 400，readExitDrainGraceMs() 缺省 / 0 / 合法整数 / 非法值回落
+  ok(mod.EXIT_DRAIN_GRACE_MS === 400 && typeof mod.readExitDrainGraceMs === "function",
+    "管道排空[7a]：导出 EXIT_DRAIN_GRACE_MS=400 与 readExitDrainGraceMs()",
+    JSON.stringify({ ms: mod.EXIT_DRAIN_GRACE_MS, fn: typeof mod.readExitDrainGraceMs }));
+  if (typeof mod.readExitDrainGraceMs === "function") {
+    const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "flb-drain-cfg-"));
+    try {
+      ok(mod.readExitDrainGraceMs({ DSH_HOME: tmpHome }) === 400, "管道排空[7a]：无 settings.json 时默认 400ms");
+      fs.mkdirSync(path.join(tmpHome, "flash-presets"), { recursive: true });
+      const cfgFile = path.join(tmpHome, "flash-presets", "settings.json");
+      fs.writeFileSync(cfgFile, JSON.stringify({ features: { exitDrainGraceMs: 0 } }), "utf8");
+      ok(mod.readExitDrainGraceMs({ DSH_HOME: tmpHome }) === 0, "管道排空[7a]：exitDrainGraceMs=0 正确解析为关闭（0ms）");
+      for (const good of [50, 400, 1500, 10000]) {
+        fs.writeFileSync(cfgFile, JSON.stringify({ features: { exitDrainGraceMs: good } }), "utf8");
+        ok(mod.readExitDrainGraceMs({ DSH_HOME: tmpHome }) === good, "管道排空[7a]：合法整数 " + good + " 原样解析");
+      }
+      for (const bad of [-1, 10, 49, 10001, 120.5, "400", null, true]) {
+        fs.writeFileSync(cfgFile, JSON.stringify({ features: { exitDrainGraceMs: bad } }), "utf8");
+        ok(mod.readExitDrainGraceMs({ DSH_HOME: tmpHome }) === 400, "管道排空[7a]：非法 exitDrainGraceMs(" + JSON.stringify(bad) + ") 安全回落默认 400ms");
+      }
+    } finally {
+      fs.rmSync(tmpHome, { recursive: true, force: true });
+    }
+  }
+
+  if (process.platform === "win32" && fs.existsSync(mod.DEFAULT_BIN)) {
+    // 7b) 正常秒关与超监控阈值正常退出 0 侵入
+    const rFast = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "echo drain-fast-ok",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      exitDrainGraceMs: 200,
+      sessionId: "sess-drain-zero",
+      callId: "c-drain-fast",
+    });
+    ok(rFast.exitCode === 0 && rFast.timedOut === false && rFast.error === undefined
+      && rFast.stdout.trim() === "drain-fast-ok" && !rFast.stderr.includes("[fl_bash monitor diagnosis]")
+      && checkPureResult(rFast) && mod.listActiveTasks("sess-drain-zero").length === 0,
+      "管道排空[7b]：正常秒关 0 额外字段、0 诊断注入且注册表清空", JSON.stringify(rFast));
+
+    const rMonOk = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "sleep 0.12; echo drain-mon-ok",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      monitorAfterMs: 40,
+      exitDrainGraceMs: 200,
+      sessionId: "sess-drain-zero",
+      callId: "c-drain-mon",
+    });
+    ok(rMonOk.exitCode === 0 && rMonOk.timedOut === false && rMonOk.error === undefined
+      && rMonOk.stdout.trim() === "drain-mon-ok" && !rMonOk.stderr.includes("[fl_bash monitor diagnosis]")
+      && checkPureResult(rMonOk) && mod.listActiveTasks("sess-drain-zero").length === 0,
+      "管道排空[7b]：超监控阈值正常退出 0 侵入且注册表清空", JSON.stringify(rMonOk));
+
+    // 7c) 短宽限下高负载突吐大块输出，滑动续期不误截断末尾内容
+    const burstDir = fs.mkdtempSync(path.join(os.tmpdir(), "flb-drain-burst-"));
+    const burstPidFile = path.join(burstDir, "burst.pid");
+    try {
+      const burstChild = path.join(burstDir, "burst-child.mjs");
+      const burstSpawn = path.join(burstDir, "burst-spawn.mjs");
+      fs.writeFileSync(burstChild, [
+        'import fs from "node:fs";',
+        'fs.writeFileSync(process.argv[2], String(process.pid), "utf8");',
+        'const chunk = "B".repeat(4096) + "\\n";',
+        'let n = 0;',
+        'const iv = setInterval(() => {',
+        '  n += 1;',
+        '  fs.writeSync(1, chunk);',
+        '  if (n >= 6) { clearInterval(iv); fs.writeSync(1, "BURST_TAIL_OK\\n"); process.exit(0); }',
+        '}, 35);',
+      ].join("\n"), "utf8");
+      fs.writeFileSync(burstSpawn, [
+        'import fs from "node:fs";',
+        'import os from "node:os";',
+        'import { spawn } from "node:child_process";',
+        'const c = spawn(process.execPath, [process.argv[2], process.argv[3]], { cwd: os.tmpdir(), detached: true, stdio: ["ignore", 1, 2], windowsHide: true });',
+        'c.unref();',
+        'const t0 = Date.now();',
+        'while (!fs.existsSync(process.argv[3]) && Date.now() - t0 < 1000) {}',
+        'process.exit(0);',
+      ].join("\n"), "utf8");
+      const rBurst = await mod.runFlashSh(mod.DEFAULT_BIN, {
+        command: "burst-drain",
+        cwd: burstDir,
+        timeoutMs: 5000,
+        maxOutputBytes: 256 * 1024,
+        exitDrainGraceMs: 80,
+        wrap: { argv: [process.execPath, burstSpawn, burstChild, burstPidFile] },
+      });
+      ok(rBurst.exitCode === 0 && rBurst.timedOut === false && rBurst.error === undefined
+        && rBurst.stdout.includes("BURST_TAIL_OK") && checkPureResult(rBurst),
+        "管道排空[7c]：短宽限（80ms）下高负载持续突吐数据（~210ms），滑动续期不误截断末尾内容",
+        JSON.stringify({ exitCode: rBurst.exitCode, timedOut: rBurst.timedOut, error: rBurst.error, len: rBurst.stdout.length, hasTail: rBurst.stdout.includes("BURST_TAIL_OK") }));
+    } finally {
+      try {
+        const pid = Number(fs.readFileSync(burstPidFile, "utf8").trim());
+        if (Number.isInteger(pid) && pid > 0) process.kill(pid);
+      } catch {}
+      try { fs.rmSync(burstDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch {}
+    }
+
+    // 7d) 真实 flash-sh.exe 执行后占管孙进程滞留，主进程 exit 0 与 exit 7 对照 + 第 3 步闭环
+    for (const wantCode of [0, 7]) {
+      const holdDir = fs.mkdtempSync(path.join(os.tmpdir(), "flb-drain-hold-"));
+      const pidFile = path.join(holdDir, "holder.pid");
+      try {
+        const holderScript = path.join(holdDir, "holder.mjs");
+        const spawnerScript = path.join(holdDir, "spawner.mjs");
+        fs.writeFileSync(holderScript, [
+          'import fs from "node:fs";',
+          'fs.writeFileSync(process.argv[2], String(process.pid), "utf8");',
+          'setTimeout(() => {}, 6000);',
+        ].join("\n"), "utf8");
+        fs.writeFileSync(spawnerScript, [
+          'import fs from "node:fs";',
+          'import os from "node:os";',
+          'import { spawn, spawnSync } from "node:child_process";',
+          'const c = spawn(process.execPath, [process.argv[2], process.argv[3]], { cwd: os.tmpdir(), detached: true, stdio: ["ignore", 1, 2], windowsHide: true });',
+          'c.unref();',
+          'const t0 = Date.now();',
+          'while (!fs.existsSync(process.argv[3]) && Date.now() - t0 < 1000) {}',
+          'const r = spawnSync(process.argv[5], ["--timeout", "3", "-c", "echo main-done-" + process.argv[4] + "; exit " + process.argv[4]], { stdio: "inherit", windowsHide: true });',
+          'process.exit(r.status ?? Number(process.argv[4]));',
+        ].join("\n"), "utf8");
+        const sessId = "sess-drain-hold-" + wantCode;
+        const t0 = Date.now();
+        const rHold = await mod.runFlashSh(mod.DEFAULT_BIN, {
+          command: "hold-pipe-" + wantCode,
+          cwd: holdDir,
+          timeoutMs: 2500,
+          maxOutputBytes: 4096,
+          monitorAfterMs: 40,
+          idleTimeoutMs: 500,
+          idleProbeDelayMs: 120,
+          idleProbeIntervalMs: 80,
+          exitDrainGraceMs: 200,
+          sessionId: sessId,
+          callId: "c-hold-" + wantCode,
+          wrap: { argv: [process.execPath, spawnerScript, holderScript, pidFile, String(wantCode), mod.DEFAULT_BIN] },
+          sampleTree: async (rootPid, opts) => {
+            if (opts?.outSample instanceof Map) opts.outSample.set(rootPid, 100);
+            return {
+              rootPid, alive: true, degraded: false,
+              nodes: [{ pid: rootPid, ppid: 0, depth: 0, name: "flash-sh.exe", cpuPct: 0, memMB: 10 }],
+              totalCpuPct: 0, totalMemMB: 10, silentMs: opts?.silentMs || 0, silentStall: true,
+            };
+          },
+        });
+        const elapsed = Date.now() - t0;
+        ok(elapsed < 1200 && rHold.exitCode === wantCode && rHold.timedOut === false
+          && rHold.stdout.includes("main-done-" + wantCode)
+          && typeof rHold.error === "string" && rHold.error.includes("pipe_drain_truncated")
+          && !rHold.stderr.includes("[fl_bash monitor diagnosis]")
+          && mod.listActiveTasks(sessId).length === 0 && checkPureResult(rHold),
+          "管道排空[7d]：占管孙进程下主进程 exit " + wantCode + " 百毫秒级返回、保住退出码且不触发看门狗 124 / 遇障诊断",
+          JSON.stringify({ elapsed, exitCode: rHold.exitCode, timedOut: rHold.timedOut, stdout: rHold.stdout.trim(), error: rHold.error, hasDiag: rHold.stderr.includes("[fl_bash monitor diagnosis]"), left: mod.listActiveTasks(sessId).length }));
+      } finally {
+        try {
+          const pid = Number(fs.readFileSync(pidFile, "utf8").trim());
+          if (Number.isInteger(pid) && pid > 0) process.kill(pid);
+        } catch {}
+        try { fs.rmSync(holdDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch {}
+      }
+    }
+
+    // 7e) 超时强杀（guard / idle）与 AbortSignal 取消分支互斥（不误带 pipe_drain_truncated）
+    const rTimeout = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "echo to-before; sleep 5",
+      cwd: os.tmpdir(),
+      timeoutMs: 400,
+      maxOutputBytes: 4096,
+      exitDrainGraceMs: 150,
+    });
+    ok(rTimeout.timedOut === true && rTimeout.exitCode === 124 && !String(rTimeout.error || "").includes("pipe_drain_truncated"),
+      "管道排空[7e]：超时强杀分支互斥，不误带 pipe_drain_truncated",
+      JSON.stringify({ exitCode: rTimeout.exitCode, timedOut: rTimeout.timedOut, error: rTimeout.error }));
+
+    const rIdleKill = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "echo idle-before; sleep 5",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      idleTimeoutMs: 200,
+      idleProbeDelayMs: 60,
+      idleProbeIntervalMs: 40,
+      exitDrainGraceMs: 150,
+      sampleTree: async (rootPid, opts) => {
+        if (opts?.outSample instanceof Map) opts.outSample.set(rootPid, 100);
+        return {
+          rootPid, alive: true, degraded: false,
+          nodes: [{ pid: rootPid, ppid: 0, depth: 0, name: "flash-sh.exe", cpuPct: 0, memMB: 10 }],
+          totalCpuPct: 0, totalMemMB: 10, silentMs: opts?.silentMs || 0, silentStall: true,
+        };
+      },
+    });
+    ok(rIdleKill.timedOut === true && rIdleKill.exitCode === 124 && /idle/i.test(String(rIdleKill.error || ""))
+      && !String(rIdleKill.error || "").includes("pipe_drain_truncated"),
+      "管道排空[7e]：静默看门狗强杀分支互斥，不误带 pipe_drain_truncated",
+      JSON.stringify({ exitCode: rIdleKill.exitCode, timedOut: rIdleKill.timedOut, error: rIdleKill.error }));
+
+    const acDrain = new AbortController();
+    setTimeout(() => acDrain.abort(), 120);
+    const rAbort = await mod.runFlashSh(mod.DEFAULT_BIN, {
+      command: "sleep 5",
+      cwd: os.tmpdir(),
+      timeoutMs: 5000,
+      maxOutputBytes: 4096,
+      signal: acDrain.signal,
+      exitDrainGraceMs: 150,
+    });
+    ok((rAbort.exitCode === 130 || (process.platform === "win32" && rAbort.exitCode === 1))
+      && /cancelled/.test(String(rAbort.error || ""))
+      && !String(rAbort.error || "").includes("pipe_drain_truncated"),
+      "管道排空[7e]：AbortSignal 取消分支互斥，不误带 pipe_drain_truncated",
+      JSON.stringify({ exitCode: rAbort.exitCode, timedOut: rAbort.timedOut, error: rAbort.error }));
+  }
 }
 
 if (failed > 0) {
